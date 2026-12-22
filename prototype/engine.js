@@ -22,7 +22,8 @@ function CarMind(TRACKS) {
     const around = q.reduce((sum, p, i) => { const b = q[(i + 1) % q.length]; return sum + Math.hypot(b[0] - p[0], b[1] - p[1]); }, 0); let points = 512; while (around / points > 2.6) points *= 2; const N = L.n = points; // a point at least every 2.6 metres
     const M = 2 * N; q = even(q, N); if (D.path) for (let k = 0; k < 6; k++) q = q.map((p, i) => [0, 1].map(d => (q[(i + N - 1) % N][d] + 2 * p[d] + q[(i + 1) % N][d]) / 4)); q = even(q, M);
     const flat = q.total, ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, line = [];
-    const height = m => { if (D.hills) return D.hills.middle - D.hills.size * Math.cos(m / flat * 2 * Math.PI * D.hills.count); if (!D.height) return 0; m = (m + flat) % flat; const z = [...D.height, [flat, D.height[0][1]]]; let k = 0; while (z[k + 1][0] < m) k++; return z[k][1] + (z[k + 1][1] - z[k][1]) * (m - z[k][0]) / (z[k + 1][0] - z[k][0]); };
+    const z = D.height && [...D.height, [flat, D.height[0][1]]]; // the heights, closed into a loop. A mountain has hundreds, so we look for the right one by halves
+    const height = m => { if (D.hills) return D.hills.middle - D.hills.size * Math.cos(m / flat * 2 * Math.PI * D.hills.count); if (!z) return 0; m = (m + flat) % flat; let k = 0, end = z.length - 1; while (end - k > 1) { const mid = (k + end) >> 1; if (z[mid][0] < m) k = mid; else end = mid; } return z[k][1] + (z[k + 1][1] - z[k][1]) * (m - z[k][0]) / (z[k + 1][0] - z[k][0]); };
     const soft = m => { let t = 0; for (let k = -4; k <= 4; k++) t += height(m + k); return t / 9; }; // round off the corners of the height profile
     for (let i = 0; i < M; i++) { // points: x, y, z, side x, side y, side z, metres on the flat plan
       const m = i / M * flat, a = q[(i + M - 1) % M], b = q[(i + 1) % M], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, 0], S = [-t[1], t[0], 0]; let off = 0;
@@ -36,11 +37,13 @@ function CarMind(TRACKS) {
     const plan = e.map(v => v[6]), find = m => { const k = plan.findIndex(v => v >= m); return (k < 0 ? 0 : k) * L.step; };
     L.hole = plan.map(m => (D.holes || []).some(([a, b]) => m > a && m < b)); L.rock = (D.rocks || []).map(([m, d, size]) => ({ s: find(m), d, r: size, high: 2.4 }));
     L.gaps = []; L.hole.forEach((h, i) => { if (h && !L.hole[(i + N - 1) % N]) { let k = 0; while (L.hole[(i + k) % N]) k++; L.gaps.push({ s: i * L.step, size: k * L.step }); } }); // every hole: where it starts and how long it is
-    L.bumps = (D.bumps || []).map(m => ({ s: find(m) })); L.limit = Math.max(2400, Math.round(len / 9 / DT)); // moments a car gets: enough for a lap at 9 metres per second
+    L.end = D.finish ? find(D.finish) : 0; const run = L.end || len; // end = where the finish line is, 0 on a track that goes round
+    L.open = i => !L.end || i * L.step < L.end + 25 || i * L.step > len - 8; // with a finish line there is no road between it and the start
+    L.bumps = (D.bumps || []).map(m => ({ s: find(m) })); L.limit = Math.max(2400, Math.round(run / 9 / DT)); // moments a car gets: enough for a lap at 9 metres per second
     // half of the width at every point. narrow = [where along the lap from 0 to 1, how wide, how long]
     const base = L.base = (D.width || 12) / 2;
-    L.half = Float64Array.from({ length: N }, (_, i) => (D.narrow || []).reduce((h, [at, wide, long]) => { let d = Math.abs(i / N - at); d = Math.min(d, 1 - d) / long; return Math.min(h, base - (base - wide / 2) * Math.exp(-d * d * d * d)); }, base));
-    L.gates = Math.max(16, Math.round(len / 32)); L.gateAt = Array.from({ length: L.gates }, (_, k) => Math.round(k * N / L.gates) % N);
+    L.half = Float64Array.from({ length: N }, (_, i) => !L.open(i) ? 0 : (D.narrow || []).reduce((h, [at, wide, long]) => { let d = Math.abs(i / N - at); d = Math.min(d, 1 - d) / long; return Math.min(h, base - (base - wide / 2) * Math.exp(-d * d * d * d)); }, base));
+    L.gates = Math.max(16, Math.round(run / 32)); L.gateAt = Array.from({ length: L.gates }, (_, k) => L.end ? Math.round(k * L.end / L.step / (L.gates - 1)) : Math.round(k * N / L.gates) % N); // the last gate is the finish line, if there is one
     const LATE = ['tall', 'low', 'rows', 'across', 'gateSpan', 'goals']; for (const k of LATE) Object.defineProperty(L, k, { configurable: true, get() { for (const x of LATE) delete L[x]; survey(L); return L[k]; } }); // slow to work out on a big map, so only when somebody uses the track
   }
   function survey(L) {
@@ -99,7 +102,7 @@ function CarMind(TRACKS) {
     const T = mix(L.T[i], L.T[j]), S = mix(L.S[i], L.S[j]), U = unitv(mix(L.U[i], L.U[j])); c.i = i; c.U = U; c.F = unitv(add(add([0, 0, 0], T, Math.cos(c.phi)), S, Math.sin(c.phi)));
     [c.x, c.y, c.z] = add(add(mix(L.pts[i], L.pts[j]), S, c.d), U, c.h);
   }
-  const goal = (c, n) => c.L.goals[(c.gate + n) % c.L.gates];
+  const goal = (c, n) => c.L.goals[c.L.end ? Math.min(c.gate + n, c.L.gates - 1) : (c.gate + n) % c.L.gates];
   const unit = v => Math.max(-1, Math.min(1, +v || 0));
   const hitsRock = c => c.L.rock.some(o => c.h < o.high && Math.abs(c.d - o.d) < o.r + 0.7 && Math.abs(apart(c.L, c.s, o.s)) < o.r + 1) || bumpsInto(c.L, c.s, c.d, c.h);
   const KICK = 0.12, CALM = 12; // a speed bump throws the car up by this much of its speed, but not below 12 metres per second
@@ -131,8 +134,9 @@ function CarMind(TRACKS) {
     c.fuel = Math.max(0, Math.min(1, c.fuel + (c.boost > 0 ? -0.7 * c.boost : c.air ? 0 : 0.2) * DT)); if (c.air) fly(c); else roll(c);
     c.progress = apart(L, c.s, from); c.hitGate = c.didLap = false;
     if (!c.crashed && (c.i - L.gateAt[c.gate] + L.n) % L.n < L.n / 4) {
-      c.gate = (c.gate + 1) % L.gates; c.passed++; c.hitGate = true;
-      if (c.passed === 1) c.lapFrom = c.t; else if ((c.passed - 1) % L.gates === 0) { c.didLap = true; c.lap = (c.t - c.lapFrom) * DT; c.lapFrom = c.t; }
+      c.gate = L.end ? Math.min(c.gate + 1, L.gates - 1) : (c.gate + 1) % L.gates; c.passed++; c.hitGate = true;
+      if (L.end) { if (c.passed === L.gates - 1) { c.didLap = true; c.lap = c.t * DT; } } // from standing still to the finish line
+      else if (c.passed === 1) c.lapFrom = c.t; else if ((c.passed - 1) % L.gates === 0) { c.didLap = true; c.lap = (c.t - c.lapFrom) * DT; c.lapFrom = c.t; }
     }
   }
 
@@ -257,8 +261,7 @@ function CarMind(TRACKS) {
     cars = Array.from({ length: CARS }, (_, k) => newCar(train[k % train.length]));
     acc = new Float64Array(CARS); tick = 0; epoch = 0; batchReward = 0; boxes = [];
   }
-  function setLevels(a) { // same brain, other track
-    train = a.slice(); if (pi) placeCars(); }
+  function setLevels(a) { train = a.slice(); if (pi) placeCars(); } // same brain, other tracks
   function look(c, o, p, learnScale) { // player inputs, rescaled so metres and degrees can be mixed freely
     readInputs(c, o, p); if (learnScale) norm.n++;
     for (let k = 0; k < inputs; k++) { let v = o[p + k]; if (learnScale) { const d = v - norm.mean[k]; norm.mean[k] += d / norm.n; norm.sq[k] += d * (v - norm.mean[k]); } v = (v - norm.mean[k]) / (Math.sqrt(norm.sq[k] / Math.max(1, norm.n)) + 1e-3); o[p + k] = Math.max(-5, Math.min(5, v)); }
@@ -276,7 +279,7 @@ function CarMind(TRACKS) {
       for (let j = 0; j < OUT; j++) { const z = gauss(); a[j] = buf.A[q * OUT + j] = m[j] + z * Math.exp(ls[j]); lp += -0.5 * z * z - ls[j]; }
       buf.P[q] = lp; buf.V[q] = vf.forward(buf.O, o)[0]; steerWith(c, a); let r = readReward(c); batchReward += r; c.total += r; finish(c);
       acc[k] = acc[k] * GAMMA + r; spread.n++; const d = acc[k] - spread.mean; spread.mean += d / spread.n; spread.sq += d * (acc[k] - spread.mean);
-      r = Math.max(-10, Math.min(10, r / (Math.sqrt(spread.sq / spread.n) + 1e-6))); const onward = k === 0 && c.didLap && train.length > 1, late = onward || c.t >= c.L.limit;
+      r = Math.max(-10, Math.min(10, r / (Math.sqrt(spread.sq / spread.n) + 1e-6))); const onward = k === 0 && c.didLap && train.length > 1, late = onward || c.t >= c.L.limit || (c.L.end > 0 && c.didLap);
       if (late && !c.crashed) { look(c, tmp, 0, false); r += GAMMA * vf.forward(tmp, 0)[0]; }
       buf.R[q] = r; buf.D[q] = c.crashed || late ? 1 : 0; if (buf.D[q]) { acc[k] = 0; stats[c.id].runs++; cars[k] = newCar(onward ? train[(train.indexOf(c.id) + 1) % train.length] : c.id); }
     }
@@ -304,8 +307,8 @@ function CarMind(TRACKS) {
   // ---------- driving by hand, through the same player code
   let me = null; const handStart = id => { me = newCar(id); };
   function handStep(steer, gas, boost = 0) {
-    if (me.crashed) handStart(me.id); lasers = spotLasers = []; const seen = []; readInputs(me, seen, 0); lasers = null;
-    move(me, steer, gas || (me.v > 0.2 ? -0.12 : 0), boost); const r = readReward(me); me.total += r; if (me.crashed) boxes.push(me.x, me.y, me.z, where(me)); return { seen, reward: r, total: me.total, fuel: me.fuel, height: me.h, speed: me.v, air: me.air, s: me.s, d: me.d, phi: me.phi, z: me.z, crashed: me.crashed };
+    if (me.crashed || me.L.end && me.didLap) handStart(me.id); lasers = spotLasers = []; const seen = []; readInputs(me, seen, 0); lasers = null;
+    move(me, steer, gas || (me.v > 0.2 ? -0.12 : 0), boost); const r = readReward(me); me.total += r; if (me.crashed) boxes.push(me.x, me.y, me.z, where(me)); return { seen, reward: r, total: me.total, fuel: me.fuel, height: me.h, speed: me.v, air: me.air, s: me.s, d: me.d, phi: me.phi, z: me.z, crashed: me.crashed, lap: me.didLap ? me.lap : 0, gates: me.passed };
   }
   function frame(hand) {
     const list = hand ? [me] : cars, f = new Float32Array(list.length * 12); list.forEach((c, k) => f.set([c.x, c.y, c.z, ...c.F, ...c.U, c.boost, c.born, where(c)], k * 12));
@@ -318,7 +321,6 @@ function CarMind(TRACKS) {
   function restore(s) {
     const fail = m => { throw new PlayerError('build_brain', m); }, nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
     if (!s || s.format !== 1) fail('Questo non è un cervello di CarMind'); if (s.inputs !== inputs || String(s.layers) !== String(layers)) fail(`Questo cervello ha ${s.inputs} ingressi e strati [${s.layers}], ma il codice crea ${inputs} ingressi e [${layers}]`);
-    const end = Array.isArray(s.drive) && s.drive.at(-1); if (end && end.length === 2 * (layers.at(-1) + 1)) fail('Questo cervello è nato prima dei propulsori. Allenane uno nuovo');
     newBrain(); for (const [net, w] of [[pi, s.drive], ...(s.judge ? [[vf, s.judge]] : [])]) if (!Array.isArray(w) || !net.W.every((x, l) => nums(w[l], x.length))) fail('Il file del cervello è rovinato');
     if (!s.scale || !nums(s.scale.mean, inputs) || !nums(s.scale.sq, inputs) || !(s.scale.n >= 0) || !nums(s.noise, OUT) || !s.spread || !nums([s.spread.n, s.spread.mean, s.spread.sq], 3)) fail('Il file del cervello è rovinato');
     pi.W.forEach((x, l) => x.set(s.drive[l])); if (s.judge) vf.W.forEach((x, l) => x.set(s.judge[l])); for (const l of LEVELS) school[l.id] = +(s.school || {})[l.id] || 0; ls = s.noise.slice(); norm = { n: s.scale.n, mean: Float64Array.from(s.scale.mean), sq: Float64Array.from(s.scale.sq) }; spread = { n: s.spread.n, mean: s.spread.mean, sq: s.spread.sq }; updates = +s.updates || 0;
@@ -329,7 +331,7 @@ function CarMind(TRACKS) {
   const grades = () => Object.fromEntries(train.filter(id => school[id]).map(id => [id, race(id)])); // how today's brain does on the tracks it is training on, and only there
   function trace(id, laps) { // the whole race of one car, recorded so that many cars can be replayed together
     const c = newCar(id), path = [c.x, c.y, c.z, ...c.F, ...c.U, 0, 0, where(c)]; let time = null;
-    const limit = Math.max(6000, c.L.limit * laps); while (c.t < limit && !c.crashed && time === null) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); path.push(c.x, c.y, c.z, ...c.F, ...c.U, c.boost, 0, where(c)); if (c.passed >= c.L.gates * laps) time = +(c.t * DT).toFixed(2); }
+    const limit = Math.max(6000, c.L.limit * laps); while (c.t < limit && !c.crashed && time === null) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); path.push(c.x, c.y, c.z, ...c.F, ...c.U, c.boost, 0, where(c)); if (c.L.end ? c.didLap : c.passed >= c.L.gates * laps) time = +(c.t * DT).toFixed(2); }
     return { path: Float32Array.from(path), time, gates: c.passed, crashed: c.crashed };
   }
 

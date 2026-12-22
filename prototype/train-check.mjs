@@ -12,11 +12,7 @@ const tuned = { ...STARTER, build_brain: 'function build_brain() { return [16, 1
 const good = { ...tuned, map_inputs: senses, reward: reward('points += car.progress(); if (car.passed_gate()) points += 10; if (car.crashed()) points -= 50;') };
 const RECIPES = {
   good,
-  gates: { ...good, reward: reward('if (car.passed_gate()) points += 1;') },
-  laps: { ...good, reward: reward('if (car.finished_lap()) points += 100;') },
   huge: { ...good, reward: reward('points += 100000 * car.progress(); if (car.crashed()) points -= 1000000;') },
-  speed: { ...good, reward: reward('points += car.speed();') },
-  punish: { ...good, reward: reward('if (car.crashed()) points -= 50;') },
   starter: STARTER, careful: { ...good, drive: STARTER.drive },
   relu: { ...good, activation: READY.activation.ReLU }, sine: { ...good, activation: READY.activation.Seno },
   momentum: { ...good, update_weight: READY.update_weight.Momentum }, sgd: { ...good, update_weight: READY.update_weight.SGD },

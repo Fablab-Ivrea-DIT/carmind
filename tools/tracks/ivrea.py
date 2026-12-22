@@ -1,7 +1,7 @@
 # Makes tracks/ivrea.json and tracks/ivrea-officine.json from OpenStreetMap, at real size: the road is wider than the
 # real one, and the real buildings stand on it. Data (c) OpenStreetMap contributors, ODbL. To download it again:
-#   curl -A track-maker/1.0 --data-urlencode data@spikes/tracks/ivrea.overpassql -o spikes/tracks/ivrea-osm.json https://overpass-api.de/api/interpreter
-# usage: python3 -I spikes/tracks/ivrea.py [folder for a picture of each track]
+#   curl -A track-maker/1.0 --data-urlencode data@tools/tracks/ivrea.overpassql -o tools/tracks/ivrea-osm.json https://overpass-api.de/api/interpreter
+# usage: python3 -I tools/tracks/ivrea.py [folder for a picture of each track]
 import heapq, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); TRACKS = os.path.join(HERE, '..', '..', 'tracks')
 LAT, LON, WIDTH, TALL, STEP, DIG, RAMP = 45.4665, 7.8740, 34, 2, 20, 5, 65
@@ -10,7 +10,7 @@ def xy(p): return ((p['lon'] - LON) * 111320 * math.cos(math.radians(LAT)), (LAT
 tag = lambda e: e.get('tags', {})
 
 # ---------- the ground: TINITALY by INGV, a 10 metre grid without buildings, CC BY 4.0, https://doi.org/10.13127/tinitaly/1.1
-#   curl -A track-maker/1.0 -o spikes/tracks/ivrea-dem.tif "https://tinitaly.pi.ingv.it/TINItaly_1_1/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=TINItaly_1_1:tinitaly_dem&crs=EPSG:4326&bbox=7.855,45.448,7.895,45.480&width=312&height=356&format=GeoTIFF"
+#   curl -A track-maker/1.0 -o tools/tracks/ivrea-dem.tif "https://tinitaly.pi.ingv.it/TINItaly_1_1/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=TINItaly_1_1:tinitaly_dem&crs=EPSG:4326&bbox=7.855,45.448,7.895,45.480&width=312&height=356&format=GeoTIFF"
 from PIL import Image
 DEM = Image.open(os.path.join(HERE, 'ivrea-dem.tif')); dem = DEM.load(); W, S, E, N = 7.855, 45.448, 7.895, 45.480
 def ground(x, y):  # metres above the sea at a place on the map

@@ -3,6 +3,7 @@ node_modules/
 work/
 .env
 .claude/settings.local.json
-spikes/tracks/*.geojson
-spikes/tracks/*-osm.json
-spikes/tracks/*-dem.tif
+tools/tracks/*.geojson
+tools/tracks/*-osm.json
+tools/tracks/*-dem.tif
+tools/tracks/*-heights.json

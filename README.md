@@ -10,6 +10,12 @@ Firefox e Safari, anche sul telefono: lì guidi con i pulsanti sullo schermo.
 
 Funziona anche senza internet: scarica il progetto e apri `prototype/index.html`.
 
+Diciannove missioni ti accompagnano dal primo giro fino a pubblicare il tuo cervello, tra curve, giri della morte, le
+strade di Ivrea, il Grand Canyon, il Vesuvio e la discesa di Kitzbühel.
+
+**Vuoi aggiungere qualcosa di tuo?** Una pista, un cervello, una missione: [CONTRIBUTING.md](CONTRIBUTING.md) spiega
+come, passo per passo.
+
 ## Che cosa scrivi
 
 | Funzione | Decidi tu |
@@ -26,16 +32,13 @@ sotto l'editor.
 
 ## Dove sono le cose
 
+- [CONTRIBUTING.md](CONTRIBUTING.md): come costruirci sopra, e che cosa c'è in ogni file
 - [PROJECT.md](PROJECT.md): che cos'è il gioco, le sue regole, che cosa manca
 - [NOTES.md](NOTES.md): perché è fatto così, quanto impara in fretta, quanto è fluido
 - [tracks/](tracks/README.md): le piste, un file per una, e **come aggiungere la tua**
 - [brains/](brains/README.md): i cervelli che tutti possono sfidare, e **come aggiungere il tuo**
 - [3D.md](3D.md): come funzionano giri della morte, salti, buchi, massi e propulsori
-- [CLAUDE.md](CLAUDE.md): come lavorarci, per persone e assistenti AI
-- `prototype/engine.js`: macchine, codice dei giocatori e allenamento. `starter.js`: il codice di partenza.
-  `index.html`: la pagina. `city.js`: disegna le città. `cockpit.js`: disegna la vista in prima persona
-- `prototype/catalog.js`: piste e cervelli raccolti da `tools/catalog.mjs`. Non si modifica a mano. Il sito
-  lo rifà a ogni pubblicazione; sul tuo computer, per vedere le ultime piste, lancia `node tools/catalog.mjs`
+- [CLAUDE.md](CLAUDE.md): le istruzioni per gli assistenti AI
 
 ## Controlli (Node 22 o più recente)
 
@@ -45,20 +48,24 @@ sotto l'editor.
     node prototype/train-check.mjs tracks        # larghezze e curve di ogni pista
     node prototype/physics-check.mjs             # colline, buchi, giri della morte, propulsori e sensi
     node prototype/train-check.mjs good curvy    # 40 s di allenamento vero
-    node prototype/check.mjs                     # usa tutta la pagina in Chrome, salva le immagini in prototype/shots/
 
-    node prototype/check.mjs google-chrome phone # la pagina su telefoni e tablet, con le dita
-    node prototype/browsers.mjs firefox geckodriver   # una visita più corta con un altro browser
+    node prototype/check.mjs google-chrome play      # usa la pagina in Chrome: scrive, allena, guida, gareggia
+    node prototype/check.mjs google-chrome speed     # i pulsanti della velocità
+    node prototype/check.mjs google-chrome missions  # le missioni
+    node prototype/check.mjs google-chrome phone     # telefoni e tablet, con le dita
+    node prototype/browsers.mjs firefox geckodriver  # una visita più corta con un altro browser
 
-`check.mjs` da solo è lento. `check.mjs google-chrome speed` e `check.mjs google-chrome play` sono le sue due metà, e
-possono girare insieme.
+Le quattro parti di `check.mjs` possono girare insieme. Le immagini finiscono in `prototype/shots/`.
 
 ## Licenza
 
 [GPL 3](LICENSE): puoi usare, cambiare e condividere CarMind. Se distribuisci una tua versione, condividi anche il suo
 codice, con la stessa licenza.
 
-I dati delle mappe hanno le loro: Ivrea è © OpenStreetMap contributors
-([ODbL](https://www.openstreetmap.org/copyright)), le sue altezze vengono da
-[TINITALY](https://doi.org/10.13127/tinitaly/1.1), INGV (CC BY 4.0), Monza, Spa e Interlagos vengono da f1-circuits
-([MIT](spikes/tracks/LICENSE-f1-circuits.md)).
+I dati delle mappe hanno le loro licenze:
+
+- Ivrea, la Streif e il fiume Colorado: © OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)).
+- Altezze di Ivrea e del Vesuvio: [TINITALY](https://doi.org/10.13127/tinitaly/1.1), INGV (CC BY 4.0).
+- Altezze del Grand Canyon (USGS 3DEP) e della Streif (DGM Österreich, data.gv.at):
+  [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
+- Monza, Spa e Interlagos: f1-circuits ([MIT](tools/tracks/LICENSE-f1-circuits.md)).
