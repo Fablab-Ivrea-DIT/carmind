@@ -6,3 +6,4 @@ work/
 spikes/tracks/*.geojson
 spikes/tracks/*-osm.json
 spikes/tracks/*-dem.tif
+spikes/tracks/*-heights.json

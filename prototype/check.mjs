@@ -1,6 +1,7 @@
 // Uses the page like a player would, in headless Chrome and saves a screenshot per step.
-// usage: node prototype/check.mjs [chrome command] [speed | play]     needs Node 22+ and Chrome
-// speed = only the speed buttons, play = everything else. Run both at the same time to finish sooner.
+// usage: node prototype/check.mjs [chrome command] [play | speed | missions | phone]     needs Node 22+ and Chrome
+// speed = the speed buttons, missions = the guided path, phone = small screens and fingers, play = everything else.
+// Run the parts at the same time to finish sooner.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -44,7 +45,7 @@ try {
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     for (const [name, w, h] of [['upright', 390, 780], ['small', 360, 640], ['on its side', 780, 360], ['tablet', 820, 1100]]) {
       await phone(w, h); await js('localStorage.clear()'); await send('Page.reload'); await wait(900); const id = name.replaceAll(' ', '-');
-      for (const p of ['code', 'levels', 'brain', 'race']) { await tap(`[data-page=${p}]`); const wide = await js(`document.querySelector('#body').scrollWidth - document.querySelector('#body').clientWidth`); ok(`${name}: page ${p} is not wider than the panel`, wide <= 0, `${wide} px`); await shot(`phone-${id}-${p}`); }
+      for (const p of ['missions', 'code', 'levels', 'brain', 'race']) { await tap(`[data-page=${p}]`); const wide = await js(`document.querySelector('#body').scrollWidth - document.querySelector('#body').clientWidth`); ok(`${name}: page ${p} is not wider than the panel`, wide <= 0, `${wide} px`); await shot(`phone-${id}-${p}`); }
       await tap('#go'); await until(`${name}: training starts with a tap`, `S.mode === 'train' && !!next`, 5000); await wait(600); let bad = await fits('#panel', '#hud', '#cam'); ok(`${name}: nothing covers anything while training`, !bad, bad); await shot(`phone-${id}-train`);
       await tap('#hud .fold'); ok(`${name}: the numbers open, with the speed`, !await folded('hud') && await js(`document.querySelector('[data-set=speed]').offsetHeight > 0`)); await tap('[data-set=speed][data-val="4"]'); ok(`${name}: the speed can be tapped`, await js('S.speed === 4')); await tap('#hud .fold');
       await tap('#cam .fold'); bad = await fits('#hud', '#cam', '#panel'); ok(`${name}: the view buttons open`, !await folded('cam') && !bad, bad); await tap('#eye'); await wait(300); ok(`${name}: first person works`, await js('!!eye')); await shot(`phone-${id}-eye`); await tap('#eye'); await tap('#cam .fold');
@@ -61,7 +62,7 @@ try {
     ok('no page errors', errors.length === 0, errors.join('\n')); ws.close(); process.exitCode = failed ? 1 : 0; throw 'done';
   }
   await press('#go'); await until('training starts with a real click', `S.mode === 'train' && !!next`, 4000);
-  if (!process.argv.includes('play')) {
+  if (!process.argv.includes('play') && !process.argv.includes('missions')) {
   let works = 0, slow = 0; const seen = [];
   for (let k = 0; k < 4; k++) { await press('[data-set=speed][data-val="1000"]'); await wait(2500); const fps = await js(`new Promise(r => { let n = 0; const t = performance.now(), f = () => { n++; performance.now() - t > 1000 ? r(n) : requestAnimationFrame(f); }; f(); })`); await press('[data-set=speed][data-val="1"]'); const s1 = await js('S.speed'); if (s1 === 1) works++; else await js('S.speed = 1; worker.postMessage({ t: "speed", speed: 1 })'); await wait(500); const u = await js('S.info.updates'); await wait(2000); const more = await js('S.info.updates') - u; if (more <= 1) slow++; seen.push([fps, s1, more]); }
   ok('Normal can be clicked while at Max', works === 4, `${works} of 4`); ok('and training really slows down again', slow === 4, JSON.stringify(seen)); quick('the page stays smooth at Max', seen.every(x => x[0] > 30), 'frames per second: ' + seen.map(x => x[0]).join(' '));
@@ -70,6 +71,21 @@ try {
   ok('only the chosen track is trained and scored', /Si allena qui/.test(cards[1]) && cards[2] === 'Mai allenato' && !/Si allena qui/.test(cards[0]) && where.clover === 0 && where.curvy > 0, JSON.stringify([cards, where])); await press('[data-set=speed][data-val="1"]');
   }
   if (process.argv.includes('speed')) { ws.close(); process.exitCode = failed ? 1 : 0; throw 'done'; }
+  if (!process.argv.includes('play')) { // The missions: a newcomer sees them first, and one is ticked only when it has really happened
+  const did = m => js(`S.done.includes('${m}')`), at = m => js(`(mission() || {}).id === '${m}'`);
+  ok('every mission can be shown, and its buttons lead somewhere', await js(`MISSIONS.length > 10 && new Set(MISSIONS.map(m => m.id)).size === MISSIONS.length && MISSIONS.every(m => m.title && m.task && m.more.length && m.go.every(([t, a]) => { const [w, r] = a.split(':'); return w === 'tracks' ? r === '*' || r.split(',').every(level) : w === 'code' ? FILES.includes(r) : w === 'page' ? !!PANELS[r] : ['drive', 'train', 'race', 'board', 'export', 'published'].includes(w); }))`));
+  await js('localStorage.clear()'); await send('Page.reload'); await wait(900); ok('a newcomer starts from the first mission', await js(`S.page === 'missions'`) && await at('drive') && await js(`!!document.querySelector('.step.now [data-act=drive]')`)); await shot('0-missions');
+  await press('.step.now summary'); ok('the explanation opens', await js(`document.querySelector('.step.now details').open && document.querySelector('.step.now details p').offsetHeight > 0`)); await wait(400); ok('and stays open', await js(`document.querySelector('.step.now details').open`));
+  await press('[data-act=drive]'); await until('its button starts the car', `S.mode === 'drive' && !!S.hand`, 4000); ok('nothing is ticked before it is done', !await did('drive')); await js(`S.hand = { ...S.hand, gates:3 }; checkMissions()`); ok('three gates by hand tick the first mission', await did('drive') && await at('train')); await wait(200); await shot('0-missions-done');
+  await press('[data-page=levels]'); await wait(300); ok('the next step is written on every page', await js(`document.querySelector('#next').offsetHeight > 0`)); await press('#next'); ok('and leads back to the missions', await js(`S.page === 'missions'`));
+  await press('[data-act=train]'); await until('its button starts training', `S.mode === 'train' && !!next && !!document.querySelector('[data-set=speed]')`, 5000); await press('[data-set=speed][data-val="1000"]'); await until('training ticks the second one', `S.done.includes('train')`, 20000); await until('and the first lap the third', `S.done.includes('lap')`, 60000); ok('no mission about code is ticked with the sample code', await js(`!['senses', 'reward', 'fast', 'learner'].some(m => S.done.includes(m))`));
+  await press('[data-skip=senses]'); ok('a mission can be skipped', await at('reward')); await press('[data-set=speed][data-val="1"]');
+  await send('Page.reload'); await wait(900); ok('the browser remembers the missions', await js(`S.done.length === 3 && S.skipped.length === 1`) && await at('reward')); await press('#go'); await until('training goes on after coming back', `S.mode === 'train' && !!next`, 4000);
+  // published brains race here, so this mission can be finished without a long training
+  await js(`S.guests = [CATALOG.brains[0].id]; S.raceOn = 'circle'; race()`); await until('a race with a rival ticks its mission', `S.done.includes('race')`, 15000); await js(`S.page = 'missions'; S.step = 'publish'; render(); document.querySelector('[data-act=export]').scrollIntoView({ block:'center' })`); await press('[data-act=export]'); await until('the last mission exports the brain and says where it is', `/salvato turbo-lince.brain/.test(document.querySelector('#steps').textContent)`, 12000);
+  ok('and only the player can say it is published', !await did('publish')); await press('[data-act=published]'); ok('then it is ticked', await did('publish')); await shot('0-missions-end');
+  ok('no page errors in the missions', errors.length === 0, errors.join('\n')); }
+  if (process.argv.includes('missions')) { ws.close(); process.exitCode = failed ? 1 : 0; throw 'done'; }
   await press('[data-page=levels]'); await js(`setTracks(['circle'])`); await press('#go'); await press('[data-do=reset]'); await press('[data-do=reset]'); await wait(400); await press('[data-page=code]');
   await shot('1-code'); await click('[data-page=levels]'); await click('#go'); await until('the sample code trains without touching anything', `S.mode === 'train' && !!next`, 4000);
   await click('[data-set=speed][data-val="1000"]'); await until('the sample learns the circle', 'S.grades && S.grades.circle > 0', 40000); await wait(500);
@@ -111,7 +127,7 @@ try {
   ok('a wrong file is refused with a reason', await js('S.racers.length === 2 && /bad.js: Questo non è/.test(S.fileError)')); await js(`S.raceOn = 'curvy'; race()`);
   await until('a race starts even if one car hangs', `S.mode === 'race' && S.results.length === 3`, 15000); ok('two cars finish, the hanging one is out', await js('S.results.filter(r => r.time).length === 2 && S.results[2].fault === "ci ha messo troppo"'), JSON.stringify(await js('S.results.map(r => [r.name, r.time, r.gates, r.crashed, r.fault])')));
   await wait(6000); await shot('9-race');
-  for (const id of ['interlagos', 'hills', 'slalom', 'gap', 'leap', 'loop', 'chaos']) { await js(`setTracks(['${id}'])`); await wait(150); await shot('track-' + id); }
+  for (const id of ['interlagos', 'hills', 'slalom', 'gap', 'leap', 'loop', 'chaos', 'canyon', 'vesuvio', 'streif']) { await js(`setTracks(['${id}'])`); await wait(150); await shot('track-' + id); }
   await js(`setTracks(['ivrea-officine']); S.guests = CATALOG.brains.map(b => b.id); S.raceOn = 'ivrea-officine'; race()`); await until('a whole town can be raced, also against the shared brains', `S.mode === 'race' && S.results.length === 3 + CATALOG.brains.length`, 15000); const town = await js('S.results.map(r => [r.name, r.gates, r.fault])'); ok('and only the hanging car is out of time', town.filter(r => r[2]).length === 1, JSON.stringify(town)); await wait(800); await shot('14-town'); await js(`S.guests = []; S.raceOn = 'curvy'; setTracks(['curvy'])`);
   await click('[data-do=export]'); await until('exporting a brain works', `/salvato turbo-lince.brain/.test(S.shared || '')`, 12000);
   await js(`document.querySelector('#me').click()`); await js('race()'); await until('a projector can race without its own car', `S.results && S.results.length === 2`, 15000);

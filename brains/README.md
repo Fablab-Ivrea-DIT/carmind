@@ -8,6 +8,9 @@ Ogni file `.brain` in questa cartella compare nella pagina **Gara**, e chiunque 
 2. Qui su GitHub premi **Add file → Upload files** e trascina il file. Usa solo lettere minuscole, numeri e trattini nel nome.
 3. Scegli **Create a new branch** e apri la pull request. Basta il file: non devi cambiare nient'altro.
 
+Se non fai parte del progetto GitHub ti propone un **fork**, cioè una copia tua: accetta, carica lì il file e apri la pull
+request da quella. Serve un account, gratis.
+
 GitHub controlla il file, fa guidare il tuo cervello su ogni pista e scrive i tempi (li trovi in **Checks**, sotto
 "I cervelli sanno guidare"). Non deve finirle tutte: basta che il codice non si rompa. Quando la pull request viene
 unita, il cervello entra nel gioco da solo.

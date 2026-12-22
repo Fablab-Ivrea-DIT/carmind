@@ -22,7 +22,7 @@ const yes = v => v === true || v === false || 'deve essere true o false', far = 
 const TRACK = shape({ name: text(24), hint: text(60) }, {
   order: num(0, 1e6), credits: text(80), start: text(24), width: num(4, 40), narrow: list(0, 40, row(num(0, 1), num(2.5, 40), num(0.002, 0.5))),
   round: shape({ radius: num(15, 300) }, { waves: list(0, 12, row(num(-100, 100), num(1, 30), num(-10, 10))) }), oval: shape({ straight: num(0, 1000), radius: num(12, 300) }), path: list(8, 2000, point),
-  hills: shape({ middle: num(0, 50), size: num(0, 50), count: num(1, 40) }), height: list(1, 800, row(metres, num(0, 200))), ground: shape({ x: far, y: far, step: num(5, 100), rows: list(2, 300, list(2, 300, num(0, 5000))) }), holes: list(0, 30, row(metres, metres)), rocks: list(0, 100, row(metres, num(-20, 20), num(0.3, 8))), loops: list(0, 8, row(metres, num(8, 40))),
+  hills: shape({ middle: num(0, 50), size: num(0, 50), count: num(1, 40) }), height: list(1, 800, row(metres, num(0, 1000))), finish: num(150, 6000), look: v => ['canyon', 'lava', 'snow'].includes(v) || 'deve essere canyon, lava o snow', ground: shape({ x: far, y: far, step: num(5, 100), rows: list(2, 300, list(2, 300, num(0, 15000))) }), holes: list(0, 30, row(metres, metres)), rocks: list(0, 100, row(metres, num(-20, 20), num(0.3, 8))), loops: list(0, 8, row(metres, num(8, 40))),
   bumps: list(0, 60, metres), crossings: list(0, 300, row(far, far, num(-360, 360), num(1, 40))), lights: list(0, 100, point), rails: list(0, 60, line), trees: list(0, 500, point), parks: list(0, 100, outline), water: list(0, 300, outline), names: list(0, 80, row(text(40), far, far)),
   streets: list(0, 1000, shape({ width: num(1, 40), path: line }, { line: yes })), passages: list(0, 20, shape({ width: num(2, 40), height: num(2, 20), path: line })),
   buildings: list(0, 1500, shape({ height: num(1.2, 60), outline }, { island: yes, from: num(0, 50) })),
@@ -33,6 +33,7 @@ function drivable(L, e) { // returns what is wrong, or ''
   const bend = i => { let b = 0; for (let k = -3; k <= 3; k++) b += L.bend[(i + k + N) % N] / 7; return Math.abs(b); }; // over a few metres, because one point alone is jumpy
   for (let i = 0; i < N; i++) if (bend(i) * L.half[i] > 0.97) return `a ${(i * L.step).toFixed(0)} m dalla partenza la curva è troppo stretta per una strada così larga`;
   if (L.hole[0] || L.rock.some(r => Math.min(r.s, L.length - r.s) < 15)) return 'lascia liberi i primi e gli ultimi 15 metri: da lì partono le macchine';
+  if (L.data.finish && !(L.end > 0 && L.end < L.length - 40)) return 'finish, il traguardo, deve stare almeno 40 metri prima di dove la pista si chiude'; if (L.data.look && !L.data.ground) return 'look colora il terreno, quindi serve anche ground';
   if (!L.tall) return ''; if (L.solid3d) return 'per avere i palazzi su una pista che sale e scende serve anche ground, il terreno. Senza, togli height, hills e loops';
   // buildings: from the start line, is there a way all round for a car that never flies? Cells of 1 m by 25 cm
   const rows = Math.floor(L.length), across = Math.floor(8 * L.base), free = (s, c) => { const d = c / 4 - L.base; return Math.abs(d) < L.half[Math.min(N - 1, Math.floor(s / L.step))] - 0.2 && !e.blocked(L, s, d, 0); };

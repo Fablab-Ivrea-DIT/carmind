@@ -17,13 +17,14 @@ function drawFromSeat(L, ribbon, C, job, ox, oy) {
   const lay = (q, early, color, alpha = 1, far = SIGHT) => { const z = depth(q, ox, oy); if (z > far) return; const f = polygon(q, 0, ox, oy); if (f.length > 2) job(z + early, () => { g.globalAlpha = alpha; g.beginPath(); outline(f); g.fillStyle = g.strokeStyle = color; g.fill(); if (alpha === 1) { g.lineWidth = 1; g.stroke(); } g.globalAlpha = 1; }); };
   const tiled = (list, early, color, alpha, far) => { for (const t of list) if (seen(t.x + ox, t.y + oy, t.z, t.r)) for (const q of t.list) lay(q, early, color, alpha, far); };
   if (C) {
+    for (const c of C.wild || []) if (seen(c.x + ox, c.y + oy, c.z, c.r)) lay(c.q, c.early, c.color);
     C.land.forEach((list, k) => { for (const c of list) if (seen(c.x + ox, c.y + oy, c.z, c.r)) lay(c.q, c.r + 40, shade(k)); });
     tiled(C.water, 44, '#0a3f63'); tiled(C.streets, 19, '#3a28a6'); tiled(C.stripes, 5, '#d9d5f2', 1, 300); tiled(C.dashes, 5, '#ffffff', .6, 200); C.bumps.forEach((b, k) => tiled(b, 4, k ? '#ffffff' : '#ff8214', 1, 300)); if (C.start) tiled(C.start, 4, '#ffffff', 1, 300);
     for (const [p, q] of C.rails) { const z = depth([p, q], ox, oy); if (z < -30 || z > 400) continue; const s = cut(p, q, ox, oy); if (s) job(z + 4, () => line(s, '#8c86b8', Math.min(3, 60 / Math.max(1, z)))); }
   } else drawLogo(SPOT(L.id), [ox, oy]);
   const n = ribbon.length; for (let k = 0; k < n; k++) {
     const a = ribbon[k], b = ribbon[(k + 1) % n], i = k * 2, p = L.pts[i], z = depth([a.o, a.i, b.o, b.i], ox, oy); if (z > SIGHT || !seen(p[0] + ox, p[1] + oy, p[2], L.base + 6)) continue;
-    if (a.hole) { for (const e of ['o', 'i']) { const s = k % 2 && cut(a[e], b[e], ox, oy); if (s) job(z, () => line(s, '#ff8214', 1.5)); } continue; }
+    if (a.none) continue; if (a.hole) { for (const e of ['o', 'i']) { const s = k % 2 && cut(a[e], b[e], ox, oy); if (s) job(z, () => line(s, '#ff8214', 1.5)); } continue; }
     const U = L.U[i], above = (Ox - p[0] - ox) * U[0] + (Oy - p[1] - oy) * U[1] + (Oz - p[2]) * U[2] > 0, stripe = k % 4 < 2; // light and dark stripes, to feel the speed
     lay([a.o, b.o, b.i, a.i], C ? 36 : 0, !above ? '#170b52' : L.data.ground ? SLOPES[Math.round(Math.max(-3, Math.min(3, L.T[i][2] * 14))) + 3] : stripe ? '#2a1580' : '#241172');
     for (const [e, E, c] of [['o', 'O', '#14d4ff'], ['i', 'I', '#ff14c9']]) { if (a.off && a.off[e]) continue; const far = depth([a[e], b[e]], ox, oy), f = polygon([a[e], b[e], b[E], a[E]], 0, ox, oy), s = cut(a[E], b[E], ox, oy); if (f.length < 3) continue; const w = Math.max(1, Math.min(3, 330 / Math.max(1, far)));

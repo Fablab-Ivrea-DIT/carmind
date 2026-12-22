@@ -22,11 +22,11 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 :focus-visible, .file:focus-within { outline:2px solid var(--orange); outline-offset:2px; }
 input, select { background:#151226; border:1px solid var(--line); border-radius:6px; padding:5px 7px; }
 .file { display:inline-block; } .file input { position:absolute; opacity:0; width:1px; height:1px; }
-#panel { position:fixed; left:16px; top:16px; bottom:16px; width:500px; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+#panel { position:fixed; left:16px; top:16px; bottom:16px; width:520px; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
 header { position:relative; z-index:1; flex:none; padding:10px 16px 26px; background:var(--green); color:#000; clip-path:polygon(0 0, 100% 0, 100% calc(100% - 16px), 50% 100%, 0 calc(100% - 16px)); }
 header div { display:flex; align-items:center; gap:10px; } header img { width:58px; height:58px; margin:-2px 0 -2px -6px; } header small { display:block; font-size:13px; font-weight:600; }
 header b { font-size:23px; line-height:1.1; } header :focus-visible { outline-color:#000; }
-nav { display:flex; gap:4px; flex:1; margin-left:14px; } nav button { flex:1 1 auto; padding:6px 4px; font-size:14px; background:transparent; border-color:#000; color:#000; font-weight:600; } nav button:hover { border-color:#000; background:#0002; } nav button[aria-current=step] { background:#000; color:var(--green); }
+nav { display:flex; gap:4px; flex:1; margin-left:14px; } nav button { flex:1 1 auto; padding:6px 2px; font-size:13px; background:transparent; border-color:#000; color:#000; font-weight:600; } nav button:hover { border-color:#000; background:#0002; } nav button[aria-current=step] { background:#000; color:var(--green); }
 #body { flex:1; overflow:auto; margin-top:-14px; padding:24px 16px 14px; }
 footer { display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--line); }
 #go { flex:1; background:var(--green); color:#000; border-color:var(--green); font-weight:700; font-size:16px; }
@@ -44,10 +44,15 @@ h2 { font-size:18px; margin:0 0 4px; } h3 { font-size:15px; margin:16px 0 6px; }
 #help { list-style:none; margin:0; padding:0; font-size:13px; } #help li { display:flex; gap:8px; align-items:baseline; padding:2px 0; color:var(--dim); } #help .group { color:var(--text); font-weight:650; margin-top:10px; } #help button { flex:none; width:178px; text-align:left; padding:2px 7px; font:13px ui-monospace, monospace; color:var(--cyan); background:none; }
 #hud { position:fixed; right:16px; top:16px; width:280px; max-height:calc(100vh - 90px); max-height:calc(100dvh - 90px); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; } #hud h3 { margin:0 0 6px; } #hud h3 + .kv { margin-top:0; }
 .kv { display:flex; justify-content:space-between; gap:8px; font-size:14px; font-variant-numeric:tabular-nums; } .tag { font-size:12px; font-weight:650; color:#000; background:var(--magenta); border-radius:4px; padding:1px 6px; float:right; }
-#cam { position:fixed; right:16px; bottom:16px; display:flex; gap:6px; align-items:center; font-size:13px; } #cam button { padding:5px 10px; } #cam button[aria-pressed=true] { background:var(--cyan); color:#000; } #cam span { color:var(--dim); margin-right:6px; } #credits { position:fixed; right:16px; bottom:56px; font-size:12px; color:var(--dim); pointer-events:none; }
+#cam { position:fixed; right:16px; bottom:16px; display:flex; gap:6px; align-items:center; font-size:13px; } #cam button { padding:5px 10px; } #cam button[aria-pressed=true] { background:var(--cyan); color:#000; } #cam span { color:var(--dim); margin-right:6px; } #credits { position:fixed; right:16px; max-width:calc(100vw - 570px); text-align:right; bottom:56px; font-size:12px; color:var(--dim); pointer-events:none; }
 .all { display:flex; align-items:center; gap:12px; margin:0 0 8px; padding:4px 13px; cursor:pointer; font-weight:650; } .all input, .card input { flex:none; width:19px; height:19px; margin:0; accent-color:var(--green); cursor:pointer; }
 .card { display:flex; width:100%; margin:0 0 8px; background:#19152e; border:1px solid var(--line); border-radius:8px; } .card:hover { border-color:var(--cyan); } .card label { display:flex; align-items:center; padding:0 12px; cursor:pointer; } .card button { flex:1; min-width:0; display:flex; align-items:center; gap:12px; padding:7px 12px 7px 0; text-align:left; background:none; border:0; } .card svg { flex:none; width:58px; height:58px; color:var(--line); } .card .grow { flex:1; } .card small { display:block; color:var(--dim); font-size:13px; } .card .mark { text-align:right; font-size:14px; } .card:has(:checked) { background:#000; border-color:var(--green); } .card:has(:checked) svg { color:var(--green); }
 table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-align:left; padding:5px 4px; border-bottom:1px solid #251f45; } i.dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:7px; }
+/* missions */
+#next { flex:none; margin:0 16px; padding:6px 12px; text-align:left; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:#000; border-color:var(--magenta); } #next b { color:var(--magenta); } #next.yes { background:var(--green); border-color:var(--green); color:#000; } #next.yes b { color:#000; }
+.bar { height:8px; border-radius:4px; background:#19152e; overflow:hidden; margin:0 0 6px; } .bar i { display:block; height:100%; background:var(--green); }
+.step { margin:0 0 6px; background:#19152e; border:1px solid var(--line); border-radius:8px; } .step > button { display:flex; gap:10px; width:100%; text-align:left; background:none; border:0; padding:8px 12px; } .step > button span { flex:1; } .step > button small { color:var(--dim); } .step > div { padding:0 12px 10px 38px; } .step p { margin:0 0 8px; } .step.now { background:#000; border-color:var(--magenta); } .step.ok > button i { color:var(--green); } .step i { width:16px; font-style:normal; color:var(--dim); } .step.now i { color:var(--magenta); }
+.step summary { cursor:pointer; color:var(--cyan); margin:8px 0; } .step a { color:var(--cyan); } .step .do { display:flex; flex-wrap:wrap; gap:6px; } .step .do button { padding:5px 10px; font-size:14px; } .step.now .do button:first-child { background:var(--magenta); border-color:var(--magenta); color:#000; font-weight:650; }
 /* windows that fold: the panel keeps its title and its buttons, the numbers keep their first line */
 .fold { flex:none; width:34px; height:34px; padding:0; font-size:15px; line-height:1; } header .fold { background:transparent; border-color:#000; color:#000; } header .fold:hover { border-color:#000; background:#0002; }
 #hud .fold { position:absolute; right:8px; top:6px; width:30px; height:30px; min-height:0; } #hud.folded { overflow:hidden; } #hudbody > h3:first-child { padding-right:32px; display:flex; justify-content:space-between; white-space:nowrap; /* always one line, or the buttons below would move under the mouse */ } #hud .tag { order:1; } [data-layout=tall] #hud .tag, [data-layout=side] #hud .tag { display:none; } #hud.folded #hudbody > :not(h3:first-child) { display:none; } #hud.folded #hudbody > h3:first-child { margin:0; }
@@ -58,10 +63,10 @@ table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-al
 /* data-layout is set by resize(): wide = a computer, tall = a phone held upright, side = a phone on its side */
 [data-layout=tall] #panel { left:8px; right:8px; bottom:8px; top:42vh; width:auto; } [data-layout=tall] #panel.folded { top:auto; } [data-layout=tall]:has(#src:focus) #panel:not(.folded) { top:8px; }
 [data-layout=side] #panel { left:8px; top:8px; bottom:8px; width:min(50vw, 460px); } [data-layout=side] #panel.folded { bottom:auto; }
-[data-layout=tall] header b, [data-layout=side] header b { display:none; } [data-layout=tall] header img, [data-layout=side] header img { width:40px; height:40px; margin:0; } [data-layout=tall] header, [data-layout=side] header { padding:6px 10px 20px; } [data-layout=tall] nav, [data-layout=side] nav { margin-left:0; } [data-layout=side] nav button { font-size:13px; padding:6px 2px; } [data-layout=tall] footer, [data-layout=side] footer { padding:8px 10px; } [data-layout=tall] #panel.folded footer, [data-layout=side] #panel.folded footer { padding-top:4px; }
+[data-layout=tall] header b, [data-layout=side] header b { display:none; } [data-layout=tall] header img, [data-layout=side] header img { width:40px; height:40px; margin:0; } @media (max-width:480px), (max-height:480px) { header img { display:none; } #next { margin:0 10px; } } [data-layout=side] #next:not(.yes) { display:none; } [data-layout=tall] header, [data-layout=side] header { padding:6px 10px 20px; } [data-layout=tall] nav, [data-layout=side] nav { margin-left:0; } [data-layout=side] nav button { font-size:13px; padding:6px 2px; } [data-layout=tall] footer, [data-layout=side] footer { padding:8px 10px; } [data-layout=tall] #panel.folded footer, [data-layout=side] #panel.folded footer { padding-top:4px; }
 [data-layout=tall] #hud, [data-layout=side] #hud { right:8px; top:8px; width:200px; max-height:calc(100vh - 16px); max-height:calc(100dvh - 16px); padding:8px 10px; } [data-layout=tall] #hud .fold, [data-layout=side] #hud .fold { right:4px; top:3px; }
 [data-layout=tall] #cam, [data-layout=side] #cam { bottom:auto; right:auto; left:8px; top:8px; flex-direction:column; align-items:stretch; } [data-layout=side] #cam { left:auto; right:216px; } [data-layout=tall] #cam span, [data-layout=side] #cam span { display:none; } [data-layout=tall] #cam > .fold, [data-layout=side] #cam > .fold { display:block; width:auto; height:auto; } [data-layout=tall] #cam.folded button:not(.fold), [data-layout=side] #cam.folded button:not(.fold) { display:none; }
-[data-layout=tall] #credits { right:8px; left:120px; text-align:right; bottom:calc(58vh + 4px); font-size:10px; } [data-layout=tall]:has(#panel.folded) #credits { bottom:122px; } [data-layout=side] #credits { right:8px; bottom:4px; font-size:10px; }@media (pointer:coarse) { input, select, #editor textarea { font-size:16px; } #editor pre, #editor textarea, #lines { font:16px/22px ui-monospace, monospace; } /* smaller, and an iPhone zooms in on its own */ button, .file { min-height:38px; } .row small button, #help button { min-height:32px; } }
+[data-layout=tall] #credits, [data-layout=side] #credits { max-width:none; } [data-layout=side] #credits { left:calc(min(50vw, 460px) + 16px); } [data-layout=tall] #credits { right:8px; left:120px; text-align:right; bottom:calc(58vh + 4px); font-size:10px; } [data-layout=tall]:has(#panel.folded) #credits { bottom:122px; } [data-layout=side] #credits { right:8px; bottom:4px; font-size:10px; }@media (pointer:coarse) { input, select, #editor textarea { font-size:16px; } #editor pre, #editor textarea, #lines { font:16px/22px ui-monospace, monospace; } /* smaller, and an iPhone zooms in on its own */ button, .file { min-height:38px; } .row small button, #help button { min-height:32px; } }
 </style>
 </head>
 <body>
@@ -69,6 +74,7 @@ table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-al
 <section id="panel">
   <header><div><img src="logo.svg" alt="Logo del Fablab Ivrea"><b>CarMind<small>Fablab Ivrea</small></b><nav id="nav" aria-label="Sezioni"></nav><button class="fold" data-fold="panel" aria-controls="body"></button></div></header>
   <div id="body"></div>
+  <button id="next" data-page="missions" aria-live="polite"></button>
   <footer><button id="drive">Guida tu</button><button id="go"></button></footer>
 </section>
 <aside id="hud" hidden><button class="fold" data-fold="hud" aria-controls="hudbody"></button><div id="hudbody"></div></aside>
@@ -78,6 +84,7 @@ table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-al
 <script src="catalog.js"></script>
 <script src="engine.js"></script>
 <script src="starter.js"></script>
+<script src="missions.js"></script>
 <script src="city.js"></script>
 <script src="cockpit.js"></script>
 <script>
@@ -85,9 +92,9 @@ const $ = s => document.querySelector(s), TAU = Math.PI * 2, core = CarMind(CATA
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const level = id => LEVELS.find(l => l.id === id);
 const COLORS = ['#14d4ff', '#ff14c9', '#71c913', '#ff8214', '#8f7bff', '#ffffff', '#b8f27a', '#ff9d9d'];
-const NAV = [['code', 'Codice'], ['levels', 'Piste'], ['brain', 'Cervello'], ['race', 'Gara']];
+const NAV = [['missions', 'Missioni'], ['code', 'Codice'], ['levels', 'Piste'], ['brain', 'Cervello'], ['race', 'Gara']];
 const store = { get:k => { try { return JSON.parse(localStorage.getItem('carmind.' + k)); } catch { return null; } }, set:(k, v) => { try { localStorage.setItem('carmind.' + k, JSON.stringify(v)); } catch {} } };
-const S = { page:'code', file:'map_inputs', files:{ ...STARTER, ...(store.get('files') || {}) }, tracks:store.get('tracks') || ['circle'], watch:'circle', me:true, sure:false, grades:store.get('grades'), speed:1, mode:'idle', nick:store.get('nick') || 'turbo-lince',
+const S = { page:store.get('brain') ? 'code' : 'missions', done:store.get('missions') || [], skipped:store.get('skipped') || [], step:null, more:'', live:null, file:'map_inputs', files:{ ...STARTER, ...(store.get('files') || {}) }, tracks:store.get('tracks') || ['circle'], watch:'circle', me:true, sure:false, grades:store.get('grades'), speed:1, mode:'idle', nick:store.get('nick') || 'turbo-lince',
   error:null, notice:'', info:null, hand:null, thinking:false, racers:[], guests:[], raceOn:'curvy', results:null, raceT:0 };
 const inOrder = ids => LEVELS.map(l => l.id).filter(id => ids.includes(id));
 S.tracks = inOrder(S.tracks); if (!S.tracks.length) S.tracks = ['circle']; S.watch = S.tracks[0]; // watch = the track the white car is on
@@ -127,7 +134,7 @@ function setTracks(ids) { // same brain, other tracks, even in the middle of tra
   prev = next = null; trails.clear(); worker.postMessage({ t:'levels', ...levelsMsg() });
   if (S.mode === 'drive') setMode('drive'); else if (S.mode === 'race' || (S.mode === 'train' && !S.tracks.length)) setMode('idle'); else { arrange(); render(); }
 }
-function send(fresh) { waiting++; worker.postMessage({ t:'load', files:S.files, brain, fresh, ...levelsMsg() }); }
+function send(fresh) { waiting++; S.sent = { ...S.files }; worker.postMessage({ t:'load', files:S.files, brain, fresh, ...levelsMsg() }); }
 let after = null; // what to do once the code is accepted
 function run(mode, fresh) { S.error = null; S.notice = ''; after = mode; send(fresh); }
 function setMode(m) { if (S.mode === 'train' && m !== 'train') worker.postMessage({ t:'save' });
@@ -138,7 +145,7 @@ setInterval(() => { const busy = waiting || S.mode === 'train' || S.mode === 'dr
 const noGrades = () => { S.grades = null; store.set('grades', null); }; // another brain: the old results are not its own
 function hear({ data:d }) {
   quiet = 0; if (d.info) S.info = d.info; if (d.grades) { S.grades = { ...S.grades, ...Object.fromEntries(Object.entries(d.grades).filter(([id]) => S.tracks.includes(id))) }; store.set('grades', S.grades); /* a track that is not ticked keeps its last result */ if (S.page === 'levels') levelCards(); } if ('thinking' in d) S.thinking = d.thinking;
-  if (d.t === 'loaded') { waiting--; S.notice = d.kept ? (d.info.updates ? 'Codice accettato. Il cervello ricorda quello che ha imparato.' : 'Codice accettato.') : 'Codice accettato, con un cervello nuovo di zecca.'; if (!d.kept) { brain = null; noGrades(); } const m = after; after = null; if (m) setMode(m); else render(); }
+  if (d.t === 'loaded') { waiting--; S.live = S.sent; S.notice = d.kept ? (d.info.updates ? 'Codice accettato. Il cervello ricorda quello che ha imparato.' : 'Codice accettato.') : 'Codice accettato, con un cervello nuovo di zecca.'; if (!d.kept) { brain = null; noGrades(); } const m = after; after = null; if (m) setMode(m); else render(); }
   if (d.t === 'error') { waiting = 0; after = null; S.mode = 'idle'; S.error = d; for (const id in asks) asks[id](null); asks = {}; if (FILES.includes(d.file)) S.file = d.file; S.page = 'code'; render(); }
   if (d.t === 'saved') { brain = d.brain; store.set('brain', brain); if (asks[d.id]) { asks[d.id](brain); delete asks[d.id]; } }
   if (d.t === 'frame' && onScene(d.cars)) { prev = next; next = { ...d, at:performance.now() }; if (d.hand) S.hand = d.hand; if (S.mode === 'train') S.watch = LEVELS[d.cars[11]].id; for (let k = 0; k < d.crashes.length; k += 4) { const o = scene.at[d.crashes[k + 3]]; if (o) boom(d.crashes[k] + o[0], d.crashes[k + 1] + o[1], d.crashes[k + 2]); } track(d.cars); }
@@ -146,7 +153,7 @@ function hear({ data:d }) {
 const askSave = () => new Promise(r => { S.error = null; const id = ++askId; asks[id] = r; after = null; send(false); worker.postMessage({ t:'save', id }); });
 
 // ---------- races: every car runs its own code in its own Worker, then all recordings are replayed together
-const laps = id => level(id).length > 1500 ? 1 : 3; // one lap of a big track is already a long race
+const laps = id => level(id).end || level(id).length > 1500 ? 1 : 3; // one lap of a big track is already a long race
 function recordCar(r, level) {
   return new Promise(done => { const w = new Worker(workerUrl), end = x => { clearTimeout(t); w.terminate(); done({ ...r, ...x }); }, t = setTimeout(() => end({ fault:'ci ha messo troppo' }), 8000);
     w.onmessage = ({ data:d }) => { if (d.t === 'trace') end(d); if (d.t === 'error') end({ fault:d.message }); }; w.postMessage({ t:'race', files:r.files, brain:r.brain, level, laps:laps(level) }); });
@@ -190,8 +197,9 @@ async function openCar(f) { try { const r = core.fromFile(await f.text()); store
 
 // ---------- the scene: every ticked track, laid out next to each other in rows
 let scene = { key:'', ids:[], at:{}, reach:1, solid3d:false };
-const isCity = l => !!(l.data.buildings || l.data.landmarks);
-const BOX = LEVELS.map(l => { const x = l.pts.map(p => p[0]), y = l.pts.map(p => p[1]), a = Math.min(...x), b = Math.max(...x), c = Math.min(...y), d = Math.max(...y), edge = isCity(l) ? 160 : 45; return { w:b - a + edge, h:d - c + edge, x:(a + b) / 2, y:(c + d) / 2 }; });
+const isCity = l => !!(l.data.buildings || l.data.landmarks || l.data.ground); // a real place, with its land around the road
+const ROAD = lazy(l => l.pts.filter((_, i) => l.open(i))), MIDDLE = lazy(l => mean(ROAD(l.id))); // the points where there is a road, and how high they are on average
+const BOX = LEVELS.map(l => { const x = ROAD(l.id).map(p => p[0]), y = ROAD(l.id).map(p => p[1]), a = Math.min(...x), b = Math.max(...x), c = Math.min(...y), d = Math.max(...y), edge = isCity(l) ? 160 : 45; return { w:b - a + edge, h:d - c + edge, x:(a + b) / 2, y:(c + d) / 2 }; });
 function arrange() { // scene.at[number of the track] = how far it is moved from its own middle
   const ids = S.mode === 'race' ? [S.raceOn] : training(), key = ids.join(); if (key === scene.key) return;
   const list = ids.map(id => LEVELS.indexOf(level(id))), at = {}; let reach = level(ids[0]).reach, edge = 0; // edge = how far the camera may go
@@ -204,12 +212,12 @@ function arrange() { // scene.at[number of the track] = how far it is moved from
     for (const r of rows) { let x = -r.w / 2; for (const k of r.list) { at[k] = [x + BOX[k].w / 2 - BOX[k].x, y - r.h / 2 - BOX[k].y]; x += BOX[k].w; } y -= r.h; }
     let x = -behind.reduce((a, k) => a + BOX[k].w, 0) / 2; for (const k of behind) { at[k] = [x + BOX[k].w / 2 - BOX[k].x, -tall / 2 - BOX[k].h / 2 - BOX[k].y]; x += BOX[k].w; edge = Math.max(edge, tall / 2 + BOX[k].h); }
   }
-  scene = { key, ids, at, reach, edge:Math.max(180, edge, reach * 1.2), city:ids.some(id => isCity(level(id))), solid3d:ids.some(id => level(id).solid3d) }; $('#credits').textContent = [...new Set(ids.map(id => level(id).data.credits).filter(Boolean))].join(' · '); sparks = []; trails.clear(); detail = 2; slow = 0; resize(); if (!cam.follow || S.mode === 'idle') Object.assign(cam, home());
+  scene = { key, ids, at, reach, edge:Math.max(180, edge, reach * 1.2), city:ids.some(id => isCity(level(id))), solid3d:ids.some(id => level(id).solid3d) }; $('#credits').textContent = [...new Set(ids.flatMap(id => (level(id).data.credits || '').split(' · ')).filter(Boolean))].join(' · '); sparks = []; trails.clear(); detail = 2; slow = 0; resize(); if (!cam.follow || S.mode === 'idle') Object.assign(cam, home());
 }
 const onScene = f => { for (let k = 11; k < f.length; k += F9) if (!scene.at[f[k]]) return false; return true; }; // a late message about tracks we no longer show
 
 // ---------- camera: a real one. It turns around the vertical axis through the middle of the scene
-const home = () => ({ pitch:.75, dist:Math.max(200, scene.reach * 2.75), x:0, y:0, z:scene.solid3d ? 6 : scene.city && scene.ids.length === 1 ? 25 : 0 }), cam = { yaw:0, ...home(), orbit:!matchMedia('(prefers-reduced-motion: reduce)').matches, follow:false, eye:false, away:1, rest:0 }; // eye = first person, only while following. away = how far the player zoomed out while following
+const home = () => ({ pitch:.75, dist:Math.max(200, scene.reach * 2.75), x:0, y:0, z:scene.solid3d ? 6 : scene.city && scene.ids.length === 1 ? MIDDLE(scene.ids[0]) : 0 }), cam = { yaw:0, ...home(), orbit:!matchMedia('(prefers-reduced-motion: reduce)').matches, follow:false, eye:false, away:1, rest:0 }; // eye = first person, only while following. away = how far the player zoomed out while following
 let layout = ''; const FOLDS = ['panel', 'hud', 'cam'], folded = {}, foldKey = k => 'fold.' + (layout === 'wide' ? 'wide.' : 'small.') + k;
 function fold(k, shut, keep = true) { folded[k] = shut; if (keep) store.set(foldKey(k), shut); const box = $('#' + k), b = box.querySelector('.fold'), word = k === 'cam' ? 'Vista ' : ''; box.classList.toggle('folded', shut); b.textContent = word + (shut ? '▸' : '▾'); b.setAttribute('aria-expanded', !shut); b.setAttribute('aria-label', (shut ? 'Apri ' : 'Riduci ') + { panel:'il pannello', hud:'i numeri', cam:'i pulsanti della vista' }[k]); }
 const finger = matchMedia('(pointer: coarse)');
@@ -218,13 +226,13 @@ let detail = 2, slow = 0; // 2 = everything, 1 = fewer pixels and no windows, 0 
 function pace(ms) { if (ms > 250 || !detail || document.hidden) return; slow = slow * .97 + (ms > 27 ? .03 : 0); if (slow > .7) { detail--; slow = 0; resize(); } }
 function resize() { const d = Math.min(devicePixelRatio || 1, detail === 2 ? 2 : 1), typing = document.activeElement && document.activeElement.id === 'src' && innerWidth === W, was = layout; W = innerWidth; H = innerHeight; if (!typing || !layout) layout = W > 1000 ? 'wide' : W > H ? 'side' : 'tall'; /* a keyboard that opens on a phone is not a phone turned on its side */
   if (layout !== was) { document.body.dataset.layout = layout; for (const k of FOLDS) fold(k, store.get(foldKey(k)) ?? (layout !== 'wide' && k !== 'panel'), false); }
-  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const left = folded.panel || layout === 'tall' ? 0 : layout === 'wide' ? 520 : Math.min(W * .5, 460) + 8, w = W - left - (layout === 'wide' && scene.ids.length > 1 && !folded.hud ? 300 : 0), // several tracks need the room next to the right panel too
+  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const left = folded.panel || layout === 'tall' ? 0 : layout === 'wide' ? 540 : Math.min(W * .5, 460) + 8, w = W - left - (layout === 'wide' && scene.ids.length > 1 && !folded.hud ? 300 : 0), // several tracks need the room next to the right panel too
  h = layout === 'tall' ? folded.panel ? H - 120 : H * .42 : H; cx = left + w / 2; cy = h * .5; F = zoomed = Math.min(w * 190 / 165, h * 190 / 125); }
 // What the camera looks at (O), how far back it stands, and its three directions: right (R), up (Q), backwards (B). cockpit.js puts it in the driver's seat
 let Ox, Oy, Oz, back, Rx, Ry, Rz, Qx, Qy, Qz, Bx, By, Bz, NEAR = 4;
 function P(x, y, h = 0) { x -= Ox; y -= Oy; h -= Oz; const z = back - x * Bx - y * By - h * Bz; return z < NEAR ? null : [cx + F * (x * Rx + y * Ry + h * Rz) / z, cy - F * (x * Qx + y * Qy + h * Qz) / z, z]; }
 function moveCamera(dt, lead) {
-  if (cam.follow && lead) { const k = 1 - Math.exp(-dt * 5), want = Math.abs(lead.F[2]) > .6 || lead.U[2] < .3 ? cam.yaw : Math.atan2(lead.F[1], lead.F[0]) + Math.PI / 2, turn = Math.atan2(Math.sin(want - cam.yaw), Math.cos(want - cam.yaw)); cam.yaw += turn * k; cam.x += (lead.x - cam.x) * k; cam.y += (lead.y - cam.y) * k; cam.z += (lead.z - cam.z) * k; const far = Math.hypot(lead.x - cam.x, lead.y - cam.y); const city = isCity(level(S.watch)); cam.dist += ((city ? 75 : 62) * cam.away + (far > 40 ? Math.min(400, far) : 0) - cam.dist) * k; /* rise up while flying to the next track */ cam.pitch += ((city ? Math.min(1, .42 + Math.max(0, cam.away - 1) * .2) : .5) - cam.pitch) * k; /* in a city stay low, to see the road climb. Zooming out rises over the roofs */ }
+  if (cam.follow && lead) { const k = 1 - Math.exp(-dt * 5), want = Math.abs(lead.F[2]) > .6 || lead.U[2] < .3 ? cam.yaw : Math.atan2(lead.F[1], lead.F[0]) + Math.PI / 2, turn = Math.atan2(Math.sin(want - cam.yaw), Math.cos(want - cam.yaw)); cam.yaw += turn * k; cam.x += (lead.x - cam.x) * k; cam.y += (lead.y - cam.y) * k; cam.z += (lead.z - cam.z) * k; const far = Math.hypot(lead.x - cam.x, lead.y - cam.y); const city = isCity(level(S.watch)); cam.dist += ((city ? 75 : 62) * cam.away + (far > 40 ? Math.min(400, far) : 0) - cam.dist) * k; /* rise up while flying to the next track */ cam.pitch += ((city ? Math.min(1.2, .42 + Math.max(0, cam.away - 1) * .2 + Math.max(0, -lead.F[2])) : .5) - cam.pitch) * k; /* going down a mountain, look from higher: behind the car there is the slope */ /* in a city stay low, to see the road climb. Zooming out rises over the roofs */ }
   else if (cam.orbit && performance.now() > cam.rest) cam.yaw += dt * .09;
   cyaw = Math.cos(cam.yaw); syaw = Math.sin(cam.yaw); cp = Math.cos(cam.pitch); sp = Math.sin(cam.pitch);
   eye = cam.eye && cam.follow && lead ? sit(dt, lead) : null; if (eye) return;
@@ -253,7 +261,7 @@ function glow(q, color, w) { g.globalAlpha = .12; line(q, color, w * 7); g.globa
 function fill(q, color) { if (q.some(p => !p)) return; path(q); g.closePath(); g.fillStyle = color; g.fill(); }
 // Every track as short pieces of road, ready to be sorted by distance: that is how loops hide what is behind them
 const indoors = (l, p) => [...(l.data.buildings || []), ...(l.data.landmarks || [])].some(b => !b.island && core.inside(p[0], p[1], b.outline)); // the edge of the road is not painted where a building stands on it
-const RIBBON = lazy(l => { const at = (i, side, up) => [0, 1, 2].map(k => l.pts[i][k] + l.S[i][k] * l.half[i] * side + l.U[i][k] * up); return Array.from({ length:l.n / 2 }, (_, k) => { const i = k * 2; return { o:at(i, 1, 0), i:at(i, -1, 0), O:at(i, 1, 1.8), I:at(i, -1, 1.8), hole:l.hole[i] || l.hole[(i + 1) % l.n], off:isCity(l) && { o:indoors(l, at(i, 1, 0)), i:indoors(l, at(i, -1, 0)) }, post:l.solid3d && k % 10 === 0 && l.U[i][2] > .9 && !l.hole[i] && l.pts[i][2] > 1.5 }; }); });
+const RIBBON = lazy(l => { const at = (i, side, up) => [0, 1, 2].map(k => l.pts[i][k] + l.S[i][k] * l.half[i] * side + l.U[i][k] * up); return Array.from({ length:l.n / 2 }, (_, k) => { const i = k * 2; return { o:at(i, 1, 0), i:at(i, -1, 0), O:at(i, 1, 1.8), I:at(i, -1, 1.8), hole:l.hole[i] || l.hole[(i + 1) % l.n], none:!l.open(i) || !l.open((i + 2) % l.n), off:isCity(l) && { o:indoors(l, at(i, 1, 0)), i:indoors(l, at(i, -1, 0)) }, post:l.solid3d && k % 10 === 0 && l.U[i][2] > .9 && !l.hole[i] && l.pts[i][2] > 1.5 }; }); });
 const GATE = lazy(l => l.gateAt.map((i, n) => [[1, 0], [1, 5], [0, 5], [0, 0]].map(([side, up]) => [0, 1, 2].map(k => l.pts[i][k] + l.S[i][k] * l.gateSpan[n][side] + l.U[i][k] * up))));
 const ROCKS = Object.fromEntries(LEVELS.map(l => [l.id, l.rock.map(o => { const i = Math.floor(o.s / l.step) % l.n, p = (a, b, c) => [0, 1, 2].map(k => l.pts[i][k] + l.S[i][k] * (o.d + b) + l.T[i][k] * a + l.U[i][k] * c), r = o.r; return { mid:p(0, 0, 1), base:[p(-r, -r, 0), p(-r, r, 0), p(r, r, 0), p(r, -r, 0)], top:[p(-r * .6, -r * .6, o.high), p(-r * .6, r * .6, o.high), p(r * .6, r * .6, o.high), p(r * .6, -r * .6, o.high)] }; })]));
 // The fablab logo painted on the ground inside the track (same shapes as logo.svg, 300 x 300 units)
@@ -295,14 +303,14 @@ const SLOPES = ['#0b0428', '#110838', '#180b4b', '#1d0f5e', '#2f1c87', '#4430b0'
 function drawTrack(id, job, many) {
   const L = level(id), [ox, oy] = scene.at[LEVELS.indexOf(L)], V = p => P(p[0] + ox, p[1] + oy, p[2]), floor = p => P(p[0] + ox, p[1] + oy);
   const near = cam.follow && id === S.watch, st = many && !near ? (scene.ids.length < 5 ? 2 : 4) * L.n / 512 : cam.dist > 700 ? L.n / 512 : 1; // many tracks at once, or a big one from far away: longer pieces, so it stays smooth
-  const all = RIBBON(id), R = st === 1 ? all : all.filter((_, k) => k % st === 0).map((r, k) => ({ ...r, hole:all.slice(k * st, k * st + st).some(x => x.hole) })), M = R.length, C = CITY(id);
-  if (eye) { drawFromSeat(L, all, C, job, ox, oy); if (C) drawCity(C, job, ox, oy, many); if (L.data.start) drawStart(L, job, ox, oy); } else {
+  const all = RIBBON(id), R = st === 1 ? all : all.filter((_, k) => k % st === 0).map((r, k) => ({ ...r, hole:all.slice(k * st, k * st + st).some(x => x.hole), none:all.slice(k * st, k * st + st).some(x => x.none) })), M = R.length, C = CITY(id);
+  if (eye) { drawFromSeat(L, all, C, job, ox, oy); if (C) drawCity(C, job, ox, oy, many); drawStart(L, job, ox, oy); } else {
   if (C) drawLand(C, ox, oy, many); else drawLogo(SPOT(id), [ox, oy]);
   if (L.solid3d) { g.globalAlpha = .55; for (let k = 0; k < M; k++) { const a = R[k], b = R[(k + 1) % M]; if (!a.hole) fill([floor(a.o), floor(b.o), floor(b.i), floor(a.i)], '#120c2c'); } g.globalAlpha = 1; } // shadow on the floor
   const shown = Array.from({ length:Math.ceil(M / 16) }, (_, k) => { const p = L.pts[Math.min(L.n - 1, (k * 16 + 8) * 2 * st)]; return seen(p[0] + ox, p[1] + oy, p[2], 18 * st * L.step + L.base + 5); }); // 16 pieces at a time, skip what is off the screen
   const v = R.map((a, k) => shown[k >> 4] || shown[((k + M - 1) % M) >> 4] ? { o:V(a.o), i:V(a.i), O:V(a.O), I:V(a.I) } : null), slopes = L.data.ground && SLOPES.map(() => []), steps = []; if (!L.solid3d) g.beginPath();
   for (let k = 0; k < M; k++) { if (!shown[k >> 4]) continue; const a = v[k], b = v[(k + 1) % M], r = R[k]; if (!a.o || !a.i || !b.o || !b.i || !a.O || !a.I || !b.O || !b.I) continue; const z = (a.o[2] + a.i[2] + b.o[2] + b.i[2]) / 4;
-    const xs = [a.o[0], a.i[0], b.o[0], b.i[0]], ys = [a.o[1], a.i[1], b.o[1], b.i[1]]; if (Math.max(...xs) < -40 || Math.min(...xs) > W + 40 || Math.max(...ys) < -40 || Math.min(...ys) > H + 40) continue; // off the screen
+    if (r.none) continue; const xs = [a.o[0], a.i[0], b.o[0], b.i[0]], ys = [a.o[1], a.i[1], b.o[1], b.i[1]]; if (Math.max(...xs) < -40 || Math.min(...xs) > W + 40 || Math.max(...ys) < -40 || Math.min(...ys) > H + 40) continue; // off the screen
     if (r.post) { const c = L.pts[k * st * 2], q = floor(c), p = V(c); job(z + 1, () => { g.globalAlpha = .6; line([p, q], '#3b2f86', Math.max(1, 260 / z)); g.globalAlpha = 1; }); }
     if (r.hole) { job(z, () => { g.globalAlpha = .7; if (k % 2 || st > 1) { line([a.o, b.o], '#ff8214', 1.5); line([a.i, b.i], '#ff8214', 1.5); } g.globalAlpha = 1; }); continue; }
     const road = () => { const up = (b.o[0] - a.o[0]) * (a.i[1] - a.o[1]) - (b.o[1] - a.o[1]) * (a.i[0] - a.o[0]) < 0; const c = up ? '#170b52' : '#2a1580'; fill([a.o, b.o, b.i, a.i], c); line([a.o, b.o, b.i, a.i, a.o], c, 1); };
@@ -312,7 +320,7 @@ function drawTrack(id, job, many) {
   }
   if (slopes) { slopes.forEach((list, k) => { if (!list.length) return; g.beginPath(); list.forEach(outline); g.fillStyle = g.strokeStyle = SLOPES[k]; g.lineWidth = 1; g.fill(); g.stroke(); }); g.beginPath(); for (const [p, q] of steps) { g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } g.strokeStyle = '#8f7cff'; g.lineWidth = 1.2; g.stroke(); }
   else if (!L.solid3d) { g.fillStyle = g.strokeStyle = C ? '#1d0f5e' : '#2a1580'; g.lineWidth = 1; g.fill(); g.stroke(); }
-  if (C) { drawGround(C, ox, oy); drawCity(C, job, ox, oy, many); if (L.data.start) drawStart(L, job, ox, oy); } }
+  if (C) { drawGround(C, ox, oy); drawCity(C, job, ox, oy, many); } drawStart(L, job, ox, oy); }
   const hot = S.mode === 'drive' && next ? next.gate : -1;
   GATE(id).forEach((q, k) => { if (k && many && !near && scene.ids.length > 4) return; const m = q.map(V); if (m.every(Boolean)) job((m[0][2] + m[3][2]) / 2 - 1.5, () => { if (k === hot && id === S.watch) glow(m, '#71c913', 2.5); else { g.globalAlpha = k ? .55 : 1; line(m, k ? '#7a66f0' : '#ffffff', k ? 1.4 : 2.5); g.globalAlpha = 1; } }); });
   for (const o of ROCKS[id]) { const m = V(o.mid), a = o.base.map(V), b = o.top.map(V); if (m && a.every(Boolean) && b.every(Boolean)) job(m[2] - 2, () => { [0, 1, 2, 3].map(i => [i, (i + 1) % 4]).sort((x, y) => a[y[0]][2] + a[y[1]][2] - a[x[0]][2] - a[x[1]][2]).forEach(([i, j]) => { fill([a[i], a[j], b[j], b[i]], '#5c2a00'); line([a[i], a[j], b[j], b[i], a[i]], '#ff8214', 1.4); }); fill(b, '#ff8214'); }); }
@@ -325,11 +333,36 @@ function insert(text, select = 0) { const t = $('#src'); t.focus(); if (!documen
 let dirty = false; function edited() { S.files[S.file] = $('#src').value; store.set('files', S.files); dirty = true; if (S.error) S.error = null; S.notice = S.mode === 'train' ? 'Modificato. Premi "Usa il nuovo codice" per mandarlo alle macchine.' : ''; message(); showCode(); buttons(); }
 const message = () => { const m = $('#msg'); if (m) { const e = S.error; m.className = e ? 'warn' : 'good'; m.textContent = e ? (e.line ? `Riga ${e.line}: ` : '') + e.message : S.notice; } };
 
+// ---------- missions (the texts are in missions.js). Each one is ticked only when it has really happened, in any order
+const plain = t => t.replace(/\/\/.*|\s/g, ''); // comments and spaces are not a change
+const G = { get gates() { return S.mode === 'drive' && S.hand ? S.hand.gates : 0; }, get info() { return S.info; }, get live() { return S.live; }, get race() { return S.results ? S.results.filter(r => r.path).length : 0; }, get published() { return S.published; }, changed:f => !!S.live && plain(S.live[f]) !== plain(STARTER[f]),
+  won:id => !!(S.grades && S.grades[id]) || !!(S.board && S.board.some(r => r.mine && r.times[id] && r.times[id].time)),
+  get board() { if (!S.board) return null; const n = r => Object.values(r.times).filter(t => t.time).length, me = S.board.find(r => r.mine); return { mine:me ? n(me) : 0, rivals:S.board.filter(r => !r.mine && !S.racers.some(x => x.name === r.name)).map(n) }; } };
+const mission = () => MISSIONS.find(m => !S.done.includes(m.id) && !S.skipped.includes(m.id)) || MISSIONS.find(m => !S.done.includes(m.id));
+let cheer = null, stepsKey = '';
+function checkMissions() {
+  const fresh = MISSIONS.filter(m => !S.done.includes(m.id) && m.done(G)); if (fresh.length) { S.done = [...S.done, ...fresh.map(m => m.id)]; store.set('missions', S.done); S.step = null; cheer = { title:fresh.at(-1).title, until:performance.now() + 7000 }; if (lead) for (let k = 0; k < 6; k++) boom(lead.x + Math.random() * 6 - 3, lead.y + Math.random() * 6 - 3, lead.z + 3); }
+  if (cheer && performance.now() > cheer.until) cheer = null; showNext(); steps();
+}
+function showNext() { const b = $('#next'), m = mission(); b.hidden = !cheer && (S.page === 'missions' && !folded.panel || !m); b.classList.toggle('yes', !!cheer); const html = cheer ? `<b>✓ ${cheer.title}: fatto!</b> ${m ? 'Ora: ' + m.title : 'Hai finito tutte le missioni.'}` : m ? `<b>Prossima missione:</b> ${m.title}` : ''; if (b.innerHTML !== html) b.innerHTML = html; }
+function steps() { // redrawn on its own, only when something changes
+  const box = $('#steps'); if (!box) return; const now = mission(), open = S.step ?? (now ? now.id : ''), n = S.done.length;
+  const html = `<p>${n ? `Missioni fatte: ${n} su ${MISSIONS.length}.` : 'Qui insegni a una macchina a guidare: scrivi il codice del suo cervello e la guardi imparare. Prima, però, prova a guidarla tu.'}</p><div class="bar" aria-hidden="true"><i style="width:${n / MISSIONS.length * 100}%"></i></div>` + CHAPTERS.map(c => `<h3>${c.title}</h3>${c.missions.map(m => { const ok = S.done.includes(m.id), show = m.id === open, count = !ok && m.count && (!show || m.count(G)[0]) ? m.count(G) : null, cls = ok ? 'ok' : m === now ? 'now' : '';
+    return `<div class="step ${cls}"><button data-step="${m.id}" aria-expanded="${show}"><i>${ok ? '✓' : m === now ? '▸' : '·'}</i><span><b>${m.title}</b></span>${count && count[0] ? `<small>${count[0]} di ${count[1]}</small>` : ''}</button>${show ? `<div><p>${m.task}</p><div class="do">${m.go.map(([t, a]) => `<button data-act="${a}">${t}</button>`).join('')}${m === now && MISSIONS.some(x => x !== m && !S.done.includes(x.id) && !S.skipped.includes(x.id)) ? `<button data-skip="${m.id}">Salta per ora</button>` : ''}</div>${m.id === 'publish' && (S.shared || S.fileError) ? `<p class="${S.fileError ? 'warn' : 'good'}" style="margin-top:8px">${esc(S.fileError || S.shared)}</p>` : ''}<details data-more="${m.id}" ${S.more === m.id ? 'open' : ''}><summary>Approfondisci</summary>${m.more.map(p => `<p>${p}</p>`).join('')}</details></div>` : ''}</div>`; }).join('')}`).join('');
+  if (html === stepsKey && box.firstChild) return; stepsKey = html; patch(box, html);
+}
+function act(a) { const [what, rest] = a.split(':');
+  if (what === 'drive') { if (S.mode !== 'drive') $('#drive').click(); } if (what === 'train') { if (S.mode !== 'train' || dirty) { if (!S.tracks.length) setTracks(['circle']); $('#go').click(); } }
+  if (what === 'tracks') setTracks(rest === '*' ? LEVELS.map(l => l.id) : rest.split(',')); if (what === 'code') { S.page = 'code'; S.file = rest; $('#body').scrollTop = 0; render(); } if (what === 'page') { S.page = rest; $('#body').scrollTop = 0; render(); }
+  if (what === 'board') { S.page = 'race'; board(); } if (what === 'export') exportBrain(); if (what === 'published') { S.published = true; checkMissions(); } }
+document.addEventListener('toggle', e => { const id = e.target.dataset && e.target.dataset.more; if (!id) return; if (e.target.open) S.more = id; else if (S.more === id) S.more = ''; }, true);
+
 // ---------- panels
 const seg = (key, opts, val, full) => `<div class="seg ${full ? 'full' : ''}">${opts.map(([v, t]) => `<button data-set="${key}" data-val="${esc(v)}" aria-pressed="${String(v) === String(val)}">${esc(t)}</button>`).join('')}</div>`;
 const pick = (key, val) => `<select data-pick="${key}" aria-label="Pista" style="width:100%">${LEVELS.map(l => `<option value="${l.id}" ${l.id === val ? 'selected' : ''}>${l.name}</option>`).join('')}</select>`;
 const secs = t => t ? t.toFixed(2) + ' s' : '-';
 const PANELS = {
+  missions:() => '<h2>Le tue missioni</h2><div id="steps"></div>',
   code:() => `<div id="tabs">${FILES.map(f => `<button data-file="${f}" aria-pressed="${f === S.file}" class="${S.error && S.error.file === f ? 'bad' : ''}">${f}</button>`).join('')}</div>
     <div id="editor" class="${S.error && S.error.file === S.file ? 'bad' : ''}"><div id="lines"></div><pre id="paint" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Codice di ${S.file}. Premi Esc e poi Tab per uscire dall'editor.">${esc(S.files[S.file])}</textarea></div>
     <p id="msg" role="status"></p>${READY[S.file] ? `<div class="row"><span class="grow">Metti una versione pronta</span>${Object.keys(READY[S.file]).map(k => `<button data-ready="${k}">${k}</button>`).join('')}</div>` : ''}
@@ -347,7 +380,7 @@ const PANELS = {
     <h2 style="margin-top:16px">3. Gara</h2>${pick('raceOn', S.raceOn)}<p style="margin-top:10px"><button data-do="race" ${S.busy || !(S.me || S.racers.length || S.guests.length) ? 'disabled' : ''}>${S.busy ? 'Un attimo...' : S.results ? 'Un\'altra gara' : laps(S.raceOn) > 1 ? `Via alla gara: ${laps(S.raceOn)} giri` : 'Via alla gara: un giro'}</button></p>
     <h2 style="margin-top:16px">Classifica</h2><p>Ogni cervello fa un giro su ogni pista, partendo da fermo. Cambia pista qui sopra per vedere gli altri tempi.</p>${boardTable()}<p style="margin-top:10px"><button data-do="board" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Un attimo...' : S.board ? 'Rifai la classifica' : 'Fai la classifica'}</button></p>`,
 };
-const thumb = lazy(l => { const B = BOX[LEVELS.indexOf(l)], r = isCity(l) ? Math.max(B.w, B.h) / 2 : l.reach, [x, y] = isCity(l) ? [B.x, B.y] : [0, 0]; return `<svg viewBox="${[x - r * 1.1, y - r * 1.1, 2.2 * r, 2.2 * r].map(v => v.toFixed(0)).join(' ')}" width="58" height="58" aria-hidden="true"><path d="M${l.pts.filter((_, i) => i % 5 === 0).map(p => `${p[0].toFixed(0)} ${p[1].toFixed(0)}`).join('L')}Z" fill="none" stroke="currentColor" stroke-width="${(r * .14).toFixed(1)}" stroke-linejoin="round"/></svg>`; });
+const thumb = lazy(l => { const B = BOX[LEVELS.indexOf(l)], r = isCity(l) ? Math.max(B.w, B.h) / 2 : l.reach, [x, y] = isCity(l) ? [B.x, B.y] : [0, 0]; return `<svg viewBox="${[x - r * 1.1, y - r * 1.1, 2.2 * r, 2.2 * r].map(v => v.toFixed(0)).join(' ')}" width="58" height="58" aria-hidden="true"><path d="M${ROAD(l.id).slice(0, l.end ? -10 : undefined).filter((_, i) => i % 5 === 0).map(p => `${p[0].toFixed(0)} ${p[1].toFixed(0)}`).join('L')}${l.end ? '' : 'Z'}" fill="none" stroke="currentColor" stroke-width="${(r * .14).toFixed(1)}" stroke-linejoin="round"/></svg>`; });
 function levelCards() { // redrawn on its own while training, so the page does not jump
   const box = $('#cards'); if (!box) return; const i = S.info;
   $('#all').indeterminate = S.tracks.length > 0 && S.tracks.length < LEVELS.length;
@@ -383,13 +416,14 @@ function hud() {
 function buttons() { const go = $('#go'); go.disabled = !S.tracks.length; go.textContent = !S.tracks.length ? 'Spunta una pista' : S.mode === 'train' ? (dirty ? 'Usa il nuovo codice' : 'Pausa') : S.info && S.info.updates ? 'Continua ad allenare' : 'Allena'; $('#drive').textContent = S.mode === 'drive' ? 'Smetti di guidare' : 'Guida tu'; $('#pad').style.bottom = layout === 'tall' ? $('#panel').offsetHeight + 18 + 'px' : ''; camButtons(); }
 function render() {
   const f = document.activeElement, key = f && f.closest('#panel') && Object.entries(f.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
-  $('#nav').innerHTML = NAV.map(([k, t]) => `<button data-page="${k}" ${k === S.page ? 'aria-current="step"' : ''}>${t}</button>`).join(''); $('#body').innerHTML = PANELS[S.page](); levelCards(); showCode(); message(); buttons(); hudKey = ''; hud(); if (key) { const e = document.querySelector('#panel ' + key); if (e) e.focus(); }
+  $('#nav').innerHTML = NAV.map(([k, t]) => `<button data-page="${k}" ${k === S.page ? 'aria-current="step"' : ''}>${t}</button>`).join(''); $('#body').innerHTML = PANELS[S.page](); stepsKey = ''; steps(); showNext(); levelCards(); showCode(); message(); buttons(); hudKey = ''; hud(); if (key) { const e = document.querySelector('#panel ' + key); if (e) e.focus(); }
 }
 
 // ---------- input
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.key) return; if (d.fold) { if (d.fold === 'panel') S.unfold = false; fold(d.fold, !folded[d.fold]); resize(); return buttons(); }
+  if (d.act) return act(d.act); if (d.step) { S.step = (S.step ?? mission()?.id) === d.step ? '' : d.step; return steps(); } if (d.skip) { S.skipped = [...S.skipped, d.skip]; store.set('skipped', S.skipped); S.step = null; return steps(); }
   if (d.do !== 'reset') S.sure = false;
   if (d.do === 'reset') { if (!S.sure) { S.sure = true; return render(); } S.sure = false; brain = null; store.set('brain', null); noGrades(); dirty = false; return run(S.mode === 'train' ? 'train' : null, true); }
   if (d.page) { if (folded.panel) { S.unfold = false; fold('panel', false); resize(); } S.page = d.page; $('#body').scrollTop = 0; return render(); } if (d.file) { S.file = d.file; return render(); }
@@ -420,7 +454,7 @@ let last = performance.now(), hudAt = 0, lead = null; // lead = the car the came
 function loop(t) {
   pace(t - last); const dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; if (S.mode === 'race') S.raceT += dt; const list = carsNow(performance.now());
   sparks = sparks.filter(s => (s.t -= dt * 1.4) > 0); for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.h += s.vh * dt; s.vh -= 20 * dt; }
-  lead = S.mode === 'race' ? list.reduce((a, b) => !a || b.prog > a.prog ? b : a, null) : list[0]; moveCamera(dt, lead); draw(list); if (t - hudAt > 120) { hudAt = t; hud(); drawNet(); } requestAnimationFrame(loop);
+  lead = S.mode === 'race' ? list.reduce((a, b) => !a || b.prog > a.prog ? b : a, null) : list[0]; moveCamera(dt, lead); draw(list); if (t - hudAt > 120) { hudAt = t; hud(); drawNet(); checkMissions(); } requestAnimationFrame(loop);
 }
 boot(); resize(); arrange(); render(); requestAnimationFrame(loop);
 </script>

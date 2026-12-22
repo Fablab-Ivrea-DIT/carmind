@@ -28,10 +28,18 @@ pronte. `car` risponde a domande come `car.distance(30)` o `car.goal_angle()`, e
 
 Poi: **scrivi → guida tu per provare i punti → allena → guarda → cambia → gareggia.**
 
+## Missioni
+
+La pagina **Missioni** dice sempre qual è il prossimo passo: guidare a mano, allenare, scrivere le proprie funzioni,
+girare tutte le piste, gareggiare e pubblicare il cervello. Ognuna ha i pulsanti che portano nel posto giusto e un
+**Approfondisci** per chi vuole capire il perché. Si segna da sola quando è successa davvero, in qualsiasi ordine, e si
+può saltare. Le missioni dicono dove guardare, ma il codice lo scrive il giocatore. Fuori da quella pagina, una riga ricorda la prossima.
+
 ## Piste
 
-Quindici: sette piatte, sei in 3D con colline, massi, buchi e giri della morte ([3D.md](3D.md)), e due nella vera Ivrea,
-con i palazzi come ostacoli: la circonvallazione, e il giro che parte dal Fablab. Ognuna è un file in
+Diciotto: sette piatte, sei in 3D con colline, massi, buchi e giri della morte ([3D.md](3D.md)), due nella vera Ivrea,
+con i palazzi come ostacoli, e tre su montagne vere, dove i propulsori contano davvero: Grand Canyon, Vesuvio e la
+discesa Streif di Kitzbühel, che ha un traguardo invece di un giro. Ognuna è un file in
 [tracks/](tracks/README.md), e chiunque può aggiungerne una con una pull request. Ne spunti una o più
 e ti alleni lì. Puoi cambiarle quando vuoi, anche durante l'allenamento: il cervello è lo stesso e va avanti. Le piste
 spuntate si vedono una accanto all'altra e le macchine si dividono. Quella bianca passa alla pista dopo ogni volta che
@@ -80,6 +88,8 @@ la guarda, ognuno nel suo Worker.
 
 1. Provarlo su un portatile del fablab, con qualcuno che non l'ha mai visto.
 2. Un editor di piste.
+
+Se vuoi pensarci tu: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Che cosa non facciamo
 

@@ -12,7 +12,7 @@ function drive(id, { speed = 25, boost = () => 0, dodge = false, seconds = 60 })
     const steer = Math.max(-1, Math.min(1, (L.bend[i] * q.speed - 0.9 * (q.d - want) / Math.max(5, q.speed) * 4 - 3 * q.phi) / Math.min(Math.max(q.speed, 1) / 5, 14 / Math.max(q.speed, 1)))), before = q.s; let limit = speed; for (let m = 0; m < 30; m += 2) limit = Math.min(limit, Math.sqrt(11 / Math.max(0.001, Math.abs(L.bend[Math.floor((q.s + m) / L.step) % L.n]))) + m * 0.3);
     q = e.handStep(steer, q.speed < limit ? 1 : q.speed > limit + 2 ? -1 : -0.2, boost(q, L)); let ds = q.s - before; if (ds < -L.length / 2) ds += L.length; if (ds > L.length / 2) ds -= L.length; far += ds; back = Math.min(back, ds); air = Math.max(air, q.air ? q.height : 0); top = Math.max(top, q.z);
     if (![q.s, q.d, q.phi, q.z, q.speed].every(Number.isFinite)) return { broken: true };
-    if (q.crashed) return { crashed: true, far, air, top, s: q.s }; if (far > L.length) return { lap: t / 20, air, top };
+    if (q.crashed) return { crashed: true, far, air, top, s: q.s }; if (q.lap || far > L.length) return { lap: t / 20, air, top };
   }
   return { far, air, top };
 }
@@ -28,6 +28,12 @@ const over = (q, L) => { for (let m = 0; m < 3; m++) if (L.hole[Math.floor((q.s 
 r = drive('leap', { speed: 26 }); ok('leap: speed alone is not enough', r.crashed, show(r)); r = drive('leap', { speed: 26, boost: over }); ok('leap: boost gets across', r.lap, show(r));
 r = drive('loop', { speed: 28 }); ok('loops: fast cars go round upside down', r.lap && r.top > 30 && r.air < 0.5, show(r)); r = drive('loop', { speed: 8, seconds: 25 }); ok('loops: slow cars fall off the ceiling', r.air > 3 || r.crashed, show(r));
 r = drive('chaos', { speed: 24, dodge: true, boost: over }); ok('chaos: can be driven', r.lap || r.far > 300, show(r));
+// real mountains. A gorge is too long for speed alone: the thrusters burn everything over it
+const glide = (q, L) => L.hole[Math.floor((q.s + 1.5) / L.step) % L.n] && q.height < 8 ? 1 : 0; // but burning too much throws the car over the other side
+for (const id of ['canyon', 'vesuvio']) { r = drive(id, { speed: 30, seconds: 200 }); ok(`${id}: speed alone is not enough`, r.crashed && L(id).gaps.some(g => r.s >= g.s && r.s <= g.s + g.size + 2), show(r)); r = drive(id, { speed: 30, boost: glide, seconds: 200 }); ok(`${id}: thrusters get across every gorge`, r.lap, show(r)); }
+r = drive('streif', { speed: 14, seconds: 300 }); ok('streif: a careful car reaches the finish line, and the run ends there', r.lap && Math.abs(L('streif').gateAt.at(-1) * L('streif').step - L('streif').end) < 3, show(r));
+r = drive('streif', { speed: 48, seconds: 120 }); ok('streif: a fast car flies off the famous jumps', r.air > 1, show(r));
+e.handStart('streif'); { const S = L('streif'), i = Math.round((S.end + 60) / S.step); ok('streif: after the finish line the road ends', S.half[i] === 0 && S.half[0] > 0 && !S.open(i)); }
 // the senses in 3D
 const feel = (id, list, go) => { e.compile({ ...starter.STARTER, map_inputs: `function map_inputs(car) { return [${list}]; }` }); if (go) { const all = []; const old = e.handStep; e.handStep = (...a) => { const q = old(...a); all.push(q.seen); return q; }; drive(id, go); e.handStep = old; return all; } e.handStart(id); return e.handStep(0, 0).seen; };
 const near = (a, b, by) => Math.abs(a - b) <= by; let v;

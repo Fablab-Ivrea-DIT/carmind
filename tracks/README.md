@@ -39,6 +39,8 @@ La più piccola possibile:
 | `rocks: [[45, -3, 1.6]]` | Massi: dove, quanto lontano dal centro (negativo è a sinistra), raggio |
 | `loops: [[90, 13]]` | Giri della morte: dove, raggio |
 | `bumps: [120]` | Dossi: sopra i 12 metri al secondo si salta |
+| `finish: 900` | Il traguardo, per una discesa: la corsa finisce lì. La forma si chiude lo stesso, ma dal traguardo alla partenza non c'è strada |
+| `start` | Una scritta sull'arco della partenza |
 
 Lascia i primi 15 metri liberi e non in salita: da lì partono tutti, e chi non ha ancora imparato niente non sale. Una pista va da 150 a 6000 metri.
 
@@ -54,7 +56,32 @@ Se la strada sale e scende serve anche `ground`, il terreno. Le macchine sbatton
 | `ground: { x, y, step, rows }` | Il terreno: un'altezza ogni `step` metri, in decimi di metro, a partire dall'angolo `x`, `y`. Vicino alla strada comanda `height` |
 | `streets`, `crossings`, `lights` | Strade vere, strisce pedonali, semafori |
 | `rails`, `trees`, `parks`, `water`, `names` | Binari, alberi, prati, acqua, scritte |
-| `start` | Una scritta sull'arco della partenza |
+
+## Una montagna
+
+Usa `path`, `height` e `ground`, il terreno della tabella qui sopra. Poi scegli i colori con `look`: `canyon`, `lava` o
+`snow`. Dove metti un buco in `holes`, sotto si vede il terreno vero. `water` e `names` funzionano anche qui.
+
+Per una montagna che esiste non serve scrivere i numeri a mano: `spikes/tracks/wild.py` li prende dalle mappe.
+
+1. In `wild_heights.py` aggiungi il posto a `PLACES` (ovest, sud, est, nord, e ogni quanti metri vuoi un'altezza) e lancia
+   `python3 -I spikes/tracks/wild_heights.py work`. Nella cartella `work` trovi un'immagine del posto.
+2. In `wild.py` copia una chiamata a `make` e scrivi i punti della strada, letti sull'immagine. `scale` dice quante volte
+   è rimpicciolita, `jumps` dove cercare un burrone da saltare.
+3. Lancia `python3 -I spikes/tracks/wild.py work`: disegna la pista e il suo profilo, e scrive il file qui.
+
+Serve Pillow, una libreria di Python.
+
+## Grand Canyon, Vesuvio e Streif
+
+- **Vero:** le montagne. Le altezze sono misurate, da USGS (Grand Canyon), INGV (Vesuvio) e dal modello del terreno
+  dell'Austria (Streif), e il corso del Colorado viene da OpenStreetMap.
+- **Rimpicciolito, uguale in ogni direzione:** il Grand Canyon 8 volte e il Vesuvio 5. La Streif è a grandezza naturale:
+  parte 840 metri sopra il traguardo.
+- **Quasi vero:** il percorso della Streif segue la pista da sci della mappa. I suoi tre salti sono messi a occhio.
+- **Inventato:** le strade sul canyon e sul vulcano, larghe 24 metri come la Streif, e i buchi, lunghi quanto un pieno di
+  propulsori.
+- **Lisciato:** la strada toglie gli spigoli più piccoli, e la partenza è piana.
 
 ## Ivrea
 

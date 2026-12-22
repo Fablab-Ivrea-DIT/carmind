@@ -34,21 +34,24 @@ Il codice di esempio è lento apposta. "Regolato" è la ricetta `good` in `proto
 - `brains/esempio.brain` è il codice di esempio allenato 45 secondi. Finisce Cerchio, Curve, Quadrifoglio e Colline.
 - Gli altri cervelli in `brains/` si sono allenati sette minuti alla velocità massima. `stambecco` usa i propulsori e
   finisce 12 piste, `grillo` è il più veloce e ne finisce 10, `tartaruga` va piano e ne finisce 9.
-- Nessuno di loro finisce Caos o le due piste di Ivrea: sono ancora da conquistare. `stambecco` e `tartaruga` arrivano
+- Nessuno di loro finisce Caos, le due piste di Ivrea o le tre montagne, su cui non si sono mai allenati. Uno script le
+  montagne le finisce tutte e tre: `prototype/physics-check.mjs`. `stambecco` e `tartaruga` arrivano
   alla porta 104 su 139 delle Officine H.
 
 ## Quanto è fluido
 
 Misurato sullo stesso portatile, in Chrome.
 
-- Tutte e quindici le piste insieme: circa 40 immagini al secondo.
+- Tutte e diciotto le piste insieme: circa 35 immagini al secondo.
 - Le Officine H in prima persona: circa 50 immagini al secondo.
+- Le montagne: dall'alto tra 35 e 50 immagini al secondo, dietro alla macchina e in prima persona circa 60.
 - Se il computer non ce la fa, la pagina toglie dettagli da sola.
 
 ## Da dove vengono le piste vere
 
 - Monza, Spa e Interlagos: [f1-circuits](https://github.com/bacinger/f1-circuits) (MIT), rimpicciolite e con le
   strettoie aggiunte da `spikes/tracks/fit.py`.
-- Ivrea: OpenStreetMap e TINITALY. [tracks/README.md](tracks/README.md) dice che cosa è vero e che cosa no.
+- Ivrea: OpenStreetMap e TINITALY. Grand Canyon, Vesuvio e Streif: altezze misurate dagli istituti geografici.
+  [tracks/README.md](tracks/README.md) dice che cosa è vero e che cosa no.
 
 L'idea del gioco viene dalla [macchina volante di Code Bullet](https://www.youtube.com/watch?v=jnKVe2eIlGo).
