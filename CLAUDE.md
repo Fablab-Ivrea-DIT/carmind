@@ -29,4 +29,5 @@ Leggi [PROJECT.md](PROJECT.md) prima di cambiare qualcosa. Le sue regole valgono
 
 ## Controlli e pubblicazione
 
-GitHub prova tutto il gioco in Chrome a ogni pull request. Ogni merge su `main` aggiorna <https://fablab-ivrea-dit.github.io/carmind/>. La licenza è la GPL 3.
+A ogni pull request GitHub prova tutto il gioco in Chrome, anche a misura di telefono, e le cose principali in Firefox,
+Edge e Safari. Ogni merge su `main` aggiorna <https://fablab-ivrea-dit.github.io/carmind/>. La licenza è la GPL 3.

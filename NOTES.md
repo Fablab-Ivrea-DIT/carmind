@@ -32,6 +32,10 @@ Il codice di esempio è lento apposta. "Regolato" è la ricetta `good` in `proto
 - Su Spa e Interlagos la ricetta regolata va troppo forte ed esce. Con un limite di velocità, un cervello allenato su
   Interlagos finisce tutte le sette piste piatte.
 - `brains/esempio.brain` è il codice di esempio allenato 45 secondi. Finisce Cerchio, Curve, Quadrifoglio e Colline.
+- Gli altri cervelli in `brains/` si sono allenati sette minuti alla velocità massima. `stambecco` usa i propulsori e
+  finisce 12 piste, `grillo` è il più veloce e ne finisce 10, `tartaruga` va piano e ne finisce 9.
+- Nessuno di loro finisce Caos o le due piste di Ivrea: sono ancora da conquistare. `stambecco` e `tartaruga` arrivano
+  alla porta 104 su 139 delle Officine H.
 
 ## Quanto è fluido
 

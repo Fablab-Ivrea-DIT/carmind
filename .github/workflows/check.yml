@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [play, speed]
+        parte: [play, speed, phone]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,3 +53,28 @@ jobs:
           name: immagini-${{ matrix.parte }}
           path: prototype/shots/*.png
           retention-days: 7
+  # A shorter visit with the other browsers, each through its own driver
+  browser:
+    runs-on: ${{ matrix.computer }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: firefox, computer: ubuntu-latest, driver: geckodriver }
+          - { nome: MicrosoftEdge, computer: windows-latest, driver: msedgedriver }
+          - { nome: safari, computer: macos-15-intel, driver: safaridriver }
+    name: browser (${{ matrix.nome }})
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tools/catalog.mjs
+      - name: Permetti di guidare Safari
+        if: matrix.nome == 'safari'
+        run: sudo safaridriver --enable
+      - name: Il gioco funziona
+        run: node prototype/browsers.mjs ${{ matrix.nome }} ${{ matrix.driver }}

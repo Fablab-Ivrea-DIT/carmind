@@ -5,7 +5,8 @@
 Scrivi il cervello di una macchina in poche piccole funzioni, premi Allena e guarda 64 macchine che imparano a guidare.
 Poi sfida i tuoi amici. Un progetto del [Fablab Ivrea](https://www.fablabivrea.com).
 
-**Gioca: <https://fablab-ivrea-dit.github.io/carmind/>**. Niente da installare. Provato solo con Chrome.
+**Gioca: <https://fablab-ivrea-dit.github.io/carmind/>**. Niente da installare. Funziona con Chrome, Edge,
+Firefox e Safari, anche sul telefono: lì guidi con i pulsanti sullo schermo.
 
 Funziona anche senza internet: scarica il progetto e apri `prototype/index.html`.
 
@@ -46,8 +47,11 @@ sotto l'editor.
     node prototype/train-check.mjs good curvy    # 40 s di allenamento vero
     node prototype/check.mjs                     # usa tutta la pagina in Chrome, salva le immagini in prototype/shots/
 
-L'ultimo è lento. `check.mjs google-chrome speed` e `check.mjs google-chrome play` sono le sue due metà, e possono
-girare insieme.
+    node prototype/check.mjs google-chrome phone # la pagina su telefoni e tablet, con le dita
+    node prototype/browsers.mjs firefox geckodriver   # una visita più corta con un altro browser
+
+`check.mjs` da solo è lento. `check.mjs google-chrome speed` e `check.mjs google-chrome play` sono le sue due metà, e
+possono girare insieme.
 
 ## Licenza
 

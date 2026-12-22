@@ -71,7 +71,8 @@ Che cosa è vero e che cosa no:
 - **Alto apposta:** ogni altezza, anche quella delle colline, è il doppio di quella vera, perché dall'alto Ivrea
   sembrerebbe piatta.
 - **Chiuso per la gara:** la pista delle Officine H percorre alcuni sensi unici al contrario.
-- **Indovinato:** quanto scende il sottopasso delle Officine H (3 metri, `DIG` in `ivrea.py`), l'altezza dei palazzi di cui la mappa non dice i piani, e quale torre del castello è mozzata. Per gli
+- **A occhio:** il sottopasso delle Officine H scende di circa 5 metri (`DIG` in `ivrea.py`).
+- **Indovinato:** quanto sono lunghe le rampe del sottopasso (65 metri, `RAMP`), l'altezza dei palazzi di cui la mappa non dice i piani, e quale torre del castello è mozzata. Per gli
   edifici UNESCO, quelli segnati con `(?)` in `ivrea.py`.
 
 Gli edifici arancioni sono quelli di *Ivrea, città industriale del XX secolo*, patrimonio UNESCO, trovati con la mappa di
