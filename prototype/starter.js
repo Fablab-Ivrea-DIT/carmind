@@ -31,9 +31,12 @@ function reward(car) {
 function build_brain() {
   return [6];
 }`,
-  drive: `// Turn the two brain outputs into commands.
+  drive: `// Turn the three brain outputs into commands.
 // steer:    -1 = full left,  1 = full right
 // throttle: -1 = full brake, 1 = full gas
+// boost:    0 to 1 fires the thrusters. They
+// push up and forward, and burn fuel. This
+// car never does. Try boost: outputs[2]
 function drive(outputs, car) {
   let throttle = outputs[1];
   // Grandma mode: no gas above this speed.
@@ -41,6 +44,7 @@ function drive(outputs, car) {
   return {
     steer: outputs[0],
     throttle: throttle,
+    boost: 0,
   };
 }`,
   activation: `// How strongly does a neuron fire?
@@ -96,14 +100,21 @@ function update_weight(weight, slope, memory) {
 };
 const HELP = [
   ['car.speed()', 'Metres per second, 0 to 30'],
-  ['car.distance(30)', 'Metres to the wall in that direction, up to 40. 0 is ahead, -90 left, 90 right'],
+  ['car.distance(30)', 'Metres to the wall or rock in that direction, up to 40. 0 is ahead, -90 left, 90 right'],
   ['car.goal_distance()', 'Metres to the next gate. goal_distance(1) is the gate after that'],
   ['car.goal_angle()', 'Degrees to the next gate. Negative is left. goal_angle(1) also works'],
   ['car.goal_visible()', 'true if no wall is in the way of the next gate'],
   ['car.wall_distance()', 'Metres to the closest side of the track'],
+  ['car.obstacle(0)', 'Metres to a rock in that direction, ignoring walls. 40 if there is none'],
+  ['car.hole_ahead()', 'Metres until the road is missing, up to 40'],
+  ['car.slope()', 'Degrees uphill (positive) or downhill'],
+  ['car.on_ground()', 'false while flying'],
+  ['car.height()', 'Metres above the road'],
+  ['car.fuel()', 'Thruster fuel, 0 to 1. It refills on the road'],
+  ['car.boost()', 'Your last boost command, 0 to 1'],
   ['car.steering()', 'Your last steering command, -1 to 1'],
   ['car.throttle()', 'Your last throttle command, -1 to 1'],
-  ['car.progress()', 'Metres gained towards the gate in this step. Negative if going away'],
+  ['car.progress()', 'Metres gained along the track in this step. Negative if going back'],
   ['car.passed_gate()', 'true at the moment you cross a gate'],
   ['car.finished_lap()', 'true at the moment you complete a lap'],
   ['car.crashed()', 'true at the moment you hit a wall'],

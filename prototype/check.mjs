@@ -52,7 +52,7 @@ try {
   await key('keyDown', 'ArrowUp'); await wait(1500); await key('keyUp', 'ArrowUp'); ok('driving uses the player code', await js('S.hand.seen.length === 9 && S.hand.total > 0')); await shot('3-drive');
   await click('[data-page=levels]'); await click('[data-track=curvy]');
   await click('[data-page=code]'); await click('#go'); await until('training starts', `S.mode === 'train' && !!next`, 4000);
-  ok('all cars start together', await js(`(() => { const f = next.cars; let far = 0; for (let k = 0; k < f.length; k += 4) far = Math.max(far, Math.hypot(f[k] - f[0], f[k + 1] - f[1])); return far < 15; })()`)); await wait(2500); await shot('5-train-early');
+  ok('all cars start together', await js(`(() => { const f = next.cars; let far = 0; for (let k = 0; k < f.length; k += 11) far = Math.max(far, Math.hypot(f[k] - f[0], f[k + 1] - f[1])); return far < 15; })()`)); await wait(2500); await shot('5-train-early');
   const yaw = await js('cam.yaw'); await wait(500); ok('the camera orbits by itself', await js('cam.yaw') > yaw);
   await click('[data-set=speed][data-val="1000"]'); await until('the cars really learn to lap', 'S.info.stats.curvy.laps > 40', 60000);
   await click('[data-set=speed][data-val="1"]'); await wait(5000); await shot('6-train-late'); await click('[data-page=brain]'); await wait(1500); await shot('7-brain');
@@ -62,12 +62,13 @@ try {
   const c1 = await js('({ ...cam })'); ok('drag rotates, right-drag moves, wheel zooms', Math.abs(c1.yaw - c0.yaw) > .3 && c1.pitch > c0.pitch && Math.hypot(c1.x, c1.y) > 5 && c1.dist < c0.dist, JSON.stringify([c1.yaw - c0.yaw, c1.pitch, c1.x, c1.y, c1.dist])); await click('#reset');
   await click('#follow'); await wait(2500); await shot('8-follow'); await click('#follow'); await click('#reset');
   await click('#go'); await js(`0`);
+  await js(`pickTrack('loop')`); await click('#drive'); await until('3D track can be driven by hand', `S.mode === 'drive' && !!S.hand`, 4000); await key('keyDown', ' '); await wait(900); ok('space fires the thrusters and lifts the car', await js('S.hand.height > 0.3 && S.hand.fuel < 0.7')); await shot('10-thrusters'); await key('keyUp', ' '); await click('#drive'); await js(`pickTrack('curvy')`);
   const rival = await js('core.toBrain("rival", S.files, brain)');
   await js(`addFiles([new File([${JSON.stringify(rival)}], 'rival.brain'), new File([core.toBrain('cheat', { ...S.files, drive: 'function drive() { while (true); }' }, brain)], 'cheat.brain'), new File(['hello'], 'bad.js')])`); await wait(300);
   ok('a wrong file is refused with a reason', await js('S.racers.length === 2 && /bad.js: This is not/.test(S.fileError)')); await js(`S.raceOn = 'curvy'; race()`);
   await until('a race starts even if one car hangs', `S.mode === 'race' && S.results.length === 3`, 15000); ok('two cars finish, the hanging one is out', await js('S.results.filter(r => r.time).length === 2 && S.results[2].fault === "took too long"'), JSON.stringify(await js('S.results.map(r => [r.name, r.time, r.gates, r.crashed, r.fault])')));
   await wait(6000); await shot('9-race');
-  for (const id of ['hourglass', 'monza', 'spa', 'interlagos']) { await js(`pickTrack('${id}')`); await wait(150); await shot('track-' + id); }
+  for (const id of ['interlagos', 'hills', 'slalom', 'gap', 'leap', 'loop', 'chaos']) { await js(`pickTrack('${id}')`); await wait(150); await shot('track-' + id); }
   await click('[data-do=export]'); await until('exporting a brain works', `/Saved turbo-lince.brain/.test(S.shared || '')`, 12000);
   await js(`document.querySelector('#me').click()`); await js('race()'); await until('a projector can race without its own car', `S.results && S.results.length === 2`, 15000);
   await click('[data-page=code]'); await write('map_inputs', `function map_inputs(car) { fetch('https://example.com/?x=1').catch(() => {}); return [1]; }`); await click('#drive'); await wait(1500);
