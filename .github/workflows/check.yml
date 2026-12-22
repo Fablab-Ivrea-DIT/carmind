@@ -1,0 +1,24 @@
+# Checks every pull request: are the new tracks and brains good?
+# It runs other people's code, so it gets no secrets and may only read the repo. Never use pull_request_target here.
+name: Controlla
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Piste e cervelli sono scritti bene
+        run: node tools/catalog.mjs
+      - name: Le macchine si comportano bene
+        run: node prototype/physics-check.mjs
+      - name: I cervelli sanno guidare
+        run: node tools/referee.mjs

@@ -1,0 +1,32 @@
+# Publishes the game at https://fablab-ivrea-dit.github.io/carmind/ after every merge.
+# It waits until the repo is public: with GitHub's free plan, private repos have no web page.
+name: Pubblica il gioco
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  pubblica:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.sito.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tools/catalog.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: prototype
+      - id: sito
+        uses: actions/deploy-pages@v4

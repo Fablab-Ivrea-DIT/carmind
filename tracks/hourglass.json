@@ -1,0 +1,8 @@
+{
+  "name": "Clessidra",
+  "hint": "Quattro strettoie",
+  "order": 4,
+  "width": 13,
+  "narrow": [[0.13, 4.4, 0.025], [0.38, 4, 0.03], [0.63, 4.4, 0.025], [0.88, 3.6, 0.035]],
+  "round": {"radius": 62, "waves": [[13, 2, 1], [6, 5, 0]]}
+}

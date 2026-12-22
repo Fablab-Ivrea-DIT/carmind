@@ -1,0 +1,9 @@
+{
+  "name": "Il buco",
+  "hint": "Rampa e buco: basta la velocità",
+  "order": 10,
+  "width": 12,
+  "oval": {"straight": 150, "radius": 32},
+  "height": [[0, 4], [62, 4], [84, 8], [100, 5], [130, 4], [310, 4], [332, 8], [350, 5], [385, 4]],
+  "holes": [[84, 97], [332, 347]]
+}

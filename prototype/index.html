@@ -44,9 +44,9 @@ h2 { font-size:18px; margin:0 0 4px; } h3 { font-size:15px; margin:16px 0 6px; }
 #help { list-style:none; margin:0; padding:0; font-size:13px; } #help li { display:flex; gap:8px; align-items:baseline; padding:2px 0; color:var(--dim); } #help .group { color:var(--text); font-weight:650; margin-top:10px; } #help button { flex:none; width:178px; text-align:left; padding:2px 7px; font:13px ui-monospace, monospace; color:var(--cyan); background:none; }
 #hud { position:fixed; right:16px; top:16px; width:280px; max-height:calc(100vh - 90px); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; } #hud h3 { margin:0 0 6px; } #hud h3 + .kv { margin-top:0; }
 .kv { display:flex; justify-content:space-between; gap:8px; font-size:14px; font-variant-numeric:tabular-nums; } .tag { font-size:12px; font-weight:650; color:#000; background:var(--magenta); border-radius:4px; padding:1px 6px; float:right; }
-#cam { position:fixed; right:16px; bottom:16px; display:flex; gap:6px; align-items:center; font-size:13px; } #cam button { padding:5px 10px; } #cam button[aria-pressed=true] { background:var(--cyan); color:#000; } #cam span { color:var(--dim); margin-right:6px; }
+#cam { position:fixed; right:16px; bottom:16px; display:flex; gap:6px; align-items:center; font-size:13px; } #cam button { padding:5px 10px; } #cam button[aria-pressed=true] { background:var(--cyan); color:#000; } #cam span { color:var(--dim); margin-right:6px; } #credits { position:fixed; right:16px; bottom:56px; font-size:12px; color:var(--dim); pointer-events:none; }
 .all { display:flex; align-items:center; gap:12px; margin:0 0 8px; padding:4px 13px; cursor:pointer; font-weight:650; } .all input, .card input { flex:none; width:19px; height:19px; margin:0; accent-color:var(--green); cursor:pointer; }
-.card { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 8px; padding:7px 12px; cursor:pointer; background:#19152e; border:1px solid var(--line); border-radius:8px; } .card:hover { border-color:var(--cyan); } .card svg { flex:none; width:58px; height:58px; color:var(--line); } .card .grow { flex:1; } .card small { display:block; color:var(--dim); font-size:13px; } .card .mark { text-align:right; font-size:14px; } .card:has(:checked) { background:#000; border-color:var(--green); } .card:has(:checked) svg { color:var(--green); }
+.card { display:flex; width:100%; margin:0 0 8px; background:#19152e; border:1px solid var(--line); border-radius:8px; } .card:hover { border-color:var(--cyan); } .card label { display:flex; align-items:center; padding:0 12px; cursor:pointer; } .card button { flex:1; min-width:0; display:flex; align-items:center; gap:12px; padding:7px 12px 7px 0; text-align:left; background:none; border:0; } .card svg { flex:none; width:58px; height:58px; color:var(--line); } .card .grow { flex:1; } .card small { display:block; color:var(--dim); font-size:13px; } .card .mark { text-align:right; font-size:14px; } .card:has(:checked) { background:#000; border-color:var(--green); } .card:has(:checked) svg { color:var(--green); }
 table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-align:left; padding:5px 4px; border-bottom:1px solid #251f45; } i.dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:7px; }
 @media (max-width:1000px) { #panel { right:16px; width:auto; top:40vh; } #hud { width:210px; max-height:36vh; } #cam { bottom:auto; right:auto; left:16px; top:16px; flex-wrap:wrap; max-width:180px; } #cam span { display:none; } }
 </style>
@@ -60,24 +60,27 @@ table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-al
 </section>
 <aside id="hud" hidden></aside>
 <div id="cam"><span>Trascina: gira. Tasto destro: sposta. Rotella: zoom.</span><button id="follow" aria-pressed="false">Segui la macchina</button><button id="orbit">Ruota</button><button id="reset">Centra</button></div>
+<div id="credits"></div>
+<script src="catalog.js"></script>
 <script src="engine.js"></script>
 <script src="starter.js"></script>
+<script src="city.js"></script>
 <script>
-const $ = s => document.querySelector(s), TAU = Math.PI * 2, core = CarMind(), { LEVELS, FILES, N } = core;
+const $ = s => document.querySelector(s), TAU = Math.PI * 2, core = CarMind(CATALOG.tracks), { LEVELS, FILES } = core;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const level = id => LEVELS.find(l => l.id === id);
 const COLORS = ['#14d4ff', '#ff14c9', '#71c913', '#ff8214', '#8f7bff', '#ffffff', '#b8f27a', '#ff9d9d'];
 const NAV = [['code', 'Codice'], ['levels', 'Piste'], ['brain', 'Cervello'], ['race', 'Gara']];
 const store = { get:k => { try { return JSON.parse(localStorage.getItem('carmind.' + k)); } catch { return null; } }, set:(k, v) => { try { localStorage.setItem('carmind.' + k, JSON.stringify(v)); } catch {} } };
 const S = { page:'code', file:'map_inputs', files:{ ...STARTER, ...(store.get('files') || {}) }, tracks:store.get('tracks') || ['circle'], watch:'circle', me:true, sure:false, grades:null, speed:1, mode:'idle', nick:store.get('nick') || 'turbo-lince',
-  error:null, notice:'', info:null, hand:null, thinking:false, racers:[], raceOn:'curvy', results:null, raceT:0 };
+  error:null, notice:'', info:null, hand:null, thinking:false, racers:[], guests:[], raceOn:'curvy', results:null, raceT:0 };
 const inOrder = ids => LEVELS.map(l => l.id).filter(id => ids.includes(id));
 S.tracks = inOrder(S.tracks); if (!S.tracks.length) S.tracks = ['circle']; S.watch = S.tracks[0]; // watch = the track the white car is on
 const training = () => S.tracks.length ? S.tracks : [S.watch]; // nothing ticked: the page still shows the last track, but Train is off
 
 // ---------- the Worker: player code runs there, so an endless loop can never freeze the page
 function workerMain() {
-  const E = CarMind(); let mode = 'idle', speed = 1, last = 0, want = 0, learning = false, keys = [0, 0, 0], timer = 0, sent = 0, beat = 0, graded = 0;
+  const E = CarMind(TRACKS); let mode = 'idle', speed = 1, last = 0, want = 0, learning = false, keys = [0, 0, 0], timer = 0, sent = 0, beat = 0, graded = 0;
   const say = (t, o) => postMessage({ t, ...o }), fail = e => { mode = 'idle'; say('error', { file:e.file || '', line:e.line || 0, message:e.message }); };
   function loop() {
     timer = 0; if (mode !== 'train' && mode !== 'drive') return; const now = performance.now(); let moved = false, hand = null;
@@ -96,10 +99,10 @@ function workerMain() {
     if (d.t === 'speed') { speed = d.speed; want = 0; } if (d.t === 'keys') keys = d.keys;
     if (d.t === 'mode') { if (d.mode === 'drive') E.handStart(d.watch); start(d.mode); }
     if (d.t === 'save') say('saved', { brain:E.save(), id:d.id });
-    if (d.t === 'race') { E.compile(d.files); E.restore(d.brain); say('trace', E.trace(d.level, 3)); }
+    if (d.t === 'race') { E.compile(d.files); E.restore(d.brain); say('trace', E.trace(d.level, d.laps)); }
   } catch (e) { fail(e); } };
 }
-const workerUrl = URL.createObjectURL(new Blob([CarMind.toString(), ';(', workerMain.toString(), ')()'], { type:'text/javascript' }));
+const workerUrl = URL.createObjectURL(new Blob(['const TRACKS = ', JSON.stringify(CATALOG.tracks), ';', CarMind.toString(), ';(', workerMain.toString(), ')()'], { type:'text/javascript' }));
 let worker, quiet = 0, waiting = 0, asks = {}, brain = store.get('brain'), askId = 0;
 function boot() { worker = new Worker(workerUrl); worker.onmessage = hear; quiet = waiting = 0; worker.postMessage({ t:'speed', speed:S.speed }); }
 const levelsMsg = () => ({ train:training() });
@@ -111,7 +114,9 @@ function setTracks(ids) { // same brain, other tracks, even in the middle of tra
 function send(fresh) { waiting++; worker.postMessage({ t:'load', files:S.files, brain, fresh, ...levelsMsg() }); }
 let after = null; // what to do once the code is accepted
 function run(mode, fresh) { S.error = null; S.notice = ''; after = mode; send(fresh); }
-function setMode(m) { if (S.mode === 'train' && m !== 'train') worker.postMessage({ t:'save' }); S.mode = m; S.results = null; prev = next = null; trails.clear(); if (m !== 'drive') S.hand = null; if (S.tracks.length && !S.tracks.includes(S.watch)) S.watch = S.tracks[0]; arrange(); worker.postMessage({ t:'mode', mode:m, watch:S.watch }); if (cam.follow && m !== 'drive') Object.assign(cam, home()); cam.follow = m === 'drive'; keyState = {}; render(); }
+function setMode(m) { if (S.mode === 'train' && m !== 'train') worker.postMessage({ t:'save' });
+  if (m === 'drive' && S.mode !== 'drive') { S.followed = cam.follow; cam.follow = true; } else if (S.mode === 'drive' && m !== 'drive') { if (!S.followed && cam.follow) Object.assign(cam, home()); cam.follow = S.followed; } // starting to drive follows the car, stopping gives back what the player had chosen. Changing track never touches it
+  S.mode = m; S.results = null; prev = next = null; trails.clear(); if (m !== 'drive') S.hand = null; if (S.tracks.length && !S.tracks.includes(S.watch)) S.watch = S.tracks[0]; arrange(); worker.postMessage({ t:'mode', mode:m, watch:S.watch }); if (cam.follow && m !== 'drive') Object.assign(cam, home()); keyState = {}; render(); }
 setInterval(() => { const busy = waiting || S.mode === 'train' || S.mode === 'drive'; quiet = busy ? quiet + 1 : 0; if (quiet > 5) { worker.terminate(); boot(); S.mode = 'idle'; S.error = { file:S.file, line:0, message:'Una delle tue funzioni non finisce mai. Cerca un ciclo che non si ferma.' }; render(); } }, 1000);
 function hear({ data:d }) {
   quiet = 0; if (d.info) S.info = d.info; if ('grades' in d) { S.grades = d.grades; if (S.page === 'levels') levelCards(); } if ('thinking' in d) S.thinking = d.thinking;
@@ -123,12 +128,13 @@ function hear({ data:d }) {
 const askSave = () => new Promise(r => { S.error = null; const id = ++askId; asks[id] = r; after = null; send(false); worker.postMessage({ t:'save', id }); });
 
 // ---------- races: every car runs its own code in its own Worker, then all recordings are replayed together
+const laps = id => level(id).length > 1500 ? 1 : 3; // one lap of a big track is already a long race
 function recordCar(r, level) {
   return new Promise(done => { const w = new Worker(workerUrl), end = x => { clearTimeout(t); w.terminate(); done({ ...r, ...x }); }, t = setTimeout(() => end({ fault:'ci ha messo troppo' }), 8000);
-    w.onmessage = ({ data:d }) => { if (d.t === 'trace') end(d); if (d.t === 'error') end({ fault:d.message }); }; w.postMessage({ t:'race', files:r.files, brain:r.brain, level }); });
+    w.onmessage = ({ data:d }) => { if (d.t === 'trace') end(d); if (d.t === 'error') end({ fault:d.message }); }; w.postMessage({ t:'race', files:r.files, brain:r.brain, level, laps:laps(level) }); });
 }
 async function race() {
-  const list = S.racers.filter(r => r.brain); S.busy = true; if (S.mode !== 'idle') setMode('idle'); render();
+  const list = [...S.racers, ...CATALOG.brains.filter(b => S.guests.includes(b.id)).map(b => core.fromBrain(JSON.stringify(b)))]; S.busy = true; if (S.mode !== 'idle') setMode('idle'); render();
   if (S.me) { const mine = await askSave(); if (!mine) { S.busy = false; return render(); } list.unshift({ name:S.nick + ' (tu)', files:{ ...S.files }, brain:mine }); }
   const out = await Promise.all(list.map((r, k) => recordCar({ ...r, color:COLORS[k % COLORS.length] }, S.raceOn)));
   S.busy = false; S.mode = 'race'; S.watch = S.raceOn; S.raceT = 0; trails.clear(); prev = next = null; arrange(); Object.assign(cam, home(), { follow:false });
@@ -150,42 +156,47 @@ async function openCar(f) { try { const r = core.fromFile(await f.text()); store
 
 // ---------- the scene: every ticked track, laid out next to each other in rows
 let scene = { key:'', ids:[], at:{}, reach:1, solid3d:false };
-const BOX = LEVELS.map(l => { const x = l.pts.map(p => p[0]), y = l.pts.map(p => p[1]), a = Math.min(...x), b = Math.max(...x), c = Math.min(...y), d = Math.max(...y); return { w:b - a + 45, h:d - c + 45, x:(a + b) / 2, y:(c + d) / 2 }; });
+const isCity = l => !!(l.data.buildings || l.data.landmarks);
+const BOX = LEVELS.map(l => { const x = l.pts.map(p => p[0]), y = l.pts.map(p => p[1]), a = Math.min(...x), b = Math.max(...x), c = Math.min(...y), d = Math.max(...y), edge = isCity(l) ? 160 : 45; return { w:b - a + edge, h:d - c + edge, x:(a + b) / 2, y:(c + d) / 2 }; });
 function arrange() { // scene.at[number of the track] = how far it is moved from its own middle
   const ids = S.mode === 'race' ? [S.raceOn] : training(), key = ids.join(); if (key === scene.key) return;
-  const list = ids.map(id => LEVELS.indexOf(level(id))), at = {}; let reach = level(ids[0]).reach;
-  if (list.length === 1) at[list[0]] = [0, 0];
+  const list = ids.map(id => LEVELS.indexOf(level(id))), at = {}; let reach = level(ids[0]).reach, edge = 0; // edge = how far the camera may go
+  if (list.length === 1) { const k = list[0], B = BOX[k], city = isCity(LEVELS[k]); at[k] = city ? [-B.x, -B.y] : [0, 0]; if (city) reach = Math.hypot(B.w, B.h) / 2 * .8; }
   else {
-    const wide = Math.max(...list.map(k => BOX[k].w), Math.sqrt(list.reduce((a, k) => a + BOX[k].w * BOX[k].h, 0)) * 1.15), rows = []; let row = null;
-    for (const k of list) { if (!row || row.w + BOX[k].w > wide) rows.push(row = { w:0, h:0, list:[] }); row.list.push(k); row.w += BOX[k].w; row.h = Math.max(row.h, BOX[k].h); }
+    const small = list.filter(k => !isCity(LEVELS[k])), first = small.length ? small : list, behind = small.length ? list.filter(k => isCity(LEVELS[k])) : []; // whole towns go behind the others, or everything else would look tiny
+    const wide = Math.max(...first.map(k => BOX[k].w), Math.sqrt(first.reduce((a, k) => a + BOX[k].w * BOX[k].h, 0)) * 1.15), rows = []; let row = null;
+    for (const k of first) { if (!row || row.w + BOX[k].w > wide) rows.push(row = { w:0, h:0, list:[] }); row.list.push(k); row.w += BOX[k].w; row.h = Math.max(row.h, BOX[k].h); }
     const tall = rows.reduce((a, r) => a + r.h, 0); let y = tall / 2; reach = Math.hypot(Math.max(...rows.map(r => r.w)), tall) / 2 * .85;
     for (const r of rows) { let x = -r.w / 2; for (const k of r.list) { at[k] = [x + BOX[k].w / 2 - BOX[k].x, y - r.h / 2 - BOX[k].y]; x += BOX[k].w; } y -= r.h; }
+    let x = -behind.reduce((a, k) => a + BOX[k].w, 0) / 2; for (const k of behind) { at[k] = [x + BOX[k].w / 2 - BOX[k].x, -tall / 2 - BOX[k].h / 2 - BOX[k].y]; x += BOX[k].w; edge = Math.max(edge, tall / 2 + BOX[k].h); }
   }
-  scene = { key, ids, at, reach, solid3d:ids.some(id => level(id).solid3d) }; sparks = []; trails.clear(); resize(); if (!cam.follow) Object.assign(cam, home());
+  scene = { key, ids, at, reach, edge:Math.max(180, edge, reach * 1.2), city:ids.some(id => isCity(level(id))), solid3d:ids.some(id => level(id).solid3d) }; $('#credits').textContent = [...new Set(ids.map(id => level(id).data.credits).filter(Boolean))].join(' · '); sparks = []; trails.clear(); detail = 2; slow = 0; resize(); if (!cam.follow || S.mode === 'idle') Object.assign(cam, home());
 }
 const onScene = f => { for (let k = 11; k < f.length; k += F9) if (!scene.at[f[k]]) return false; return true; }; // a late message about tracks we no longer show
 
 // ---------- camera: a real one. It turns around the vertical axis through the middle of the scene
-const home = () => ({ pitch:.75, dist:Math.max(200, scene.reach * 2.75), x:0, y:0, z:scene.solid3d ? 6 : 0 }), cam = { yaw:0, ...home(), orbit:!matchMedia('(prefers-reduced-motion: reduce)').matches, follow:false, rest:0 };
+const home = () => ({ pitch:.75, dist:Math.max(200, scene.reach * 2.75), x:0, y:0, z:scene.solid3d ? 6 : 0 }), cam = { yaw:0, ...home(), orbit:!matchMedia('(prefers-reduced-motion: reduce)').matches, follow:false, away:1, rest:0 }; // away = how far the player zoomed out while following
 const cv = $('#world'), g = cv.getContext('2d'); let W, H, cx, cy, F, cyaw, syaw, cp, sp;
-function resize() { const d = Math.min(devicePixelRatio || 1, 2), small = (W = innerWidth, H = innerHeight, W <= 1000); cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const left = small ? 0 : 520, w = W - left - (!small && scene.ids.length > 1 ? 300 : 0), // several tracks need the room next to the right panel too
+let detail = 2, slow = 0; // 2 = everything, 1 = fewer pixels and no windows, 0 = also no houses away from the road. It only goes down, when the computer can't keep up, until other tracks are picked
+function pace(ms) { if (ms > 250 || !detail || document.hidden) return; slow = slow * .97 + (ms > 27 ? .03 : 0); if (slow > .7) { detail--; slow = 0; resize(); } }
+function resize() { const d = Math.min(devicePixelRatio || 1, detail === 2 ? 2 : 1), small = (W = innerWidth, H = innerHeight, W <= 1000); cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const left = small ? 0 : 520, w = W - left - (!small && scene.ids.length > 1 ? 300 : 0), // several tracks need the room next to the right panel too
  h = small ? H * .4 : H; cx = left + w / 2; cy = h * .5; F = Math.min(w * 190 / 165, h * 190 / 125); }
 function P(x, y, h = 0) { h -= cam.z; const dx = x - cam.x, dy = y - cam.y, rx = dx * cyaw + dy * syaw, ry = dy * cyaw - dx * syaw, z = cam.dist - ry * cp - h * sp; return z < 4 ? null : [cx + F * rx / z, cy - F * (h * cp - ry * sp) / z, z]; }
 function moveCamera(dt, lead) {
-  if (cam.follow && lead) { const k = 1 - Math.exp(-dt * 5), want = Math.abs(lead.F[2]) > .6 || lead.U[2] < .3 ? cam.yaw : Math.atan2(lead.F[1], lead.F[0]) + Math.PI / 2, turn = Math.atan2(Math.sin(want - cam.yaw), Math.cos(want - cam.yaw)); cam.yaw += turn * k; cam.x += (lead.x - cam.x) * k; cam.y += (lead.y - cam.y) * k; cam.z += (lead.z - cam.z) * k; const far = Math.hypot(lead.x - cam.x, lead.y - cam.y); cam.dist += (62 + (far > 40 ? Math.min(400, far) : 0) - cam.dist) * k; /* rise up while flying to the next track */ cam.pitch += (.5 - cam.pitch) * k; }
+  if (cam.follow && lead) { const k = 1 - Math.exp(-dt * 5), want = Math.abs(lead.F[2]) > .6 || lead.U[2] < .3 ? cam.yaw : Math.atan2(lead.F[1], lead.F[0]) + Math.PI / 2, turn = Math.atan2(Math.sin(want - cam.yaw), Math.cos(want - cam.yaw)); cam.yaw += turn * k; cam.x += (lead.x - cam.x) * k; cam.y += (lead.y - cam.y) * k; cam.z += (lead.z - cam.z) * k; const far = Math.hypot(lead.x - cam.x, lead.y - cam.y); const city = isCity(level(S.watch)); cam.dist += ((city ? 75 : 62) * cam.away + (far > 40 ? Math.min(400, far) : 0) - cam.dist) * k; /* rise up while flying to the next track */ cam.pitch += ((city ? 1 : .5) - cam.pitch) * k; /* look from higher up in a city, over the roofs */ }
   else if (cam.orbit && performance.now() > cam.rest) cam.yaw += dt * .09;
   cyaw = Math.cos(cam.yaw); syaw = Math.sin(cam.yaw); cp = Math.cos(cam.pitch); sp = Math.sin(cam.pitch);
 }
 const touch = new Map(); const held = () => { cam.rest = performance.now() + 4000; };
 const free = () => { if (cam.follow) { cam.follow = false; camButtons(); } held(); };
-const pan = (dx, dy) => { const k = cam.dist / F; cam.x -= (dx * cyaw - dy * syaw / sp) * k; cam.y -= (dx * syaw + dy * cyaw / sp) * k; const edge = Math.max(180, scene.reach * 1.2); cam.x = Math.max(-edge, Math.min(edge, cam.x)); cam.y = Math.max(-edge, Math.min(edge, cam.y)); };
-const zoom = f => { cam.dist = Math.max(35, Math.min(Math.max(700, scene.reach * 4), cam.dist * f)); };
+const pan = (dx, dy) => { const k = cam.dist / F; cam.x -= (dx * cyaw - dy * syaw / sp) * k; cam.y -= (dx * syaw + dy * cyaw / sp) * k; const edge = scene.edge; cam.x = Math.max(-edge, Math.min(edge, cam.x)); cam.y = Math.max(-edge, Math.min(edge, cam.y)); };
+const zoom = f => { if (cam.follow) cam.away = Math.max(.5, Math.min(Math.max(700, scene.edge * 3.4) / 75, cam.away * f)); /* zooming never stops following */ cam.dist = Math.max(35, Math.min(Math.max(700, scene.edge * 3.4), cam.dist * f)); };
 cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); touch.set(e.pointerId, [e.clientX, e.clientY]); if (document.activeElement) document.activeElement.blur(); });
-cv.addEventListener('pointermove', e => { const a = touch.get(e.pointerId); if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; free();
-  if (touch.size === 2) { const [p, q] = [...touch.values()], d0 = Math.hypot(p[0] - q[0], p[1] - q[1]); a[0] = e.clientX; a[1] = e.clientY; zoom(d0 / Math.max(1, Math.hypot(p[0] - q[0], p[1] - q[1]))); pan(dx / 2, dy / 2); return; }
+cv.addEventListener('pointermove', e => { const a = touch.get(e.pointerId); if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; if (touch.size !== 2) free();
+  if (touch.size === 2) { held(); const [p, q] = [...touch.values()], d0 = Math.hypot(p[0] - q[0], p[1] - q[1]); a[0] = e.clientX; a[1] = e.clientY; zoom(d0 / Math.max(1, Math.hypot(p[0] - q[0], p[1] - q[1]))); if (!cam.follow) pan(dx / 2, dy / 2); return; }
   a[0] = e.clientX; a[1] = e.clientY; if (e.buttons & 6 || e.shiftKey) pan(dx, dy); else { cam.yaw -= dx * .006; cam.pitch = Math.max(.25, Math.min(1.5, cam.pitch + dy * .005)); } });
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => touch.delete(e.pointerId));
-cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('wheel', e => { e.preventDefault(); free(); zoom(Math.exp(Math.max(-100, Math.min(100, e.deltaY)) * .0015)); }, { passive:false });
+cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('wheel', e => { e.preventDefault(); held(); zoom(Math.exp(Math.max(-100, Math.min(100, e.deltaY)) * .0015)); }, { passive:false });
 const camButtons = () => { $('#follow').setAttribute('aria-pressed', cam.follow); $('#orbit').setAttribute('aria-pressed', cam.orbit); };
 
 // ---------- drawing
@@ -198,26 +209,28 @@ function line(q, color, width) { path(q); g.strokeStyle = color; g.lineWidth = w
 function glow(q, color, w) { g.globalAlpha = .12; line(q, color, w * 7); g.globalAlpha = .3; line(q, color, w * 3); g.globalAlpha = 1; line(q, color, w); }
 function fill(q, color) { if (q.some(p => !p)) return; path(q); g.closePath(); g.fillStyle = color; g.fill(); }
 // Every track as short pieces of road, ready to be sorted by distance: that is how loops hide what is behind them
-const RIBBON = Object.fromEntries(LEVELS.map(l => { const at = (i, side, up) => [0, 1, 2].map(k => l.pts[i][k] + l.S[i][k] * l.half[i] * side + l.U[i][k] * up); return [l.id, Array.from({ length:N / 2 }, (_, k) => { const i = k * 2; return { o:at(i, 1, 0), i:at(i, -1, 0), O:at(i, 1, 1.8), I:at(i, -1, 1.8), hole:l.hole[i] || l.hole[(i + 1) % N], post:l.solid3d && k % 10 === 0 && l.U[i][2] > .9 && !l.hole[i] && l.pts[i][2] > 1.5 }; })]; }));
-const GATE = Object.fromEntries(LEVELS.map(l => [l.id, l.gateAt.map(i => [[1, 0], [1, 5], [-1, 5], [-1, 0]].map(([side, up]) => [0, 1, 2].map(k => l.pts[i][k] + l.S[i][k] * l.half[i] * side + l.U[i][k] * up)))]));
-const ROCKS = Object.fromEntries(LEVELS.map(l => [l.id, l.rock.map(o => { const i = Math.floor(o.s / l.step) % N, p = (a, b, c) => [0, 1, 2].map(k => l.pts[i][k] + l.S[i][k] * (o.d + b) + l.T[i][k] * a + l.U[i][k] * c), r = o.r; return { mid:p(0, 0, 1), base:[p(-r, -r, 0), p(-r, r, 0), p(r, r, 0), p(r, -r, 0)], top:[p(-r * .6, -r * .6, o.high), p(-r * .6, r * .6, o.high), p(r * .6, r * .6, o.high), p(r * .6, -r * .6, o.high)] }; })]));
+const indoors = (l, p) => [...(l.data.buildings || []), ...(l.data.landmarks || [])].some(b => !b.island && core.inside(p[0], p[1], b.outline)); // the edge of the road is not painted where a building stands on it
+const RIBBON = lazy(l => { const at = (i, side, up) => [0, 1, 2].map(k => l.pts[i][k] + l.S[i][k] * l.half[i] * side + l.U[i][k] * up); return Array.from({ length:l.n / 2 }, (_, k) => { const i = k * 2; return { o:at(i, 1, 0), i:at(i, -1, 0), O:at(i, 1, 1.8), I:at(i, -1, 1.8), hole:l.hole[i] || l.hole[(i + 1) % l.n], off:isCity(l) && { o:indoors(l, at(i, 1, 0)), i:indoors(l, at(i, -1, 0)) }, post:l.solid3d && k % 10 === 0 && l.U[i][2] > .9 && !l.hole[i] && l.pts[i][2] > 1.5 }; }); });
+const GATE = lazy(l => l.gateAt.map((i, n) => [[1, 0], [1, 5], [0, 5], [0, 0]].map(([side, up]) => [0, 1, 2].map(k => l.pts[i][k] + l.S[i][k] * l.gateSpan[n][side] + l.U[i][k] * up))));
+const ROCKS = Object.fromEntries(LEVELS.map(l => [l.id, l.rock.map(o => { const i = Math.floor(o.s / l.step) % l.n, p = (a, b, c) => [0, 1, 2].map(k => l.pts[i][k] + l.S[i][k] * (o.d + b) + l.T[i][k] * a + l.U[i][k] * c), r = o.r; return { mid:p(0, 0, 1), base:[p(-r, -r, 0), p(-r, r, 0), p(r, r, 0), p(r, -r, 0)], top:[p(-r * .6, -r * .6, o.high), p(-r * .6, r * .6, o.high), p(r * .6, r * .6, o.high), p(r * .6, -r * .6, o.high)] }; })]));
 // The fablab logo painted on the ground inside the track (same shapes as logo.svg, 300 x 300 units)
 const oval = (x, y, rx, ry, a = 0, b = TAU) => Array.from({ length:33 }, (_, i) => { const t = a + (b - a) * i / 32; return [x + rx * Math.cos(t), y + ry * Math.sin(t)]; });
 const BODY = [oval(150, 32.5, 27, 27), oval(150, 150.5, 90.5, 102), [[74, 47.5], [226, 47.5], [207, 73], [93, 73]], [[74, 253.5], [226, 253.5], [207, 228], [93, 228]], [[126.5, 240], [173.5, 240], [173.5, 294.5], [126.5, 294.5]]];
 const GEMS = [['#3215c9', [[149, 150.5], ...oval(150, 150.5, 63, 79.5, Math.PI * .75, Math.PI * 1.25)]], ['#ff8214', [[151, 150.5], ...oval(150, 150.5, 63, 79.5, -Math.PI * .25, Math.PI * .25)]], ['#14d4ff', [[132, 71], [168, 71], [168, 107.5], [132, 107.5]]], ['#ff14c9', oval(150, 216, 21.5, 21.5)]];
 // the biggest empty spot inside each track
-const SPOT = Object.fromEntries(LEVELS.map(l => { let best = [0, 0, 0]; const R = Math.ceil(l.reach / 6) * 6; for (let x = -R; x <= R; x += 6) for (let y = -R; y <= R; y += 6) { let d = 1e9, inside = false; for (let i = 0, j = N - 1; i < N; j = i++) { const a = l.pts[i], b = l.pts[j]; d = Math.min(d, Math.hypot(a[0] - x, a[1] - y) - l.half[i]); if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; } if (inside && d > best[2] + 1) best = [x, y, d]; } return [l.id, [best[0], best[1], Math.min(.2, best[2] / 175)]]; }));
-function drawLogo([X, Y, z], [ox, oy]) { X += ox; Y += oy; const on = q => q.map(([x, y]) => P(X + (x - 150) * z, Y + (y - 150) * z)), body = BODY.map(on); for (const [w, a] of [[16, .12], [5, 1]]) { g.globalAlpha = a; for (const q of body) line([...q, q[0]], '#71c913', w); } g.globalAlpha = 1; for (const q of body) fill(q, '#000'); for (const [c, q] of GEMS) fill(on(q), c); }
+const SPOT = lazy(l => { let best = [0, 0, 0]; const R = Math.ceil(l.reach / 6) * 6; for (let x = -R; x <= R; x += 6) for (let y = -R; y <= R; y += 6) { let d = 1e9, inside = false; for (let i = 0, j = l.n - 1; i < l.n; j = i++) { const a = l.pts[i], b = l.pts[j]; d = Math.min(d, Math.hypot(a[0] - x, a[1] - y) - l.half[i]); if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; } if (inside && d > best[2] + 1) best = [x, y, d]; } return [best[0], best[1], Math.min(.2, best[2] / 175)]; });
+function drawLogo([X, Y, z], [ox, oy], h = 0, thick = 1) { X += ox; Y += oy; const on = q => q.map(([x, y]) => P(X + (x - 150) * z, Y + (y - 150) * z, h)), body = BODY.map(on); for (const [w, a] of [[16, .12], [5, 1]]) { g.globalAlpha = a; for (const q of body) line([...q, q[0]], '#71c913', w * thick); } g.globalAlpha = 1; for (const q of body) fill(q, '#000'); for (const [c, q] of GEMS) fill(on(q), c); }
 const combine = (c, f, r, u) => { const { F, U } = c, R = [U[1] * F[2] - U[2] * F[1], U[2] * F[0] - U[0] * F[2], U[0] * F[1] - U[1] * F[0]]; return P(c.x + F[0] * f + R[0] * r + U[0] * u, c.y + F[1] * f + R[1] * r + U[1] * u, c.z + F[2] * f + R[2] * r + U[2] * u); };
 function drawCar(c, color, big) {
   const t = c.trail; if (t && t.length > 1) { g.globalAlpha = .4; line([...t.slice(0, -1), [c.x, c.y, c.z]].map(p => P(p[0], p[1], p[2] + .3)), color, big ? 4 : 2.5); g.globalAlpha = 1; }
-  const k = (big ? 1.3 : 1) * (cam.follow ? 1 : Math.max(.75, Math.min(3, cam.dist / 260))), at = (f, s, h) => combine(c, f * k, s * k, h * k);
+  const here = scene.city && P(c.x, c.y, c.z + 1); if (here && F * 6 / here[2] < 9) { g.fillStyle = color; g.beginPath(); g.arc(here[0], here[1], big ? 5 : 3, 0, TAU); g.fill(); if (big) { g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); } return; } // seen from high above a town, a car is a dot: drawn bigger it would not fit in the streets
+  const k = (big && !scene.city ? 1.3 : 1) * Math.max(cam.follow ? 1 : .75, Math.min(scene.city ? 1.5 : 3, cam.dist / 260)), at = (f, s, h) => combine(c, f * k, s * k, h * k);
   if (c.boost > .05) { const n = 2 + c.boost * (3 + Math.random() * 2); for (const s of [-.7, .7]) { fill([at(-1.4, s - .45, .5), at(-1.4, s + .45, .5), at(-1.4 - n, s, -.4 * n)], '#ff8214'); fill([at(-1.4, s - .2, .5), at(-1.4, s + .2, .5), at(-1.4 - n * .5, s, -.2 * n)], '#ffffff'); } }
   const nose = at(2.5, 0, .5), l = at(-1.6, 1.3, .5), r = at(-1.6, -1.3, .5), top = at(-1, 0, 1.7); fill([nose, l, r], color); fill([nose, l, top], color); fill([nose, r, top], color); fill([l, r, top], color); if (big) line([nose, l, r, nose], '#ffffff', 1.5); else line([nose, top], '#0006', 1);
 }
 function carsNow(now) { // between two messages from the Worker, slide smoothly
   const make = (p, q, u, more) => { const m = k => p[k] + (q[k] - p[k]) * u, o = scene.at[q[11]] || [0, 0]; return { x:m(0) + o[0], y:m(1) + o[1], z:m(2), F:[m(3), m(4), m(5)], U:[m(6), m(7), m(8)], boost:q[9], ...more }; };
-  if (S.mode === 'race' && S.results) { const f = S.raceT / .05; return S.results.filter(r => r.path).map(r => { const n = r.path.length / F9 - 1, i = Math.min(n, Math.floor(f)), j = Math.min(n, i + 1), p = r.path, tr = []; for (let k = Math.max(0, i - 24); k <= i; k++) tr.push([p[k * F9], p[k * F9 + 1], p[k * F9 + 2]]); return make(p.subarray(i * F9), p.subarray(j * F9), i === n ? 0 : f - i, { color:r.color, trail:tr, name:r.name, big:true, prog:i }); }); }
+  if (S.mode === 'race' && S.results) { const f = S.raceT / .05; return S.results.filter(r => r.path).map(r => { const n = r.path.length / F9 - 1, i = Math.min(n, Math.floor(f)), j = Math.min(n, i + 1), p = r.path, o = scene.at[p[11]] || [0, 0], tr = []; for (let k = Math.max(0, i - 24); k <= i; k++) tr.push([p[k * F9] + o[0], p[k * F9 + 1] + o[1], p[k * F9 + 2]]); return make(p.subarray(i * F9), p.subarray(j * F9), i === n ? 0 : f - i, { color:r.color, trail:tr, name:r.name, big:true, prog:i }); }); }
   if (!next) return []; const f = next.cars, gap = prev ? Math.max(16, next.at - prev.at) : 50, u = prev ? Math.min(1, (now - next.at) / gap) : 1, out = [];
   for (let k = 0, n = 0; k < f.length; k += F9, n++) { const q = f.subarray(k, k + F9), old = prev && prev.cars[k + 10] === q[10] ? prev.cars.subarray(k, k + F9) : q, p = Math.hypot(old[0] - q[0], old[1] - q[1], old[2] - q[2]) < 10 ? old : q; out.push(make(p, q, u, { color:n ? COLORS[n % 7] : '#ffffff', big:!n, trail:trails.get(q[10]) })); }
   return out;
@@ -225,31 +238,36 @@ function carsNow(now) { // between two messages from the Worker, slide smoothly
 function draw(list) {
   g.fillStyle = '#050508'; g.fillRect(0, 0, W, H); g.lineJoin = 'round'; g.lineCap = 'butt'; const jobs = [], job = (z, f) => jobs.push([z, f]), many = scene.ids.length > 1;
   const cell = Math.max(20, Math.ceil((scene.reach + 110) / 260) * 20), end = cell * 13; for (let k = -end; k <= end; k += cell) { const a = [], b = []; for (let m = -end; m <= end; m += cell) { a.push(P(k, m)); b.push(P(m, k)); } line(a, '#181431', 1); line(b, '#181431', 1); }
-  for (const id of scene.ids) drawTrack(id, job, many);
+  roofs = []; for (const id of scene.ids) drawTrack(id, job, many);
   if (next && list[0] && S.mode !== 'race') { const c = list[0], z = next.lasers, m = P(c.x, c.y, c.z); if (m) job(m[2] - 2.5, () => { g.globalAlpha = .75; for (let k = 0; k < z.length; k += 3) { const a = z[k] * Math.PI / 180, b = z[k + 1] * Math.PI / 180, d = z[k + 2]; line([combine(c, 0, 0, .8), combine(c, Math.cos(a) * Math.cos(b) * d, Math.sin(a) * Math.cos(b) * d, .8 + Math.sin(b) * d)], '#ff8214', 1.3); } g.globalAlpha = 1; }); }
-  for (const c of list) { const m = P(c.x, c.y, c.z); if (m) job(m[2] - 3 - (c.big ? .5 : 0), () => drawCar(c, c.color, c.big)); }
+  for (const c of list) { const m = P(c.x, c.y, c.z); if (m) job(behind(c, m[2] - 3 - (c.big ? .5 : 0)),() => drawCar(c, c.color, c.big)); }
   jobs.sort((a, b) => b[0] - a[0]); for (const [, f] of jobs) f();
   g.font = '650 14px system-ui'; g.textAlign = 'center'; const label = (t, p, c) => { if (!p) return; g.lineWidth = 4; g.strokeStyle = '#000'; g.strokeText(t, p[0], p[1]); g.fillStyle = c; g.fillText(t, p[0], p[1]); };
+  if (!many && scene.city) drawNames(level(scene.ids[0]), ...scene.at[LEVELS.indexOf(level(scene.ids[0]))]);
   if (many) for (const id of scene.ids) { const L = level(id), o = scene.at[LEVELS.indexOf(L)], p = L.pts[0]; label(L.name, P(p[0] + o[0], p[1] + o[1], p[2] + 11), id === S.watch ? '#ffffff' : '#b3b0cc'); }
   for (const c of list) if (c.name) label(c.name, P(c.x, c.y, c.z + 4), c.color);
   for (const s of sparks) { const p = P(s.x, s.y, Math.max(0, s.h)); if (!p) continue; g.globalAlpha = Math.max(0, s.t); g.fillStyle = s.c; const z = Math.min(9, 500 / p[2]); g.fillRect(p[0], p[1], z, z); } g.globalAlpha = 1;
 }
 function drawTrack(id, job, many) {
   const L = level(id), [ox, oy] = scene.at[LEVELS.indexOf(L)], V = p => P(p[0] + ox, p[1] + oy, p[2]), floor = p => P(p[0] + ox, p[1] + oy);
-  const near = cam.follow && id === S.watch, st = !many || near ? 1 : scene.ids.length < 5 ? 2 : 4; // many tracks at once: longer pieces, so it stays smooth
-  const all = RIBBON[id], R = st === 1 ? all : all.filter((_, k) => k % st === 0).map((r, k) => ({ ...r, hole:all.slice(k * st, k * st + st).some(x => x.hole) })), M = R.length;
-  drawLogo(SPOT[id], [ox, oy]);
+  const near = cam.follow && id === S.watch, st = many && !near ? (scene.ids.length < 5 ? 2 : 4) * L.n / 512 : cam.dist > 700 ? L.n / 512 : 1; // many tracks at once, or a big one from far away: longer pieces, so it stays smooth
+  const all = RIBBON(id), R = st === 1 ? all : all.filter((_, k) => k % st === 0).map((r, k) => ({ ...r, hole:all.slice(k * st, k * st + st).some(x => x.hole) })), M = R.length, C = CITY(id);
+  if (C) drawLand(C, ox, oy); else drawLogo(SPOT(id), [ox, oy]);
   if (L.solid3d) { g.globalAlpha = .55; for (let k = 0; k < M; k++) { const a = R[k], b = R[(k + 1) % M]; if (!a.hole) fill([floor(a.o), floor(b.o), floor(b.i), floor(a.i)], '#120c2c'); } g.globalAlpha = 1; } // shadow on the floor
-  const v = R.map(a => ({ o:V(a.o), i:V(a.i), O:V(a.O), I:V(a.I) }));
-  for (let k = 0; k < M; k++) { const a = v[k], b = v[(k + 1) % M], r = R[k]; if (!a.o || !a.i || !b.o || !b.i || !a.O || !a.I || !b.O || !b.I) continue; const z = (a.o[2] + a.i[2] + b.o[2] + b.i[2]) / 4;
+  const shown = Array.from({ length:Math.ceil(M / 16) }, (_, k) => { const p = L.pts[Math.min(L.n - 1, (k * 16 + 8) * 2 * st)]; return seen(p[0] + ox, p[1] + oy, p[2], 18 * st * L.step + L.base + 5); }); // 16 pieces at a time, skip what is off the screen
+  const v = R.map((a, k) => shown[k >> 4] || shown[((k + M - 1) % M) >> 4] ? { o:V(a.o), i:V(a.i), O:V(a.O), I:V(a.I) } : null); if (!L.solid3d) g.beginPath();
+  for (let k = 0; k < M; k++) { if (!shown[k >> 4]) continue; const a = v[k], b = v[(k + 1) % M], r = R[k]; if (!a.o || !a.i || !b.o || !b.i || !a.O || !a.I || !b.O || !b.I) continue; const z = (a.o[2] + a.i[2] + b.o[2] + b.i[2]) / 4;
     const xs = [a.o[0], a.i[0], b.o[0], b.i[0]], ys = [a.o[1], a.i[1], b.o[1], b.i[1]]; if (Math.max(...xs) < -40 || Math.min(...xs) > W + 40 || Math.max(...ys) < -40 || Math.min(...ys) > H + 40) continue; // off the screen
     if (r.post) { const c = L.pts[k * st * 2], q = floor(c), p = V(c); job(z + 1, () => { g.globalAlpha = .6; line([p, q], '#3b2f86', Math.max(1, 260 / z)); g.globalAlpha = 1; }); }
     if (r.hole) { job(z, () => { g.globalAlpha = .7; if (k % 2 || st > 1) { line([a.o, b.o], '#ff8214', 1.5); line([a.i, b.i], '#ff8214', 1.5); } g.globalAlpha = 1; }); continue; }
-    job(z, () => { const up = (b.o[0] - a.o[0]) * (a.i[1] - a.o[1]) - (b.o[1] - a.o[1]) * (a.i[0] - a.o[0]) < 0; const c = up ? '#170b52' : '#2a1580'; fill([a.o, b.o, b.i, a.i], c); line([a.o, b.o, b.i, a.i, a.o], c, 1);
-      const w = Math.max(1, Math.min(3, 330 / z)); for (const [e, E, c] of [['o', 'O', '#14d4ff'], ['i', 'I', '#ff14c9']]) { g.globalAlpha = .16; fill([a[e], b[e], b[E], a[E]], c); g.globalAlpha = .28; line([a[E], b[E]], c, w * 4); g.globalAlpha = 1; line([a[E], b[E]], c, w); } });
+    const road = () => { const up = (b.o[0] - a.o[0]) * (a.i[1] - a.o[1]) - (b.o[1] - a.o[1]) * (a.i[0] - a.o[0]) < 0; const c = up ? '#170b52' : '#2a1580'; fill([a.o, b.o, b.i, a.i], c); line([a.o, b.o, b.i, a.i, a.o], c, 1); };
+    if (!L.solid3d) outline([a.o, b.o, b.i, a.i]); // a flat road is under everything else, painted in one go
+    job(z, () => { if (L.solid3d) road(); const w = Math.max(1, Math.min(3, 330 / z)); for (const [e, E, c] of [['o', 'O', '#14d4ff'], ['i', 'I', '#ff14c9']]) { if (r.off && r.off[e]) continue; if (z > 900) { line([a[E], b[E]], c, 1.6); continue; } g.globalAlpha = .16; fill([a[e], b[e], b[E], a[E]], c); g.globalAlpha = .28; line([a[E], b[E]], c, w * 4); g.globalAlpha = 1; line([a[E], b[E]], c, w); } });
   }
+  if (!L.solid3d) { g.fillStyle = g.strokeStyle = C ? '#1d0f5e' : '#2a1580'; g.lineWidth = 1; g.fill(); g.stroke(); }
+  if (C) { drawGround(C, ox, oy); drawCity(C, job, ox, oy, many); if (L.data.start) drawStart(L, job, ox, oy); }
   const hot = S.mode === 'drive' && next ? next.gate : -1;
-  GATE[id].forEach((q, k) => { if (k && st === 4) return; const m = q.map(V); if (m.every(Boolean)) job((m[0][2] + m[3][2]) / 2 - 1.5, () => { if (k === hot && id === S.watch) glow(m, '#71c913', 2.5); else { g.globalAlpha = k ? .55 : 1; line(m, k ? '#7a66f0' : '#ffffff', k ? 1.4 : 2.5); g.globalAlpha = 1; } }); });
+  GATE(id).forEach((q, k) => { if (k && many && !near && scene.ids.length > 4) return; const m = q.map(V); if (m.every(Boolean)) job((m[0][2] + m[3][2]) / 2 - 1.5, () => { if (k === hot && id === S.watch) glow(m, '#71c913', 2.5); else { g.globalAlpha = k ? .55 : 1; line(m, k ? '#7a66f0' : '#ffffff', k ? 1.4 : 2.5); g.globalAlpha = 1; } }); });
   for (const o of ROCKS[id]) { const m = V(o.mid), a = o.base.map(V), b = o.top.map(V); if (m && a.every(Boolean) && b.every(Boolean)) job(m[2] - 2, () => { [0, 1, 2, 3].map(i => [i, (i + 1) % 4]).sort((x, y) => a[y[0]][2] + a[y[1]][2] - a[x[0]][2] - a[x[1]][2]).forEach(([i, j]) => { fill([a[i], a[j], b[j], b[i]], '#5c2a00'); line([a[i], a[j], b[j], b[i], a[i]], '#ff8214', 1.4); }); fill(b, '#ff8214'); }); }
 }
 
@@ -271,20 +289,21 @@ const PANELS = {
     ${['map_inputs', 'reward', 'drive'].includes(S.file) ? `<h3>Chiedi alla macchina</h3><ul id="help">${HELP.map(([c, d]) => !d ? `<li class="group">${esc(c)}</li>` : `<li><button data-insert="${esc(c)}">${esc(c)}</button><span>${d}</span></li>`).join('')}</ul>` : ''}
     <h3>Tutto il tuo progetto</h3><p>Tutto il codice più il cervello, per continuare dopo o su un altro computer. Questo tienilo per te.</p>
     <p><button data-do="project">Salva progetto</button> <label class="file">Apri progetto<input type="file" id="open" accept=".js"></label> ${S.canUndo ? '<button data-do="undo">Annulla apertura</button>' : ''}</p>${S.openError ? `<p class="warn">${esc(S.openError)}</p>` : ''}`,
-  levels:() => `<h2>Scegli le piste</h2><p>Spuntane una o più, anche durante l'allenamento: il cervello è sempre lo stesso. Se sono tante, le macchine si dividono, e quella bianca passa alla pista dopo ogni volta che finisce un giro.</p>
+  levels:() => `<h2>Scegli le piste</h2><p>Premi una pista per usare solo quella, o spunta le caselle per averne più di una. Puoi cambiare anche durante l'allenamento: il cervello è sempre lo stesso. Se sono tante, le macchine si dividono, e quella bianca passa alla pista dopo ogni volta che finisce un giro.</p>
     <div class="row" style="margin-bottom:12px"><span class="grow">Ricomincia<small>Dimentica tutto, su ogni pista. Il tuo codice resta.</small></span><button data-do="reset" ${S.info && S.info.updates ? '' : 'disabled'}>${S.sure ? 'Davvero? Premi ancora' : 'Azzera il cervello'}</button></div><label class="all"><input type="checkbox" id="all" ${S.tracks.length === LEVELS.length ? 'checked' : ''}> Tutte le piste</label><div id="cards"></div>`,
   brain:() => `<h2>Dentro il cervello della macchina bianca</h2><p>${S.info ? `${S.info.inputs} ingressi → ${S.info.layers.join(' → ')} → 3 uscite. Aggiornamenti fatti: ${S.info.updates}.` : 'Premi Allena per svegliarlo.'}</p><canvas id="net" width="466" height="330" style="width:100%" aria-label="I neuroni che si accendono"></canvas><p><b>I pallini sono i pensieri.</b> Mostrano quanto si accende ogni neurone per quello che la macchina vede adesso, quindi cambiano di continuo.</p><p><b>Le linee sono quello che ha imparato.</b> Sono i pesi: li muovono solo gli aggiornamenti del cervello, un pochino alla volta.</p><p>Azzurro è positivo, rosa è negativo. Più grande vuol dire più forte, rispetto al resto dello stesso strato. Si vedono solo i primi 14 neuroni di ogni strato.</p>`,
   race:() => `<h2>1. Condividi il tuo cervello</h2><div class="row"><span>Il tuo nome</span><input class="grow" id="nick" value="${esc(S.nick)}" maxlength="24"><button data-do="export">Esporta</button></div>
     <p style="margin-top:10px">${S.shared ? `<span class="good">${esc(S.shared)}</span>` : 'Il tuo codice resta segreto. Il file contiene la rete e una copia mescolata di map_inputs, drive e activation, perché senza non può guidare. I tuoi punti e la tua formula per imparare non ci sono mai.'}</p>
     <h2>2. Fai entrare gli altri</h2><p><label class="file">Importa cervelli<input type="file" id="add" accept=".brain" multiple></label> oppure trascina i file .brain sulla pagina.</p>${S.fileError ? `<p class="warn">${esc(S.fileError)}</p>` : ''}
     <div class="row"><label class="grow"><input type="checkbox" id="me" ${S.me ? 'checked' : ''}> ${esc(S.nick)} (tu)</label><small>${S.info && S.info.updates ? S.info.updates + ' aggiornamenti' : 'mai allenato'}</small></div>${S.racers.map((r, k) => `<div class="row"><span class="grow">${esc(r.name)}</span><button data-do="kick" data-i="${k}" aria-label="Togli ${esc(r.name)}">×</button></div>`).join('')}
-    <h2 style="margin-top:16px">3. Gara</h2>${pick('raceOn', S.raceOn)}<p style="margin-top:10px"><button data-do="race" ${S.busy || !(S.me || S.racers.length) ? 'disabled' : ''}>${S.busy ? 'Un attimo...' : S.results ? 'Un\'altra gara' : 'Via alla gara: 3 giri'}</button></p>`,
+    <h3>I cervelli di tutti</h3>${CATALOG.brains.length ? CATALOG.brains.map(b => `<div class="row"><label class="grow"><input type="checkbox" data-guest="${esc(b.id)}" ${S.guests.includes(b.id) ? 'checked' : ''}> ${esc(b.name)}</label><small>${b.layers.map(Number).join(' → ')} neuroni</small></div>`).join('') : '<p>Ancora nessuno.</p>'}<p style="margin-top:10px">Vuoi che tutti possano sfidare il tuo? Esportalo e aggiungi il file nella cartella <b>brains</b> del progetto su GitHub, con una pull request.</p>
+    <h2 style="margin-top:16px">3. Gara</h2>${pick('raceOn', S.raceOn)}<p style="margin-top:10px"><button data-do="race" ${S.busy || !(S.me || S.racers.length || S.guests.length) ? 'disabled' : ''}>${S.busy ? 'Un attimo...' : S.results ? 'Un\'altra gara' : laps(S.raceOn) > 1 ? `Via alla gara: ${laps(S.raceOn)} giri` : 'Via alla gara: un giro'}</button></p>`,
 };
-const thumb = l => `<svg viewBox="${[-1.1, -1.1, 2.2, 2.2].map(v => v * l.reach).join(' ')}" width="58" height="58" aria-hidden="true"><path d="M${l.pts.filter((_, i) => i % 5 === 0).map(p => `${p[0].toFixed(0)} ${p[1].toFixed(0)}`).join('L')}Z" fill="none" stroke="currentColor" stroke-width="${l.reach * .14}" stroke-linejoin="round"/></svg>`;
+const thumb = lazy(l => { const B = BOX[LEVELS.indexOf(l)], r = isCity(l) ? Math.max(B.w, B.h) / 2 : l.reach, [x, y] = isCity(l) ? [B.x, B.y] : [0, 0]; return `<svg viewBox="${[x - r * 1.1, y - r * 1.1, 2.2 * r, 2.2 * r].map(v => v.toFixed(0)).join(' ')}" width="58" height="58" aria-hidden="true"><path d="M${l.pts.filter((_, i) => i % 5 === 0).map(p => `${p[0].toFixed(0)} ${p[1].toFixed(0)}`).join('L')}Z" fill="none" stroke="currentColor" stroke-width="${(r * .14).toFixed(1)}" stroke-linejoin="round"/></svg>`; });
 function levelCards() { // redrawn on its own while training, so the page does not jump
   const box = $('#cards'); if (!box) return; const i = S.info;
   $('#all').indeterminate = S.tracks.length > 0 && S.tracks.length < LEVELS.length;
-  patch(box, LEVELS.map(l => { const t = S.grades ? S.grades[l.id] : undefined, n = i ? i.school[l.id] : 0, on = S.tracks.includes(l.id), here = on && S.mode === 'train'; return `<label class="card"><input type="checkbox" data-track="${l.id}" ${on ? 'checked' : ''}>${thumb(l)}<span class="grow"><b>${l.name}</b><small>${l.hint}</small></span><span class="mark">${n && t ? `<b class="good">Giro in ${t.toFixed(1)} s</b>` : n && t === null ? '<b class="warn">Non arriva ancora</b>' : ''}<small>${here ? 'Si allena qui. ' : ''}${n ? `${n} aggiorn.` : here ? '' : 'Mai allenato'}</small></span></label>`; }).join(''));
+  patch(box, LEVELS.map(l => { const t = S.grades ? S.grades[l.id] : undefined, n = i ? i.school[l.id] : 0, on = S.tracks.includes(l.id), here = on && S.mode === 'train'; return `<div class="card"><label><input type="checkbox" data-track="${l.id}" ${on ? 'checked' : ''} aria-label="Aggiungi ${l.name}"></label><button data-only="${l.id}" title="Solo questa pista">${thumb(l.id)}<span class="grow"><b>${l.name}</b><small>${l.hint}</small></span><span class="mark">${n && t ? `<b class="good">Giro in ${t.toFixed(1)} s</b>` : n && t === null ? '<b class="warn">Non arriva ancora</b>' : ''}<small>${here ? 'Si allena qui. ' : ''}${n ? `${n} aggiorn.` : here ? '' : 'Mai allenato'}</small></span></button></div>`; }).join(''));
 }
 function drawNet() {
   const c = $('#net'), I = S.info; if (!c || !I) return; const x = c.getContext('2d'), sizes = [I.inputs, ...I.layers, 3], A = next && next.brain && next.brain.length === sizes.length ? next.brain : sizes.map(n => Array(n).fill(0)); x.clearRect(0, 0, 466, 330);
@@ -305,7 +324,7 @@ let hudKey = '';
 function hud() {
   const h = $('#hud'), m = S.mode; let html = ''; if (m === 'idle' || (m !== 'race' && !next)) { h.hidden = true; hudKey = ''; return; }
   if (m === 'drive' && S.hand) html = `<h3>map_inputs() dice</h3>${S.hand.seen.map((v, i) => `<div class="kv"><span>Valore ${i + 1}</span><b>${(+v).toFixed(1)}</b></div>`).join('')}<h3 style="margin-top:12px">reward() dice</h3><div class="kv"><span>Adesso</span><b>${S.hand.reward.toFixed(2)}</b></div><div class="kv"><span>In questo tentativo</span><b>${S.hand.total.toFixed(1)}</b></div><h3 style="margin-top:12px">Macchina</h3><div class="kv"><span>Velocità</span><b>${S.hand.speed.toFixed(0)} m/s</b></div><div class="kv"><span>Altezza</span><b>${S.hand.height.toFixed(1)} m</b></div><div class="kv"><span>Carburante propulsori</span><b>${Math.round(S.hand.fuel * 100)}%</b></div><p style="margin:10px 0 0">Guida con le frecce o WASD, spazio per i propulsori. Punta alla porta verde.</p>`;
-  else if (m === 'race') html = `<h3>${level(S.raceOn).name}: ${Math.min(S.raceT, 300).toFixed(1)} s</h3>${S.results.map((r, k) => { const done = !r.path || S.raceT * 20 >= r.path.length / F9 - 1; return { r, k, done, rank:!done ? 1e4 : r.time ?? 1e6 - (r.gates || 0) }; }).sort((a, b) => a.rank - b.rank || a.k - b.k).map(({ r, done }) => `<div class="kv"><span><i class="dot" style="background:${r.color}"></i>${esc(r.name)}</span><b>${!done ? 'in gara' : r.fault ? 'codice rotto' : r.time ? r.time.toFixed(2) + ' s' : r.crashed ? `fuori, porta ${r.gates}` : 'troppo lento'}</b></div>`).join('')}`;
+  else if (m === 'race') html = `<h3>${level(S.raceOn).name}: ${Math.min(S.raceT, ...[Math.max(0, ...S.results.map(r => r.path ? (r.path.length / F9 - 1) / 20 : 0))]).toFixed(1)} s</h3>${S.results.map((r, k) => { const done = !r.path || S.raceT * 20 >= r.path.length / F9 - 1; return { r, k, done, rank:!done ? 1e4 : r.time ?? 1e6 - (r.gates || 0) }; }).sort((a, b) => a.rank - b.rank || a.k - b.k).map(({ r, done }) => `<div class="kv"><span><i class="dot" style="background:${r.color}"></i>${esc(r.name)}</span><b>${!done ? 'in gara' : r.fault ? 'codice rotto' : r.time ? r.time.toFixed(2) + ' s' : r.crashed ? `fuori, porta ${r.gates}` : 'troppo lento'}</b></div>`).join('')}`;
   else if (S.info) { const i = S.info; html = `<h3>${S.thinking ? '<span class="tag">Impara</span>' : ''}Aggiornamento ${i.updates}</h3><canvas id="chart" width="250" height="64" style="width:100%" aria-label="Punti per macchina dopo ogni aggiornamento"></canvas><div class="kv"><span>Punti per macchina</span><b>${i.history.length ? i.history.at(-1).toFixed(1) : '-'}</b></div>
     <h3 style="margin-top:12px">${S.tracks.length > 1 ? `Macchina bianca: ${level(S.watch).name}` : `Pista: ${level(S.watch).name}`}</h3><div class="kv" style="margin-top:8px"><span>Giro migliore</span><b>${secs(i.stats[S.watch].best)}</b></div><div class="kv"><span>Giri</span><b>${i.stats[S.watch].laps}</b></div><div class="kv"><span>Incidenti</span><b>${i.stats[S.watch].crashes}</b></div>
     ${S.tracks.length > 1 ? `<h3 style="margin-top:12px">Giri migliori</h3>${S.tracks.map(id => `<div class="kv"><span>${level(id).name}</span><b>${secs(i.stats[id].best)}</b></div>`).join('')}` : ''}
@@ -325,18 +344,19 @@ document.addEventListener('click', e => {
   if (d.do !== 'reset') S.sure = false;
   if (d.do === 'reset') { if (!S.sure) { S.sure = true; return render(); } S.sure = false; brain = null; store.set('brain', null); S.grades = null; dirty = false; return run(S.mode === 'train' ? 'train' : null, true); }
   if (d.page) { S.page = d.page; $('#body').scrollTop = 0; return render(); } if (d.file) { S.file = d.file; return render(); }
+  if (d.only) return setTracks([d.only]);
   if (d.insert) return insert(d.insert); if (d.ready) { const t = $('#src'); t.focus(); t.select(); return insert(READY[S.file][d.ready]); }
   if (d.set) { const [k, id] = d.set.split(':');
     if (k === 'speed') { S.speed = +d.val; worker.postMessage({ t:'speed', speed:S.speed }); } return hud(); }
   if (b.id === 'go') { if (S.mode === 'train' && !dirty) return setMode('idle'); dirty = false; return run('train'); }
   if (b.id === 'drive') { b.blur(); if (S.mode === 'drive') return setMode('idle'); dirty = false; return run('drive'); }
-  if (b.id === 'follow') { cam.follow = !cam.follow; if (!cam.follow) Object.assign(cam, home()); return camButtons(); } if (b.id === 'orbit') { cam.orbit = !cam.orbit; cam.rest = 0; return camButtons(); } if (b.id === 'reset') { Object.assign(cam, home(), { yaw:0, follow:false, rest:0 }); return camButtons(); }
+  if (b.id === 'follow') { cam.follow = !cam.follow; if (!cam.follow) Object.assign(cam, home()); return camButtons(); } if (b.id === 'orbit') { cam.orbit = !cam.orbit; cam.rest = 0; return camButtons(); } if (b.id === 'reset') { Object.assign(cam, home(), { yaw:0, follow:false, away:1, rest:0 }); return camButtons(); }
   if (d.do === 'export') exportBrain(); if (d.do === 'project') saveProject(); if (d.do === 'race') race(); if (d.do === 'kick') { S.racers.splice(+d.i, 1); render(); }
   if (d.do === 'undo') { const u = store.get('undo'); if (u) { S.files = u.files; brain = u.brain; S.canUndo = false; store.set('files', S.files); worker.terminate(); boot(); S.mode = 'idle'; S.page = 'code'; run(null); } }
 });
 let leaving = false, keyState = {};
 document.addEventListener('input', e => { if (e.target.id === 'src') edited(); if (e.target.id === 'nick') { S.nick = e.target.value; store.set('nick', S.nick); } });
-document.addEventListener('change', e => { if (e.target.dataset.pick === 'raceOn') S.raceOn = e.target.value; if (e.target.dataset.track) setTracks(e.target.checked ? [...S.tracks, e.target.dataset.track] : S.tracks.filter(id => id !== e.target.dataset.track)); if (e.target.id === 'all') setTracks(e.target.checked ? LEVELS.map(l => l.id) : []); if (e.target.id === 'me') { S.me = e.target.checked; render(); } if (e.target.id === 'add') addFiles([...e.target.files]); if (e.target.id === 'open' && e.target.files[0]) openCar(e.target.files[0]); });
+document.addEventListener('change', e => { if (e.target.dataset.pick === 'raceOn') { S.raceOn = e.target.value; render(); } if (e.target.dataset.track) setTracks(e.target.checked ? [...S.tracks, e.target.dataset.track] : S.tracks.filter(id => id !== e.target.dataset.track)); if (e.target.id === 'all') setTracks(e.target.checked ? LEVELS.map(l => l.id) : []); if (e.target.dataset.guest) { const id = e.target.dataset.guest; S.guests = e.target.checked ? [...S.guests, id] : S.guests.filter(x => x !== id); render(); } if (e.target.id === 'me') { S.me = e.target.checked; render(); } if (e.target.id === 'add') addFiles([...e.target.files]); if (e.target.id === 'open' && e.target.files[0]) openCar(e.target.files[0]); });
 document.addEventListener('scroll', e => { if (e.target.id === 'src') showCode(); }, true);
 document.addEventListener('dragover', e => e.preventDefault()); document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
 const steerKeys = () => { const k = keyState, d = (a, b) => (k[a] || k[b] ? 1 : 0); worker.postMessage({ t:'keys', keys:[d('arrowright', 'd') - d('arrowleft', 'a'), d('arrowup', 'w') - d('arrowdown', 's'), k[' '] ? 1 : 0] }); };
@@ -345,11 +365,11 @@ document.addEventListener('keydown', e => {
   if (S.mode !== 'drive' || /INPUT|SELECT/.test(e.target.tagName)) return; keyState[e.key.toLowerCase()] = 1; if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault(); steerKeys(); });
 document.addEventListener('keyup', e => { if (keyState[e.key.toLowerCase()]) { delete keyState[e.key.toLowerCase()]; steerKeys(); } }); addEventListener('blur', () => { keyState = {}; steerKeys(); }); addEventListener('resize', resize);
 
-let last = performance.now(), hudAt = 0;
+let last = performance.now(), hudAt = 0, lead = null; // lead = the car the camera follows
 function loop(t) {
-  const dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; if (S.mode === 'race') S.raceT += dt; const list = carsNow(performance.now());
+  pace(t - last); const dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; if (S.mode === 'race') S.raceT += dt; const list = carsNow(performance.now());
   sparks = sparks.filter(s => (s.t -= dt * 1.4) > 0); for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.h += s.vh * dt; s.vh -= 20 * dt; }
-  moveCamera(dt, S.mode === 'race' ? list.reduce((a, b) => !a || b.prog > a.prog ? b : a, null) : list[0]); draw(list); if (t - hudAt > 120) { hudAt = t; hud(); drawNet(); } requestAnimationFrame(loop);
+  lead = S.mode === 'race' ? list.reduce((a, b) => !a || b.prog > a.prog ? b : a, null) : list[0]; moveCamera(dt, lead); draw(list); if (t - hudAt > 120) { hudAt = t; hud(); drawNet(); } requestAnimationFrame(loop);
 }
 boot(); resize(); arrange(); render(); requestAnimationFrame(loop);
 </script>

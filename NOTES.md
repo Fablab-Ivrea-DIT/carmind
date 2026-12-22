@@ -170,3 +170,17 @@ Una ricerca veloce, non completa, non ha trovato giochi di macchine completi con
 
 L'[ispirazione originale](https://www.youtube.com/watch?v=jnKVe2eIlGo) è il video della macchina volante di Code Bullet.
 È solo l'idea: non abbiamo controllato come è stato fatto.
+
+## Ivrea, e la velocità del disegno
+
+Le due piste di Ivrea sono grandi: 2,3 e 4,4 km, con 156 e 253 palazzi oltre a quelli famosi. Misurato sul portatile di
+sviluppo, in Chrome senza schermo:
+
+- **Preparare le mappe solo quando servono:** il motore parte in 54 ms invece di 251.
+- **Dipingere le strade a riquadri**, invece che tutte in una volta: da 5,5 a 2,4 ms per disegno sulla pista delle Officine H.
+- Quello che è fuori dallo schermo si salta prima di calcolarlo, e i palazzi lontani hanno meno dettagli.
+- Seguendo una macchina, un disegno costa 3-5 ms; tutta la pista delle Officine H da lontano, 12-20 ms.
+- Se il computer non ce la fa, la pagina toglie dettagli da sola. **Non ancora provato su un portatile del fablab.**
+
+`brains/esempio.brain` è il codice di esempio, allenato 45 s su Cerchio e Curve (893 aggiornamenti). Finisce 4 piste su
+15: Cerchio, Curve, Quadrifoglio e Colline.

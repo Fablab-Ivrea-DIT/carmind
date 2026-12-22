@@ -1,0 +1,7 @@
+{
+  "name": "Curve",
+  "hint": "Impara a frenare",
+  "order": 2,
+  "width": 12,
+  "round": {"radius": 60, "waves": [[14, 3, 0], [7, 5, 1]]}
+}

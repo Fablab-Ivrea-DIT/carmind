@@ -1,0 +1,7 @@
+{
+  "name": "Quadrifoglio",
+  "hint": "Curve a destra e a sinistra",
+  "order": 3,
+  "width": 12,
+  "round": {"radius": 56, "waves": [[15, 4, 1.5707963267948966]]}
+}
