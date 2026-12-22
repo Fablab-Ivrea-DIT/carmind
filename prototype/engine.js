@@ -46,6 +46,7 @@ function CarMind() {
     const turn = i => add(L.T[(i + 1) % N], L.T[(i + N - 1) % N], -1); L.bend = L.pts.map((_, i) => dot(turn(i), L.S[i]) / (2 * L.step)); L.lift = L.pts.map((_, i) => dot(turn(i), L.U[i]) / (2 * L.step));
     const plan = e.map(v => v[6]), find = m => { const k = plan.findIndex(v => v >= m); return (k < 0 ? 0 : k) * L.step; };
     L.hole = plan.map(m => (L.holes || []).some(([a, b]) => m > a && m < b)); L.rock = (L.rocks || []).map(([m, d, size]) => ({ s: find(m), d, r: size, high: 2.4 }));
+    L.gaps = []; L.hole.forEach((h, i) => { if (h && !L.hole[(i + N - 1) % N]) { let k = 0; while (L.hole[(i + k) % N]) k++; L.gaps.push({ s: i * L.step, size: k * L.step }); } }); // every hole: where it starts and how long it is
     L.gates = Math.max(16, Math.round(len / 32)); L.gateAt = Array.from({ length: L.gates }, (_, k) => Math.round(k * N / L.gates) % N);
     // half of the width at every point: [where along the lap, how narrow, how long]
     const squeeze = L.width || Array.from({ length: L.chokes || 0 }, (_, k) => [(k + 0.6) / L.chokes, L.tight + (k % 3) * 0.35, 0.012 + (k % 2) * 0.008]), base = L.base || 6;
@@ -57,14 +58,20 @@ function CarMind() {
   // ---------- moving on the ribbon. A car knows s (metres along), d (metres right of the middle), phi (angle to the road), h (height above it)
   const index = (L, s) => { const i = Math.floor(s / L.step) % N; return i < 0 ? i + N : i; };
   const apart = (L, a, b) => { let d = (a - b) % L.length; if (d > L.length / 2) d -= L.length; if (d < -L.length / 2) d += L.length; return d; };
-  function march(c, angle, max, rocksOnly) { // metres until a wall or a rock, following the surface of the road
-    const L = c.L; let s = c.s, d = c.d, a = c.phi + angle;
+  const EYE = 1, WALL = 1.8, SIGHT = 100;
+  function march(c, side, up, max) { // a laser from the car, metres until a wall, a rock or the road. It bends with the road, so "up" is measured from the road
+    const L = c.L, flat = Math.cos(up), climb = Math.sin(up); let s = c.s, d = c.d, a = c.phi + side, h = c.h + EYE;
     for (let m = 1; m <= max; m++) {
-      const k = L.bend[index(L, s)], ds = Math.cos(a) / Math.max(0.2, 1 - k * d); s += ds; d += Math.sin(a); a -= k * ds;
-      if (Math.abs(d) > L.half[index(L, s)]) return rocksOnly ? max : m;
-      for (const o of L.rock) if (Math.abs(d - o.d) < o.r && Math.abs(apart(L, s, o.s)) < o.r) return m;
+      const k = L.bend[index(L, s)], ds = Math.cos(a) * flat / Math.max(0.2, 1 - k * d); s += ds; d += Math.sin(a) * flat; a -= k * ds; h += climb;
+      const j = index(L, s), out = Math.abs(d) > L.half[j]; if (!L.hole[j] && (out ? h > 0 && h < WALL : h <= 0)) return m;
+      for (const o of L.rock) if (h > 0 && h < o.high && Math.abs(d - o.d) < o.r && Math.abs(apart(L, s, o.s)) < o.r) return m;
     }
     return max;
+  }
+  const NOTHING = { far: SIGHT, size: 0, d: null };
+  function ahead(c, list, n) { // the holes or rocks in front of the car, closest first
+    const L = c.L, found = []; for (const o of list) { const past = (c.s - o.s + L.length) % L.length; if (o.size && past < o.size) found.push({ far: 0, size: o.size - past }); else if (L.length - past < SIGHT) found.push({ far: L.length - past, size: o.size || 0, d: o.d }); }
+    return found.sort((a, b) => a.far - b.far)[n] || NOTHING;
   }
   function newCar(id) { // every car, every time, starts from the start line
     const c = { id, L: level(id), s: 0, d: 0, phi: 0, h: 0, v: 0, air: false, vel: [0, 0, 0], fuel: 1, i: 0, gate: 1, passed: 0, t: 0, lapFrom: 0, lap: 0, steer: 0, gas: 0, boost: 0, progress: 0, hitGate: false, didLap: false, crashed: false, total: 0, born: Math.random() };
@@ -113,17 +120,17 @@ function CarMind() {
   // ---------- what player code can ask: one read-only object, so code cannot teleport its car
   let cur = null, lasers = null;
   const nth = n => Math.max(0, Math.min(15, Math.floor(+n || 0)));
-  const to = n => { const g = goal(cur, nth(n)); return [g[0] - cur.x, g[1] - cur.y, g[2] - cur.z]; }, bearing = r => Math.atan2(dot(r, cross(cur.U, cur.F)), dot(r, cur.F));
+  const to = n => { const g = goal(cur, nth(n)); return [g[0] - cur.x, g[1] - cur.y, g[2] - cur.z]; }, bearing = r => Math.atan2(dot(r, cross(cur.U, cur.F)), dot(r, cur.F)), asin = v => Math.asin(Math.max(-1, Math.min(1, v))) * 180 / Math.PI;
   const car = Object.freeze({
-    speed: () => cur.v,
-    distance: degrees => { const d = march(cur, (+degrees || 0) * Math.PI / 180, VIEW); if (lasers) lasers.push(+degrees || 0, d); return d; },
-    obstacle: degrees => march(cur, (+degrees || 0) * Math.PI / 180, VIEW, true),
-    hole_ahead: () => { for (let m = 0; m < VIEW; m++) if (cur.L.hole[index(cur.L, cur.s + m)]) return m; return VIEW; },
+    distance: (side = 0, up = 0) => { const a = +side || 0, b = +up || 0, d = march(cur, a * Math.PI / 180, b * Math.PI / 180, VIEW); if (lasers) lasers.push(a, b, d); return d; },
     goal_distance: (n = 0) => Math.hypot(...to(n)),
     goal_angle: (n = 0) => bearing(to(n)) * 180 / Math.PI,
-    goal_visible: (n = 0) => { const r = to(n), d = Math.max(1, Math.min(VIEW, Math.floor(Math.hypot(...r)))); return march(cur, bearing(r), d) >= d; },
-    wall_distance: () => Math.max(0, cur.L.half[cur.i] - Math.abs(cur.d)),
-    slope: () => Math.asin(Math.max(-1, Math.min(1, cur.F[2]))) * 180 / Math.PI,
+    goal_pitch: (n = 0) => { const r = to(n); return asin(dot(r, cur.U) / (Math.hypot(...r) || 1)); },
+    goal_visible: (n = 0) => { const r = to(n), d = Math.max(1, Math.min(VIEW, Math.floor(Math.hypot(...r)))); return march(cur, bearing(r), 0, d) >= d; },
+    hole_distance: (n = 0) => ahead(cur, cur.L.gaps, nth(n)).far, hole_size: (n = 0) => ahead(cur, cur.L.gaps, nth(n)).size,
+    rock_distance: (n = 0) => ahead(cur, cur.L.rock, nth(n)).far, rock_side: (n = 0) => { const o = ahead(cur, cur.L.rock, nth(n)); return o.d === null ? 0 : o.d - cur.d; },
+    speed: () => cur.v, rising: () => cur.air ? cur.vel[2] : cur.v * cur.F[2],
+    slope: (metres = 0) => asin(+metres ? cur.L.T[index(cur.L, cur.s + +metres)][2] : cur.F[2]), upright: () => cur.U[2],
     height: () => cur.h, on_ground: () => !cur.air, fuel: () => cur.fuel,
     steering: () => cur.steer, throttle: () => cur.gas, boost: () => cur.boost, time: () => cur.t * DT, gates: () => cur.passed,
     progress: () => cur.progress, passed_gate: () => cur.hitGate, finished_lap: () => cur.didLap, crashed: () => cur.crashed,
@@ -209,7 +216,7 @@ function CarMind() {
   }
 
   // ---------- training
-  let pi, vf, ls, lm, lt, norm, spread, buf, cars, train = ['circle'], school, tick, epoch, updates, history, stats, watch = 'circle', spot, acc, batchReward, boxes;
+  let pi, vf, ls, lm, lt, norm, spread, buf, cars, train = ['circle'], school, tick, epoch, updates, history, stats, spot, acc, batchReward, boxes;
   const freshStats = () => Object.fromEntries(LEVELS.map(l => [l.id, { best: 0, laps: 0, crashes: 0, runs: 0 }]));
   function newBrain() {
     pi = new Net([inputs, ...layers, OUT], 0.01); vf = new Net([inputs, ...layers, 1], 1);
@@ -229,11 +236,11 @@ function CarMind() {
     for (let k = 0; k < inputs; k++) { let v = o[p + k]; if (learnScale) { const d = v - norm.mean[k]; norm.mean[k] += d / norm.n; norm.sq[k] += d * (v - norm.mean[k]); } v = (v - norm.mean[k]) / (Math.sqrt(norm.sq[k] / Math.max(1, norm.n)) + 1e-3); o[p + k] = Math.max(-5, Math.min(5, v)); }
   }
   let spotLasers = [], spotBrain = [];
-  const watchers = () => cars.filter(c => c.id === watch);
-  function finish(c) { const s = stats[c.id]; if (c.didLap) { s.laps++; if (!s.best || c.lap < s.best) s.best = c.lap; } if (c.crashed) { s.crashes++; if (c.id === watch) boxes.push(c.x, c.y, c.z); } }
+  const where = c => LEVELS.indexOf(c.L);
+  function finish(c) { const s = stats[c.id]; if (c.didLap) { s.laps++; if (!s.best || c.lap < s.best) s.best = c.lap; } if (c.crashed) { s.crashes++; boxes.push(c.x, c.y, c.z, where(c)); } }
   const tmp = new Float64Array(64);
   function step() { // one moment for every car; returns true when it is time to learn
-    spot = watchers()[0];
+    spot = cars[0]; // the white car: with several tracks it moves to the next one after each lap, the others stay on theirs
     for (let k = 0; k < CARS; k++) {
       const c = cars[k], q = tick * CARS + k, o = q * inputs; if (c === spot) lasers = spotLasers = [];
       look(c, buf.O, o, true); lasers = null; const m = pi.forward(buf.O, o), a = Array(OUT).fill(0); let lp = 0;
@@ -241,9 +248,9 @@ function CarMind() {
       for (let j = 0; j < OUT; j++) { const z = gauss(); a[j] = buf.A[q * OUT + j] = m[j] + z * Math.exp(ls[j]); lp += -0.5 * z * z - ls[j]; }
       buf.P[q] = lp; buf.V[q] = vf.forward(buf.O, o)[0]; steerWith(c, a); let r = readReward(c); batchReward += r; c.total += r; finish(c);
       acc[k] = acc[k] * GAMMA + r; spread.n++; const d = acc[k] - spread.mean; spread.mean += d / spread.n; spread.sq += d * (acc[k] - spread.mean);
-      r = Math.max(-10, Math.min(10, r / (Math.sqrt(spread.sq / spread.n) + 1e-6))); const late = c.t >= MAX_STEPS;
+      r = Math.max(-10, Math.min(10, r / (Math.sqrt(spread.sq / spread.n) + 1e-6))); const onward = k === 0 && c.didLap && train.length > 1, late = onward || c.t >= MAX_STEPS;
       if (late && !c.crashed) { look(c, tmp, 0, false); r += GAMMA * vf.forward(tmp, 0)[0]; }
-      buf.R[q] = r; buf.D[q] = c.crashed || late ? 1 : 0; if (buf.D[q]) { acc[k] = 0; stats[c.id].runs++; cars[k] = newCar(c.id); }
+      buf.R[q] = r; buf.D[q] = c.crashed || late ? 1 : 0; if (buf.D[q]) { acc[k] = 0; stats[c.id].runs++; cars[k] = newCar(onward ? train[(train.indexOf(c.id) + 1) % train.length] : c.id); }
     }
     if (++tick < T) return false;
     for (let k = 0; k < CARS; k++) { look(cars[k], tmp, 0, false); let nv = vf.forward(tmp, 0)[0], g = 0; for (let t = T - 1; t >= 0; t--) { const q = t * CARS + k, on = 1 - buf.D[q]; g = buf.R[q] + GAMMA * nv * on - buf.V[q] + GAMMA * LAMBDA * on * g; buf.G[q] = g; buf.Q[q] = g + buf.V[q]; nv = buf.V[q]; } }
@@ -270,13 +277,14 @@ function CarMind() {
   let me = null; const handStart = id => { me = newCar(id); };
   function handStep(steer, gas, boost = 0) {
     if (me.crashed) handStart(me.id); lasers = spotLasers = []; const seen = []; readInputs(me, seen, 0); lasers = null;
-    move(me, steer, gas || (me.v > 0.2 ? -0.12 : 0), boost); const r = readReward(me); me.total += r; if (me.crashed) boxes.push(me.x, me.y, me.z); return { seen, reward: r, total: me.total, fuel: me.fuel, height: me.h, speed: me.v, air: me.air, s: me.s, d: me.d, phi: me.phi, z: me.z, crashed: me.crashed };
+    move(me, steer, gas || (me.v > 0.2 ? -0.12 : 0), boost); const r = readReward(me); me.total += r; if (me.crashed) boxes.push(me.x, me.y, me.z, where(me)); return { seen, reward: r, total: me.total, fuel: me.fuel, height: me.h, speed: me.v, air: me.air, s: me.s, d: me.d, phi: me.phi, z: me.z, crashed: me.crashed };
   }
   function frame(hand) {
-    const list = hand ? [me] : watchers(), f = new Float32Array(list.length * 11); list.forEach((c, k) => f.set([c.x, c.y, c.z, ...c.F, ...c.U, c.boost, c.born], k * 11));
+    const list = hand ? [me] : cars, f = new Float32Array(list.length * 12); list.forEach((c, k) => f.set([c.x, c.y, c.z, ...c.F, ...c.U, c.boost, c.born, where(c)], k * 12));
     const b = boxes; boxes = []; return { cars: f, crashes: b, lasers: spotLasers, gate: list[0] ? list[0].gate : 0, brain: hand ? null : spotBrain };
   }
-  const info = () => ({ updates, stats, history: history.slice(-200), inputs, layers, school, speed: cars.reduce((a, c) => a + c.v, 0) / CARS });
+  const SHOWN = 14, wires = () => pi.W.map((w, l) => { const n = pi.sz[l]; return Array.from({ length: Math.min(SHOWN, pi.sz[l + 1]) }, (_, j) => Array.from(w.subarray(j * (n + 1), j * (n + 1) + Math.min(SHOWN, n)))); }); // the weights the page draws: [layer][to][from]
+  const info = () => ({ wires: wires(), updates, stats, history: history.slice(-200), inputs, layers, school, speed: cars.reduce((a, c) => a + c.v, 0) / CARS });
   const pack = n => n.W.map(w => Array.from(w, v => +v.toPrecision(6)));
   const save = () => ({ format: 1, inputs, layers, updates, school, noise: ls, scale: { n: norm.n, mean: [...norm.mean], sq: [...norm.sq] }, spread: { ...spread }, drive: pack(pi), judge: pack(vf) });
   function restore(s) {
@@ -292,8 +300,8 @@ function CarMind() {
   }
   const grades = () => Object.fromEntries(LEVELS.filter(l => school[l.id]).map(l => [l.id, race(l.id)])); // how today's brain does where it has trained
   function trace(id, laps) { // the whole race of one car, recorded so that many cars can be replayed together
-    const c = newCar(id), path = [c.x, c.y, c.z, ...c.F, ...c.U, 0, 0]; let time = null;
-    while (c.t < 6000 && !c.crashed && time === null) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); path.push(c.x, c.y, c.z, ...c.F, ...c.U, c.boost, 0); if (c.passed >= c.L.gates * laps) time = +(c.t * DT).toFixed(2); }
+    const c = newCar(id), path = [c.x, c.y, c.z, ...c.F, ...c.U, 0, 0, where(c)]; let time = null;
+    while (c.t < 6000 && !c.crashed && time === null) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); path.push(c.x, c.y, c.z, ...c.F, ...c.U, c.boost, 0, where(c)); if (c.passed >= c.L.gates * laps) time = +(c.t * DT).toFixed(2); }
     return { path: Float32Array.from(path), time, gates: c.passed, crashed: c.crashed };
   }
 
@@ -319,6 +327,6 @@ function CarMind() {
     for (const f of FILES) { if (!files[f]) throw new Error(`This is not a CarMind project: ${f} is missing`); files[f] = files[f].join('\n').trim(); }
     return { name, files, brain };
   }
-  return { trace, grades, toBrain, fromBrain, toFile, fromFile, LEVELS, FILES, N, compile, newBrain, setLevels, setWatch: id => { watch = id; }, step, learn, handStart, handStep, frame, info, save, restore, race, hasBrain: () => !!pi, PlayerError };
+  return { trace, grades, toBrain, fromBrain, toFile, fromFile, LEVELS, FILES, N, compile, newBrain, setLevels, step, learn, handStart, handStep, frame, info, save, restore, race, hasBrain: () => !!pi, PlayerError };
 }
 if (typeof module !== 'undefined') module.exports = CarMind;

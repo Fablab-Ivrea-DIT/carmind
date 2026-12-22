@@ -63,8 +63,34 @@ function update_weight(weight, slope, memory) {
 }`,
 };
 const READY = {
-  map_inputs: { Sample: STARTER.map_inputs }, reward: { Sample: STARTER.reward }, build_brain: { Sample: STARTER.build_brain },
-  drive: { Sample: STARTER.drive },
+  map_inputs: { Sample: STARTER.map_inputs, 'Sample 3D': `// A first look at the world in 3D.
+// It sees one gate, one hole and one rock.
+// Is that enough? See the list below.
+function map_inputs(car) {
+  return [
+    car.speed(),
+    car.distance(-45),
+    car.distance(45),
+    car.goal_angle(),
+    car.goal_pitch(),
+    car.hole_distance(),
+    car.hole_size(),
+    car.rock_distance(),
+    car.rock_side(),
+    car.height(),
+    car.fuel(),
+  ];
+}` }, reward: { Sample: STARTER.reward }, build_brain: { Sample: STARTER.build_brain },
+  drive: { Sample: STARTER.drive, 'With boost': `// The brain also fires the thrusters.
+// It wastes a lot of fuel: when is boost
+// really worth it?
+function drive(outputs, car) {
+  return {
+    steer: outputs[0],
+    throttle: outputs[1],
+    boost: outputs[2],
+  };
+}` },
   activation: {
     tanh: STARTER.activation,
     ReLU: `// ReLU: silent below zero, louder above it.
@@ -99,25 +125,34 @@ function update_weight(weight, slope, memory) {
   },
 };
 const HELP = [
-  ['car.speed()', 'Metres per second, 0 to 30'],
-  ['car.distance(30)', 'Metres to the wall or rock in that direction, up to 40. 0 is ahead, -90 left, 90 right'],
-  ['car.goal_distance()', 'Metres to the next gate. goal_distance(1) is the gate after that'],
-  ['car.goal_angle()', 'Degrees to the next gate. Negative is left. goal_angle(1) also works'],
-  ['car.goal_visible()', 'true if no wall is in the way of the next gate'],
-  ['car.wall_distance()', 'Metres to the closest side of the track'],
-  ['car.obstacle(0)', 'Metres to a rock in that direction, ignoring walls. 40 if there is none'],
-  ['car.hole_ahead()', 'Metres until the road is missing, up to 40'],
-  ['car.slope()', 'Degrees uphill (positive) or downhill'],
+  ['Laser: point it anywhere'],
+  ['car.distance(30, 0)', 'Metres to a wall, a rock or the road, up to 40. First angle: -90 left, 0 ahead, 90 right. Second: up (+) or down (-)'],
+  ['What is coming. Add (1) for the one after, (2)...'],
+  ['car.goal_distance()', 'Metres to the next gate'],
+  ['car.goal_angle()', 'Degrees left (-) or right (+) to the gate'],
+  ['car.goal_pitch()', 'Degrees up (+) or down (-) to the gate'],
+  ['car.goal_visible()', 'true if no wall or rock is in the way'],
+  ['car.hole_distance()', 'Metres to the next hole. 0 while over it, 100 if there is none'],
+  ['car.hole_size()', 'Metres you must jump. While over it: metres still to go'],
+  ['car.rock_distance()', 'Metres to the next rock. 100 if there is none'],
+  ['car.rock_side()', 'How far the rock is to your left (-) or right (+), in metres'],
+  ['How the car is moving'],
+  ['car.speed()', 'Metres per second. 30 by engine, more with thrusters'],
+  ['car.rising()', 'Metres per second up (+) or down (-)'],
+  ['car.slope()', 'Degrees uphill (+) or downhill (-). slope(20) is the road 20 metres ahead'],
+  ['car.upright()', '1 is normal, 0 is on a side, -1 is upside down'],
   ['car.on_ground()', 'false while flying'],
   ['car.height()', 'Metres above the road'],
   ['car.fuel()', 'Thruster fuel, 0 to 1. It refills on the road'],
-  ['car.boost()', 'Your last boost command, 0 to 1'],
-  ['car.steering()', 'Your last steering command, -1 to 1'],
-  ['car.throttle()', 'Your last throttle command, -1 to 1'],
+  ['Your last commands'],
+  ['car.steering()', '-1 to 1'],
+  ['car.throttle()', '-1 to 1'],
+  ['car.boost()', '0 to 1'],
+  ['What just happened. Good for rewards'],
   ['car.progress()', 'Metres gained along the track in this step. Negative if going back'],
   ['car.passed_gate()', 'true at the moment you cross a gate'],
   ['car.finished_lap()', 'true at the moment you complete a lap'],
-  ['car.crashed()', 'true at the moment you hit a wall'],
+  ['car.crashed()', 'true at the moment you hit something or fall'],
   ['car.gates()', 'Gates crossed in this run'],
   ['car.time()', 'Seconds since this run started'],
 ];

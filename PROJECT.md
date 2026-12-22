@@ -27,9 +27,11 @@ Then: **write → drive it yourself to test the points → train → watch → c
 
 ## Levels
 
-Pick a track and train there. Switch track at any time, even while training: it is the same brain and it carries on.
-"All together" splits the cars between the tracks. Each track shows whether today's brain can finish it. "Reset the
-brain" forgets everything and keeps the code. Every car starts from the start line.
+Thirteen tracks: seven flat ones, then six in 3D with hills, rocks, holes and loops ([3D.md](3D.md)). Tick one or more
+and train there. Change them at any time, even while training: it is the same brain and it carries on. Ticked tracks
+are shown next to each other and the cars split between them. The white car moves to the next track each time it
+finishes a lap, and "Follow car" goes with it. Each track shows whether today's brain can finish it. "Reset the brain"
+forgets everything and keeps the code. Every car starts from the start line.
 
 ## What makes it spectacular
 
@@ -73,8 +75,8 @@ Each milestone is something you can show to people.
 | M1 | **Level 1**: players write all the functions | Works; to try with someone new |
 | M2 | Share brains and race them | Works |
 | M3 | Championship through pull requests | To do |
-| M4 | More tracks, then obstacles; a track editor | Players race on a track one of them drew |
-| M5 | Thrusters and jumps, 3D physics | A car learns to clear an obstacle |
+| M4 | More tracks, obstacles; a track editor | Tracks and rocks work; the editor is to do |
+| M5 | Thrusters and jumps, 3D physics | Works; learning the 3D tracks is up to the players |
 | Later | Colour camera, more training methods, flying cars | |
 
 ## Not doing, for now

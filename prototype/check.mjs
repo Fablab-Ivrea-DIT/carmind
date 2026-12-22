@@ -1,12 +1,13 @@
 // Uses the page like a player would, in headless Chrome and saves a screenshot per step.
-// usage: node prototype/check.mjs [chrome command] [speed: only the speed buttons]     needs Node 22+ and Chrome
+// usage: node prototype/check.mjs [chrome command] [speed | play]     needs Node 22+ and Chrome
+// speed = only the speed buttons, play = everything else. Run both at the same time to finish sooner.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const here = fileURLToPath(new URL('.', import.meta.url)), shots = here + 'shots/';
 mkdirSync(shots, { recursive: true });
-const chrome = spawn(process.argv[2] || 'google-chrome', ['--headless=new', '--remote-debugging-port=0', '--window-size=1440,900', `--user-data-dir=${here}shots/profile`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const chrome = spawn(process.argv[2] || 'google-chrome', ['--headless=new', '--remote-debugging-port=0', '--window-size=1440,900', `--user-data-dir=${here}shots/profile-${process.argv[3] || 'all'}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let failed = 0;
 const ok = (name, pass, extra = '') => { if (!pass) failed++; console.log(pass ? 'ok  ' : 'FAIL', name, extra); };
@@ -32,17 +33,22 @@ try {
   // Real mouse, held for a moment like a person does. This is what broke at Max speed.
   const press = async sel => { const b = await js(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); const at = { x: b[0], y: b[1], button: 'left', clickCount: 1 }; await send('Input.dispatchMouseEvent', { type: 'mousePressed', buttons: 1, ...at }); await wait(130); await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at }); await wait(60); };
   await press('#go'); await until('training starts with a real click', `S.mode === 'train' && !!next`, 4000);
+  if (!process.argv.includes('play')) {
   let works = 0, slow = 0; const seen = [];
   for (let k = 0; k < 4; k++) { await press('[data-set=speed][data-val="1000"]'); await wait(2500); const fps = await js(`new Promise(r => { let n = 0; const t = performance.now(), f = () => { n++; performance.now() - t > 1000 ? r(n) : requestAnimationFrame(f); }; f(); })`); await press('[data-set=speed][data-val="1"]'); const s1 = await js('S.speed'); if (s1 === 1) works++; else await js('S.speed = 1; worker.postMessage({ t: "speed", speed: 1 })'); await wait(500); const u = await js('S.info.updates'); await wait(2000); const more = await js('S.info.updates') - u; if (more <= 1) slow++; seen.push([fps, s1, more]); }
   ok('Normal can be clicked while at Max', works === 4, `${works} of 4`); ok('and training really slows down again', slow === 4, JSON.stringify(seen)); ok('the page stays smooth at Max', seen.every(x => x[0] > 30), 'frames per second: ' + seen.map(x => x[0]).join(' '));
-  await press('[data-page=levels]'); await press('[data-track=curvy]'); await wait(1500); await press('[data-set=speed][data-val="1000"]'); await wait(6000);
+  await press('[data-page=levels]'); await press('[data-track=curvy]'); await press('[data-track=circle]'); await wait(1500); await press('[data-set=speed][data-val="1000"]'); await wait(6000);
   const cards = await js(`[...document.querySelectorAll('.card .mark')].map(e => e.textContent)`), where = await js('S.info.school'); await shot('4-levels');
   ok('only the chosen track is trained and scored', /Training here/.test(cards[1]) && cards[2] === 'Not trained yet' && !/Training here/.test(cards[0]) && where.clover === 0 && where.curvy > 0, JSON.stringify([cards, where])); await press('[data-set=speed][data-val="1"]');
+  }
   if (process.argv.includes('speed')) { ws.close(); process.exitCode = failed ? 1 : 0; throw 'done'; }
-  await press('[data-track=circle]'); await press('#go'); await press('[data-do=reset]'); await press('[data-do=reset]'); await wait(400); await press('[data-page=code]');
+  await press('[data-page=levels]'); await js(`setTracks(['circle'])`); await press('#go'); await press('[data-do=reset]'); await press('[data-do=reset]'); await wait(400); await press('[data-page=code]');
   await shot('1-code'); await click('[data-page=levels]'); await click('#go'); await until('the sample code trains without touching anything', `S.mode === 'train' && !!next`, 4000);
   await click('[data-set=speed][data-val="1000"]'); await until('the sample learns the circle', 'S.grades && S.grades.circle > 0', 40000); await wait(500);
-  const before = await js('S.info.updates'); await click('[data-track=curvy]'); await wait(1500);
+  const before = await js('S.info.updates'); await click('[data-track=curvy]'); await wait(300); const tour = await js('({ tracks:S.tracks, seen:[...new Set(Array.from(next.cars).filter((_, k) => k % 12 === 11))].length })'); ok('two ticked tracks train side by side', tour.tracks.length === 2 && tour.seen === 2, JSON.stringify(tour));
+  await click('#follow'); await until('the white car moves to the next track after a lap', `S.watch === 'curvy'`, 20000); await click('[data-set=speed][data-val="1"]'); await wait(1500); ok('and the camera went with it', await js(`(() => { const c = carsNow(performance.now())[0]; return Math.hypot(cam.x - c.x, cam.y - c.y) < 60; })()`)); await shot('11-next-track'); await click('#follow'); await wait(200); await shot('12-two-tracks'); await click('[data-set=speed][data-val="1000"]');
+  await click('#all'); await wait(1500); ok('one tick selects every track', await js('S.tracks.length === 13 && new Set(Array.from(next.cars).filter((_, k) => k % 12 === 11)).size === 13')); await click('[data-set=speed][data-val="1"]'); await wait(500); const fps13 = await js(`new Promise(r => { let n = 0; const t = performance.now(), f = () => { n++; performance.now() - t > 1000 ? r(n) : requestAnimationFrame(f); }; f(); })`); ok('13 tracks at once stay smooth', fps13 > 30, `${fps13} frames per second`); await shot('13-all-tracks'); await click('[data-page=brain]'); await wait(600); await shot('7-brain-lines'); await click('[data-page=levels]');
+  await click('#all'); await wait(300); ok('untick all: training stops and Train is off', await js(`S.tracks.length === 0 && S.mode === 'idle' && document.querySelector('#go').disabled`)); await click('[data-track=curvy]'); await click('#go'); await until('training goes on with the same brain', `S.mode === 'train' && S.info.updates > ${before}`, 5000); await click('[data-set=speed][data-val="1000"]'); await wait(1500);
   const moved = await js('({ mode:S.mode, watch:S.watch, n:S.info.updates, school:S.info.school })'); ok('switching track keeps the same brain training', moved.mode === 'train' && moved.watch === 'curvy' && moved.n > before && moved.school.circle >= before && moved.school.curvy > 0, JSON.stringify(moved)); await wait(3000); await shot('4-levels');
   await click('[data-do=reset]'); ok('reset asks first', await js('S.sure && S.info.updates > 0')); await click('[data-do=reset]'); await until('reset empties the brain and training goes on', `S.mode === 'train' && S.info.updates < ${before}`, 4000); await click('[data-set=speed][data-val="1"]'); await click('#go'); await click('[data-page=code]');
   const DRIVE = 'function drive(outputs, car) {\n  return { steer: outputs[0], throttle: outputs[1] };\n}'; await write('build_brain', 'function build_brain() { return [16, 16]; }'); await write('drive', DRIVE); await js(`document.querySelector('[data-file=update_weight]').click()`); await click('[data-ready=Adam]');
@@ -50,11 +56,11 @@ try {
   await click('#go'); await until('a typo is shown on its line', `S.error && S.error.file === 'reward' && S.error.line === 5`, 4000); await shot('2-typo');
   await write('reward', REWARD); await click('#drive'); await until('driving by hand works', `S.mode === 'drive' && !!S.hand`, 4000);
   await key('keyDown', 'ArrowUp'); await wait(1500); await key('keyUp', 'ArrowUp'); ok('driving uses the player code', await js('S.hand.seen.length === 9 && S.hand.total > 0')); await shot('3-drive');
-  await click('[data-page=levels]'); await click('[data-track=curvy]');
+  await js(`setTracks(['curvy'])`);
   await click('[data-page=code]'); await click('#go'); await until('training starts', `S.mode === 'train' && !!next`, 4000);
-  ok('all cars start together', await js(`(() => { const f = next.cars; let far = 0; for (let k = 0; k < f.length; k += 11) far = Math.max(far, Math.hypot(f[k] - f[0], f[k + 1] - f[1])); return far < 15; })()`)); await wait(2500); await shot('5-train-early');
+  ok('all cars start together', await js(`(() => { const f = next.cars; let far = 0; for (let k = 0; k < f.length; k += 12) far = Math.max(far, Math.hypot(f[k] - f[0], f[k + 1] - f[1])); return far < 15; })()`)); await wait(2500); await shot('5-train-early');
   const yaw = await js('cam.yaw'); await wait(500); ok('the camera orbits by itself', await js('cam.yaw') > yaw);
-  await click('[data-set=speed][data-val="1000"]'); await until('the cars really learn to lap', 'S.info.stats.curvy.laps > 40', 60000);
+  await click('[data-set=speed][data-val="1000"]'); await until('the cars really learn to lap', 'S.info.stats.curvy.laps > 40 && S.grades && S.grades.curvy > 0', 60000); // grades = without luck, exactly like a race
   await click('[data-set=speed][data-val="1"]'); await wait(5000); await shot('6-train-late'); await click('[data-page=brain]'); await wait(1500); await shot('7-brain');
   const m = (type, x, y, o = {}) => send('Input.dispatchMouseEvent', { type, x, y, ...o }); const c0 = await js('({ ...cam })');
   await m('mousePressed', 1000, 400, { button: 'left', buttons: 1, clickCount: 1 }); await m('mouseMoved', 1100, 440, { button: 'left', buttons: 1 }); await m('mouseReleased', 1100, 440, { button: 'left' });
@@ -62,13 +68,13 @@ try {
   const c1 = await js('({ ...cam })'); ok('drag rotates, right-drag moves, wheel zooms', Math.abs(c1.yaw - c0.yaw) > .3 && c1.pitch > c0.pitch && Math.hypot(c1.x, c1.y) > 5 && c1.dist < c0.dist, JSON.stringify([c1.yaw - c0.yaw, c1.pitch, c1.x, c1.y, c1.dist])); await click('#reset');
   await click('#follow'); await wait(2500); await shot('8-follow'); await click('#follow'); await click('#reset');
   await click('#go'); await js(`0`);
-  await js(`pickTrack('loop')`); await click('#drive'); await until('3D track can be driven by hand', `S.mode === 'drive' && !!S.hand`, 4000); await key('keyDown', ' '); await wait(900); ok('space fires the thrusters and lifts the car', await js('S.hand.height > 0.3 && S.hand.fuel < 0.7')); await shot('10-thrusters'); await key('keyUp', ' '); await click('#drive'); await js(`pickTrack('curvy')`);
+  await js(`setTracks(['loop'])`); await click('#drive'); await until('3D track can be driven by hand', `S.mode === 'drive' && !!S.hand`, 4000); await key('keyDown', ' '); await wait(900); ok('space fires the thrusters and lifts the car', await js('S.hand.height > 0.3 && S.hand.fuel < 0.7')); await shot('10-thrusters'); await key('keyUp', ' '); await click('#drive'); await js(`setTracks(['curvy'])`);
   const rival = await js('core.toBrain("rival", S.files, brain)');
   await js(`addFiles([new File([${JSON.stringify(rival)}], 'rival.brain'), new File([core.toBrain('cheat', { ...S.files, drive: 'function drive() { while (true); }' }, brain)], 'cheat.brain'), new File(['hello'], 'bad.js')])`); await wait(300);
   ok('a wrong file is refused with a reason', await js('S.racers.length === 2 && /bad.js: This is not/.test(S.fileError)')); await js(`S.raceOn = 'curvy'; race()`);
   await until('a race starts even if one car hangs', `S.mode === 'race' && S.results.length === 3`, 15000); ok('two cars finish, the hanging one is out', await js('S.results.filter(r => r.time).length === 2 && S.results[2].fault === "took too long"'), JSON.stringify(await js('S.results.map(r => [r.name, r.time, r.gates, r.crashed, r.fault])')));
   await wait(6000); await shot('9-race');
-  for (const id of ['interlagos', 'hills', 'slalom', 'gap', 'leap', 'loop', 'chaos']) { await js(`pickTrack('${id}')`); await wait(150); await shot('track-' + id); }
+  for (const id of ['interlagos', 'hills', 'slalom', 'gap', 'leap', 'loop', 'chaos']) { await js(`setTracks(['${id}'])`); await wait(150); await shot('track-' + id); }
   await click('[data-do=export]'); await until('exporting a brain works', `/Saved turbo-lince.brain/.test(S.shared || '')`, 12000);
   await js(`document.querySelector('#me').click()`); await js('race()'); await until('a projector can race without its own car', `S.results && S.results.length === 2`, 15000);
   await click('[data-page=code]'); await write('map_inputs', `function map_inputs(car) { fetch('https://example.com/?x=1').catch(() => {}); return [1]; }`); await click('#drive'); await wait(1500);

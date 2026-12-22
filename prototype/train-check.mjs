@@ -42,12 +42,13 @@ if (recipe === 'errors') {
 if (recipe === 'tracks') { // is every track drivable? tightest bend, room between neighbouring stretches, narrowest point
   let bad = 0;
   for (const l of e.LEVELS) {
-    const p = l.pts, n = p.length, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), s = l.length / n; let bend = 1e9, room = 1e9;
+    const p = l.pts, n = p.length, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), s = l.length / n; let bend = 1e9, room = 1e9;
     for (let i = 0; i < n; i++) {
-      const a = p[(i + n - 6) % n], b = p[i], c = p[(i + 6) % n], area = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2; bend = Math.min(bend, d(a, b) * d(b, c) * d(a, c) / (4 * area + 1e-9) - l.half[i]);
+      const a = p[(i + n - 6) % n], b = p[i], c = p[(i + 6) % n], u = b.map((v, k) => v - a[k]), w = c.map((v, k) => v - a[k]), area = Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2; bend = Math.min(bend, d(a, b) * d(b, c) * d(a, c) / (4 * area + 1e-9) - l.half[i]);
       for (let k = Math.ceil(38 / s); k < n / 2; k++) { const j = (i + k) % n; room = Math.min(room, d(b, p[j]) - l.half[i] - l.half[j]); }
     }
-    const lo = Math.min(...l.half) * 2, hi = Math.max(...l.half) * 2, ok = bend > 0 && room > 2; if (!ok) bad++;
+    const lo = Math.min(...l.half) * 2, hi = Math.max(...l.half) * 2, ok = bend > 0 && room > (l.loops ? 0.5 : 2); // the two ends of a loop are side by side on purpose
+ if (!ok) bad++;
     console.log(ok ? 'ok  ' : 'FAIL', l.name, `length ${l.length.toFixed(0)} m, ${l.gates} gates, width ${lo.toFixed(1)} to ${hi.toFixed(1)} m, inside of the tightest bend ${bend.toFixed(1)} m, room between stretches ${room.toFixed(1)} m`);
   }
   process.exit(bad ? 1 : 0);

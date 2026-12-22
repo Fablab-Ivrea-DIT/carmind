@@ -23,13 +23,16 @@ Read [PROJECT.md](PROJECT.md) before changing anything. The rules there win over
 
 ## Where we left off (2026-12-22)
 
-Works: writing all six functions, real PPO training live on screen, seven tracks sharing one brain, reset, hand
-driving through your own code, saving projects, sharing brains without the code, races, rotating camera.
+Works: writing all six functions, real PPO training live on screen, thirteen tracks sharing one brain (six in 3D, with
+thrusters), training on several tracks side by side, reset, hand driving through your own code, saving projects, sharing
+brains without the code, races, rotating camera.
+
+Whether a level can be learned is for the players to find out: check that features work, don't run training studies.
 
 Next:
 1. Try it on a real fablab laptop, with somebody who has never seen it.
 2. Decide the on-screen language (it is in English now).
 3. Championship on GitHub (see PROJECT.md).
-4. 3D tracks and thrusters: read [3D.md](3D.md), which is a proposal and not decided yet.
+4. A track editor. [3D.md](3D.md) explains how tracks are made.
 
 Open decisions: licence, on-screen language, when to make the repo public.
