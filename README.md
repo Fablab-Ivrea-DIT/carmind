@@ -33,7 +33,8 @@ sotto l'editor.
 - [CLAUDE.md](CLAUDE.md): come lavorarci, per persone e assistenti AI
 - `prototype/engine.js`: macchine, codice dei giocatori e allenamento. `starter.js`: il codice di partenza.
   `index.html`: la pagina. `city.js`: disegna le città. `cockpit.js`: disegna la vista in prima persona
-- `prototype/catalog.js`: piste e cervelli raccolti da `tools/catalog.mjs`. Non si modifica a mano: lo rifà GitHub
+- `prototype/catalog.js`: piste e cervelli raccolti da `tools/catalog.mjs`. Non si modifica a mano. Il sito
+  lo rifà a ogni pubblicazione; sul tuo computer, per vedere le ultime piste, lancia `node tools/catalog.mjs`
 
 ## Controlli (Node 22 o più recente)
 

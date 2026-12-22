@@ -20,7 +20,8 @@ Leggi [PROJECT.md](PROJECT.md) prima di cambiare qualcosa. Le sue regole valgono
 
 ## Git
 
-- Lavora su un ramo e apri una pull request. Mai force-push, e mai riscrivere commit già pubblicati.
+- Lavora su un ramo e apri una pull request. `main` è protetto: si entra solo con una pull request, con i controlli verdi
+  e con "Squash and merge". Il titolo e il testo della pull request diventano il commit. Mai force-push, e mai riscrivere commit già pubblicati.
 - È un progetto personale del Fablab: sta nell'organizzazione `Fablab-Ivrea-DIT`, mai in quella di un'azienda.
 - Niente segreti, nomi di macchine private o dettagli personali nel repo. I giocatori usano soprannomi.
 

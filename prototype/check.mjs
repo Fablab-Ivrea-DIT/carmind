@@ -77,6 +77,10 @@ try {
   await js(`setTracks(['ivrea-officine'])`); await click('#eye'); await wait(1500); await smooth('the town stays smooth in first person'); await shot('16-first-person-town'); await click('#eye'); ok('its button gives back the view from before', await js('!cam.follow && !cam.eye')); await js(`setTracks(['curvy'])`);
   await click('#go'); await js(`0`);
   await js(`setTracks(['loop'])`); await click('#drive'); await until('3D track can be driven by hand', `S.mode === 'drive' && !!S.hand`, 4000); await key('keyDown', ' '); await wait(900); ok('space fires the thrusters and lifts the car', await js('S.hand.height > 0.3 && S.hand.fuel < 0.7')); await shot('10-thrusters'); await key('keyUp', ' '); await click('#drive'); await js(`setTracks(['curvy'])`);
+  // Learning has ups and downs: train until this very brain finishes a whole race. The same brain always drives the same race.
+  const finishes = () => js(`askSave().then(b => recordCar({ files:S.files, brain:b }, 'curvy')).then(r => !!r.time)`); let ready = await finishes();
+  for (let k = 0; k < 15 && !ready; k++) { await click('#go'); await until('trains a bit more before the race', `S.mode === 'train' && !!next`, 4000); await click('[data-set=speed][data-val="1000"]'); await wait(3000); await click('[data-set=speed][data-val="1"]'); await click('#go'); await wait(300); ready = await finishes(); }
+  ok('the brain can finish a whole race', ready);
   const rival = await js('core.toBrain("rival", S.files, brain)');
   await js(`addFiles([new File([${JSON.stringify(rival)}], 'rival.brain'), new File([core.toBrain('cheat', { ...S.files, drive: 'function drive() { while (true); }' }, brain)], 'cheat.brain'), new File(['hello'], 'bad.js')])`); await wait(300);
   ok('a wrong file is refused with a reason', await js('S.racers.length === 2 && /bad.js: Questo non è/.test(S.fileError)')); await js(`S.raceOn = 'curvy'; race()`);
