@@ -175,7 +175,7 @@ function arrange() { // scene.at[number of the track] = how far it is moved from
 const onScene = f => { for (let k = 11; k < f.length; k += F9) if (!scene.at[f[k]]) return false; return true; }; // a late message about tracks we no longer show
 
 // ---------- camera: a real one. It turns around the vertical axis through the middle of the scene
-const home = () => ({ pitch:.75, dist:Math.max(200, scene.reach * 2.75), x:0, y:0, z:scene.solid3d ? 6 : 0 }), cam = { yaw:0, ...home(), orbit:!matchMedia('(prefers-reduced-motion: reduce)').matches, follow:false, away:1, rest:0 }; // away = how far the player zoomed out while following
+const home = () => ({ pitch:.75, dist:Math.max(200, scene.reach * 2.75), x:0, y:0, z:scene.solid3d ? 6 : scene.city && scene.ids.length === 1 ? 25 : 0 }), cam = { yaw:0, ...home(), orbit:!matchMedia('(prefers-reduced-motion: reduce)').matches, follow:false, away:1, rest:0 }; // away = how far the player zoomed out while following
 const cv = $('#world'), g = cv.getContext('2d'); let W, H, cx, cy, F, cyaw, syaw, cp, sp;
 let detail = 2, slow = 0; // 2 = everything, 1 = fewer pixels and no windows, 0 = also no houses away from the road. It only goes down, when the computer can't keep up, until other tracks are picked
 function pace(ms) { if (ms > 250 || !detail || document.hidden) return; slow = slow * .97 + (ms > 27 ? .03 : 0); if (slow > .7) { detail--; slow = 0; resize(); } }
@@ -183,7 +183,7 @@ function resize() { const d = Math.min(devicePixelRatio || 1, detail === 2 ? 2 :
  h = small ? H * .4 : H; cx = left + w / 2; cy = h * .5; F = Math.min(w * 190 / 165, h * 190 / 125); }
 function P(x, y, h = 0) { h -= cam.z; const dx = x - cam.x, dy = y - cam.y, rx = dx * cyaw + dy * syaw, ry = dy * cyaw - dx * syaw, z = cam.dist - ry * cp - h * sp; return z < 4 ? null : [cx + F * rx / z, cy - F * (h * cp - ry * sp) / z, z]; }
 function moveCamera(dt, lead) {
-  if (cam.follow && lead) { const k = 1 - Math.exp(-dt * 5), want = Math.abs(lead.F[2]) > .6 || lead.U[2] < .3 ? cam.yaw : Math.atan2(lead.F[1], lead.F[0]) + Math.PI / 2, turn = Math.atan2(Math.sin(want - cam.yaw), Math.cos(want - cam.yaw)); cam.yaw += turn * k; cam.x += (lead.x - cam.x) * k; cam.y += (lead.y - cam.y) * k; cam.z += (lead.z - cam.z) * k; const far = Math.hypot(lead.x - cam.x, lead.y - cam.y); const city = isCity(level(S.watch)); cam.dist += ((city ? 75 : 62) * cam.away + (far > 40 ? Math.min(400, far) : 0) - cam.dist) * k; /* rise up while flying to the next track */ cam.pitch += ((city ? 1 : .5) - cam.pitch) * k; /* look from higher up in a city, over the roofs */ }
+  if (cam.follow && lead) { const k = 1 - Math.exp(-dt * 5), want = Math.abs(lead.F[2]) > .6 || lead.U[2] < .3 ? cam.yaw : Math.atan2(lead.F[1], lead.F[0]) + Math.PI / 2, turn = Math.atan2(Math.sin(want - cam.yaw), Math.cos(want - cam.yaw)); cam.yaw += turn * k; cam.x += (lead.x - cam.x) * k; cam.y += (lead.y - cam.y) * k; cam.z += (lead.z - cam.z) * k; const far = Math.hypot(lead.x - cam.x, lead.y - cam.y); const city = isCity(level(S.watch)); cam.dist += ((city ? 75 : 62) * cam.away + (far > 40 ? Math.min(400, far) : 0) - cam.dist) * k; /* rise up while flying to the next track */ cam.pitch += ((city ? Math.min(1, .42 + Math.max(0, cam.away - 1) * .2) : .5) - cam.pitch) * k; /* in a city stay low, to see the road climb. Zooming out rises over the roofs */ }
   else if (cam.orbit && performance.now() > cam.rest) cam.yaw += dt * .09;
   cyaw = Math.cos(cam.yaw); syaw = Math.sin(cam.yaw); cp = Math.cos(cam.pitch); sp = Math.sin(cam.pitch);
 }
@@ -248,23 +248,26 @@ function draw(list) {
   for (const c of list) if (c.name) label(c.name, P(c.x, c.y, c.z + 4), c.color);
   for (const s of sparks) { const p = P(s.x, s.y, Math.max(0, s.h)); if (!p) continue; g.globalAlpha = Math.max(0, s.t); g.fillStyle = s.c; const z = Math.min(9, 500 / p[2]); g.fillRect(p[0], p[1], z, z); } g.globalAlpha = 1;
 }
+const SLOPES = ['#0b0428', '#110838', '#180b4b', '#1d0f5e', '#2f1c87', '#4430b0', '#5b45d8']; // on real hills the road is dark going down and light going up, with a line across it every 3 metres of height
 function drawTrack(id, job, many) {
   const L = level(id), [ox, oy] = scene.at[LEVELS.indexOf(L)], V = p => P(p[0] + ox, p[1] + oy, p[2]), floor = p => P(p[0] + ox, p[1] + oy);
   const near = cam.follow && id === S.watch, st = many && !near ? (scene.ids.length < 5 ? 2 : 4) * L.n / 512 : cam.dist > 700 ? L.n / 512 : 1; // many tracks at once, or a big one from far away: longer pieces, so it stays smooth
   const all = RIBBON(id), R = st === 1 ? all : all.filter((_, k) => k % st === 0).map((r, k) => ({ ...r, hole:all.slice(k * st, k * st + st).some(x => x.hole) })), M = R.length, C = CITY(id);
-  if (C) drawLand(C, ox, oy); else drawLogo(SPOT(id), [ox, oy]);
+  if (C) drawLand(C, ox, oy, many); else drawLogo(SPOT(id), [ox, oy]);
   if (L.solid3d) { g.globalAlpha = .55; for (let k = 0; k < M; k++) { const a = R[k], b = R[(k + 1) % M]; if (!a.hole) fill([floor(a.o), floor(b.o), floor(b.i), floor(a.i)], '#120c2c'); } g.globalAlpha = 1; } // shadow on the floor
   const shown = Array.from({ length:Math.ceil(M / 16) }, (_, k) => { const p = L.pts[Math.min(L.n - 1, (k * 16 + 8) * 2 * st)]; return seen(p[0] + ox, p[1] + oy, p[2], 18 * st * L.step + L.base + 5); }); // 16 pieces at a time, skip what is off the screen
-  const v = R.map((a, k) => shown[k >> 4] || shown[((k + M - 1) % M) >> 4] ? { o:V(a.o), i:V(a.i), O:V(a.O), I:V(a.I) } : null); if (!L.solid3d) g.beginPath();
+  const v = R.map((a, k) => shown[k >> 4] || shown[((k + M - 1) % M) >> 4] ? { o:V(a.o), i:V(a.i), O:V(a.O), I:V(a.I) } : null), slopes = L.data.ground && SLOPES.map(() => []), steps = []; if (!L.solid3d) g.beginPath();
   for (let k = 0; k < M; k++) { if (!shown[k >> 4]) continue; const a = v[k], b = v[(k + 1) % M], r = R[k]; if (!a.o || !a.i || !b.o || !b.i || !a.O || !a.I || !b.O || !b.I) continue; const z = (a.o[2] + a.i[2] + b.o[2] + b.i[2]) / 4;
     const xs = [a.o[0], a.i[0], b.o[0], b.i[0]], ys = [a.o[1], a.i[1], b.o[1], b.i[1]]; if (Math.max(...xs) < -40 || Math.min(...xs) > W + 40 || Math.max(...ys) < -40 || Math.min(...ys) > H + 40) continue; // off the screen
     if (r.post) { const c = L.pts[k * st * 2], q = floor(c), p = V(c); job(z + 1, () => { g.globalAlpha = .6; line([p, q], '#3b2f86', Math.max(1, 260 / z)); g.globalAlpha = 1; }); }
     if (r.hole) { job(z, () => { g.globalAlpha = .7; if (k % 2 || st > 1) { line([a.o, b.o], '#ff8214', 1.5); line([a.i, b.i], '#ff8214', 1.5); } g.globalAlpha = 1; }); continue; }
     const road = () => { const up = (b.o[0] - a.o[0]) * (a.i[1] - a.o[1]) - (b.o[1] - a.o[1]) * (a.i[0] - a.o[0]) < 0; const c = up ? '#170b52' : '#2a1580'; fill([a.o, b.o, b.i, a.i], c); line([a.o, b.o, b.i, a.i, a.o], c, 1); };
-    if (!L.solid3d) outline([a.o, b.o, b.i, a.i]); // a flat road is under everything else, painted in one go
+    if (slopes) { slopes[Math.round(Math.max(-3, Math.min(3, L.T[k * st * 2][2] * 14))) + 3].push([a.o, b.o, b.i, a.i]); if (Math.floor(r.o[2] / 3) !== Math.floor(R[(k + 1) % M].o[2] / 3)) steps.push([b.o, b.i]); }
+    else if (!L.solid3d) outline([a.o, b.o, b.i, a.i]); // a flat road is under everything else, painted in one go
     job(z, () => { if (L.solid3d) road(); const w = Math.max(1, Math.min(3, 330 / z)); for (const [e, E, c] of [['o', 'O', '#14d4ff'], ['i', 'I', '#ff14c9']]) { if (r.off && r.off[e]) continue; if (z > 900) { line([a[E], b[E]], c, 1.6); continue; } g.globalAlpha = .16; fill([a[e], b[e], b[E], a[E]], c); g.globalAlpha = .28; line([a[E], b[E]], c, w * 4); g.globalAlpha = 1; line([a[E], b[E]], c, w); } });
   }
-  if (!L.solid3d) { g.fillStyle = g.strokeStyle = C ? '#1d0f5e' : '#2a1580'; g.lineWidth = 1; g.fill(); g.stroke(); }
+  if (slopes) { slopes.forEach((list, k) => { if (!list.length) return; g.beginPath(); list.forEach(outline); g.fillStyle = g.strokeStyle = SLOPES[k]; g.lineWidth = 1; g.fill(); g.stroke(); }); g.beginPath(); for (const [p, q] of steps) { g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } g.strokeStyle = '#8f7cff'; g.lineWidth = 1.2; g.stroke(); }
+  else if (!L.solid3d) { g.fillStyle = g.strokeStyle = C ? '#1d0f5e' : '#2a1580'; g.lineWidth = 1; g.fill(); g.stroke(); }
   if (C) { drawGround(C, ox, oy); drawCity(C, job, ox, oy, many); if (L.data.start) drawStart(L, job, ox, oy); }
   const hot = S.mode === 'drive' && next ? next.gate : -1;
   GATE(id).forEach((q, k) => { if (k && many && !near && scene.ids.length > 4) return; const m = q.map(V); if (m.every(Boolean)) job((m[0][2] + m[3][2]) / 2 - 1.5, () => { if (k === hot && id === S.watch) glow(m, '#71c913', 2.5); else { g.globalAlpha = k ? .55 : 1; line(m, k ? '#7a66f0' : '#ffffff', k ? 1.4 : 2.5); g.globalAlpha = 1; } }); });

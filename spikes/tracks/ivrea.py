@@ -4,10 +4,20 @@
 # usage: python3 -I spikes/tracks/ivrea.py [folder for a picture of each track]
 import heapq, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); TRACKS = os.path.join(HERE, '..', '..', 'tracks')
-LAT, LON, WIDTH, TALL = 45.4665, 7.8740, 34, 2
+LAT, LON, WIDTH, TALL, STEP, DIG, RAMP = 45.4665, 7.8740, 34, 2, 20, 3, 28
 data = json.load(open(os.path.join(HERE, 'ivrea-osm.json')))['elements']
 def xy(p): return ((p['lon'] - LON) * 111320 * math.cos(math.radians(LAT)), (LAT - p['lat']) * 110574)  # metres; y grows to the south, like on the screen
 tag = lambda e: e.get('tags', {})
+
+# ---------- the ground: TINITALY by INGV, a 10 metre grid without buildings, CC BY 4.0, https://doi.org/10.13127/tinitaly/1.1
+#   curl -A track-maker/1.0 -o spikes/tracks/ivrea-dem.tif "https://tinitaly.pi.ingv.it/TINItaly_1_1/wcs?service=WCS&version=1.0.0&request=GetCoverage&coverage=TINItaly_1_1:tinitaly_dem&crs=EPSG:4326&bbox=7.855,45.448,7.895,45.480&width=312&height=356&format=GeoTIFF"
+from PIL import Image
+DEM = Image.open(os.path.join(HERE, 'ivrea-dem.tif')); dem = DEM.load(); W, S, E, N = 7.855, 45.448, 7.895, 45.480
+def ground(x, y):  # metres above the sea at a place on the map
+    u = ((x / (111320 * math.cos(math.radians(LAT))) + LON) - W) / (E - W) * DEM.width - .5; v = (N - (LAT - y / 110574)) / (N - S) * DEM.height - .5
+    i, j = max(0, min(DEM.width - 2, int(u))), max(0, min(DEM.height - 2, int(v))); a, b = max(0, min(1, u - i)), max(0, min(1, v - j)); near = [dem[i, j], dem[i + 1, j], dem[i, j + 1], dem[i + 1, j + 1]]
+    assert min(near) > 0, f'no height at {x:.0f}, {y:.0f}'
+    return (near[0] * (1 - a) + near[1] * a) * (1 - b) + (near[2] * (1 - a) + near[3] * a) * b
 line = lambda e: [xy(p) for p in e['geometry'] if p]
 
 # ---------- small geometry
@@ -188,7 +198,7 @@ def make(file, name, hint, order, stops, legal, main, landmarks, start=None):
             m['towers'] = [[round(c[0] + (q[0] - c[0]) * .9, 1), round(c[1] + (q[1] - c[1]) * .9, 1), 5.5, 20 if n == 0 else 32] for n in range(4) for q in [corner(turn + n * math.pi / 2)]]  # one is cut short, as in real life. Which one is a guess: the map does not say
         marks.append(m); print('  landmark', l['name'], [round(v) for v in middle(p)], 'size', round(area(p)), 'm2, from the middle of the track', round(min(road(q)[0] for q in p)), 'm')
     assert len(marks) == len(landmarks), 'a landmark is missing'
-    track = {'name': name, 'hint': hint, 'order': order, 'credits': '© OpenStreetMap contributors', **({'start': start[0]} if start else {}), 'width': WIDTH, 'path': r1(P[::2]), 'bumps': sorted(round(b, 1) for b in bumps), 'passages': passages,
+    track = {'name': name, 'hint': hint, 'order': order, 'credits': '© OpenStreetMap contributors · TINITALY, INGV (CC BY 4.0)',**({'start': start[0]} if start else {}), 'width': WIDTH, 'path': r1(P[::2]), 'bumps': sorted(round(b, 1) for b in bumps), 'passages': passages,
              'streets': [{'width': round(wide(e), 1), 'path': r1(g), **({'line': True} if tag(e).get('oneway') != 'yes' and tag(e).get('junction') != 'roundabout' and wide(e) > 6 else {})} for e, g, _ in streets],
              'crossings': crossings, 'lights': r1(lights), 'rails': [r1(g) for g in rails], 'trees': r1(trees), 'parks': [r1(g) for g in parks if len(g) > 2], 'water': [r1(g) for g in water],
              'names': [[s, round(x), round(y)] for s, x, y in names], 'landmarks': marks,
@@ -197,6 +207,26 @@ def make(file, name, hint, order, stops, legal, main, landmarks, start=None):
         for k in ('height', 'from'):
             if k in thing: thing[k] = round(thing[k] * TALL, 1)
         for t in thing.get('towers', []): t[3] *= TALL
+    # the ground as a grid: one height every STEP metres, in tenths of a metre above the lowest place, TALL times steeper than in reality
+    all_x, all_y = ([q[k] for p in [P] + [s[1] for s in solid] + [p for _, p in special] for q in p] for k in (0, 1)); x0, y0 = min(all_x) - 100, min(all_y) - 100; nx, ny = (int((max(v) + 100 - o) / STEP) + 2 for v, o in ((all_x, x0), (all_y, y0)))
+    z = [[ground(x0 + i * STEP, y0 + j * STEP) for i in range(nx)] for j in range(ny)]; low, up = min(map(min, z)), max(map(max, z)); track['ground'] = {'x': round(x0, 1), 'y': round(y0, 1), 'step': STEP, 'rows': [[round((v - low) * TALL * 10) for v in row] for row in z]}
+    # the road: the ground under it, straight across bridges (the ground there is the river bed), and smooth, because a car feels every step
+    spans = [line(e) for e in ways if tag(e).get('bridge') not in (None, 'no') and any(frozenset(x) in used for x in zip(*[[tuple(round(v, 1) for v in q) for q in line(e)][k:] for k in (0, 1)]))]
+    on = [ground(*q) for q in P]; over = [any(near_line(q, g)[0] < 10 for g in spans) for q in P]; over = [any(over[(i + k) % n] for k in range(-3, 4)) for i in range(n)]; first = over.index(False)
+    i = first
+    while i < first + n:
+        if not over[i % n]: i += 1; continue
+        j = i
+        while over[j % n]: j += 1
+        a, b = on[(i - 1) % n], on[j % n]; print(f'  bridge, {(j - i) * 4} m long, from {a:.0f} to {b:.0f} m')
+        for k in range(i, j): on[k % n] = a + (b - a) * (k - i + 1) / (j - i + 1)
+        i = j
+    for _ in range(40): on = [(on[i - 1] + 2 * on[i] + on[(i + 1) % n]) / 4 for i in range(n)]
+    for w in passages:  # the ground data does not know the underpasses. The map says the street goes down into them, not how much: DIG is a guess
+        far = [near_line(q, [tuple(v) for v in w['path']])[0] for q in P]
+        if min(far) < 6: on = [v - DIG * (.5 + .5 * math.cos(math.pi * min(1, max(0, d - 4) / RAMP))) for v, d in zip(on, far)]; print(f'  underpass dug {DIG} m deep')
+    steep = max(abs(on[(i + 5) % n] - on[i]) / 20 for i in range(n)); track['height'] = [[round(i * long / n, 1), round((on[i] - low) * TALL, 2)] for i in range(0, n, 4)]; print(f'  steepest {steep * 100:.0f}% in reality, {steep * TALL * 100:.0f}% here')
+    print(f'  ground {low:.0f} to {up:.0f} m above the sea, the road {min(on):.0f} to {max(on):.0f}')
     rows = [f'  {json.dumps(k)}: ' + ('[\n' + ',\n'.join('    ' + json.dumps(b, ensure_ascii=False) for b in v) + '\n  ]' if k in ('buildings', 'streets', 'landmarks', 'water') else json.dumps(v, ensure_ascii=False)) for k, v in track.items()]
     open(os.path.join(TRACKS, file + '.json'), 'w').write('{\n' + ',\n'.join(rows) + '\n}\n'); print('  streets', len(streets), 'crossings', len(crossings), 'lights', len(lights), 'bumps', track['bumps'], 'trees', len(trees), 'water', len(water), 'rails', len(rails), 'names', [s[0] for s in names], os.path.getsize(os.path.join(TRACKS, file + '.json')), 'bytes')
     if len(sys.argv) > 1:

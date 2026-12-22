@@ -44,13 +44,14 @@ Lascia liberi i primi 15 metri: da lì partono tutti. Una pista va da 150 a 6000
 
 ## Una città
 
-Solo per piste piatte. Le macchine sbattono contro `buildings` e `landmarks`; tutto il resto si guarda e basta.
+Se la strada sale e scende serve anche `ground`, il terreno. Le macchine sbattono contro `buildings` e `landmarks`; tutto il resto si guarda e basta.
 
 | Valore | Significato |
 |---|---|
 | `buildings: [{ height, outline }]` | Palazzi. `outline` è la lista dei loro angoli. Con `island: true` è una rotonda, con `from` comincia più in alto |
 | `landmarks: [{ name, height, outline }]` | Edifici importanti, arancioni e con il nome. In più: `floors`, `facade` (`glass`, `bands` o `brick`), `towers`, `logo` |
 | `passages: [{ width, height, path }]` | Una strada che passa sotto un palazzo |
+| `ground: { x, y, step, rows }` | Il terreno: un'altezza ogni `step` metri, in decimi di metro, a partire dall'angolo `x`, `y`. Vicino alla strada comanda `height` |
 | `streets`, `crossings`, `lights` | Strade vere, strisce pedonali, semafori |
 | `rails`, `trees`, `parks`, `water`, `names` | Binari, alberi, prati, acqua, scritte |
 | `start` | Una scritta sull'arco della partenza |
@@ -60,14 +61,17 @@ Solo per piste piatte. Le macchine sbattono contro `buildings` e `landmarks`; tu
 `ivrea.json` e `ivrea-officine.json` non sono scritti a mano: li crea `spikes/tracks/ivrea.py` da OpenStreetMap
 (© OpenStreetMap contributors, licenza ODbL). Per rifarli scarica la mappa con la domanda in
 `spikes/tracks/ivrea.overpassql`, salvala come `spikes/tracks/ivrea-osm.json` e lancia `python3 -I spikes/tracks/ivrea.py`.
+Le altezze vengono da [TINITALY](https://doi.org/10.13127/tinitaly/1.1) dell'INGV (CC BY 4.0), un punto ogni 10 metri: il
+comando per scaricarle è all'inizio di `ivrea.py`. Serve anche Pillow, una libreria di Python.
 
 Che cosa è vero e che cosa no:
 
-- **Vero:** le strade, la forma e il posto dei palazzi, rotonde, dossi, strisce, semafori, sottopasso e fiume.
+- **Vero:** le strade, le salite e le discese, la forma e il posto dei palazzi, rotonde, dossi, strisce, semafori e fiume.
 - **Largo apposta:** la pista è larga 34 metri, molto più della strada vera, così si può passare tra i palazzi.
-- **Alto apposta:** ogni altezza è il doppio di quella vera, perché dall'alto Ivrea sembrerebbe piatta.
+- **Alto apposta:** ogni altezza, anche quella delle colline, è il doppio di quella vera, perché dall'alto Ivrea
+  sembrerebbe piatta.
 - **Chiuso per la gara:** la pista delle Officine H percorre alcuni sensi unici al contrario.
-- **Indovinato:** l'altezza dei palazzi di cui la mappa non dice i piani, e quale torre del castello è mozzata. Per gli
+- **Indovinato:** quanto scende il sottopasso delle Officine H (3 metri, `DIG` in `ivrea.py`), l'altezza dei palazzi di cui la mappa non dice i piani, e quale torre del castello è mozzata. Per gli
   edifici UNESCO, quelli segnati con `(?)` in `ivrea.py`.
 
 Gli edifici arancioni sono quelli di *Ivrea, città industriale del XX secolo*, patrimonio UNESCO, trovati con la mappa di

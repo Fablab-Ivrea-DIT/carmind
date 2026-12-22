@@ -52,5 +52,6 @@ girare insieme.
 codice, con la stessa licenza.
 
 I dati delle mappe hanno le loro: Ivrea è © OpenStreetMap contributors
-([ODbL](https://www.openstreetmap.org/copyright)), Monza, Spa e Interlagos vengono da f1-circuits
+([ODbL](https://www.openstreetmap.org/copyright)), le sue altezze vengono da
+[TINITALY](https://doi.org/10.13127/tinitaly/1.1), INGV (CC BY 4.0), Monza, Spa e Interlagos vengono da f1-circuits
 ([MIT](spikes/tracks/LICENSE-f1-circuits.md)).

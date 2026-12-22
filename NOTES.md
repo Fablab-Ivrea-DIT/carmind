@@ -179,7 +179,8 @@ sviluppo, in Chrome senza schermo:
 - **Preparare le mappe solo quando servono:** il motore parte in 54 ms invece di 251.
 - **Dipingere le strade a riquadri**, invece che tutte in una volta: da 5,5 a 2,4 ms per disegno sulla pista delle Officine H.
 - Quello che è fuori dallo schermo si salta prima di calcolarlo, e i palazzi lontani hanno meno dettagli.
-- Seguendo una macchina, un disegno costa 3-5 ms; tutta la pista delle Officine H da lontano, 12-20 ms.
+- Seguendo una macchina, un disegno costa 3-5 ms; tutta la pista delle Officine H da lontano, circa 23 ms, metà per le colline.
+- Con più piste insieme le colline sono a quadrati più grandi: tutte e quindici vanno a 43 immagini al secondo, invece di 28.
 - Se il computer non ce la fa, la pagina toglie dettagli da sola. **Non ancora provato su un portatile del fablab.**
 
 `brains/esempio.brain` è il codice di esempio, allenato 45 s su Cerchio e Curve (893 aggiornamenti). Finisce 4 piste su
