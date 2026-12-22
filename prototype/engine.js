@@ -1,0 +1,272 @@
+// CarMind engine: tracks, cars, player code and PPO. No page access, so it runs in a Web Worker and in Node.
+// Everything lives in one function so the page can hand its source to a Worker even when opened from disk.
+function CarMind() {
+  const N = 512, DT = 0.05, MAX_STEPS = 2400, OUT = 2, VIEW = 40;
+  const CARS = 64, T = 128, B = CARS * T, MB = 512, EPOCHS = 6, GAMMA = 0.99, LAMBDA = 0.95, CLIP = 0.2, ENTROPY = 0.003;
+  const FILES = ['map_inputs', 'reward', 'build_brain', 'drive', 'activation', 'update_weight'];
+  const LEVELS = [
+    { id: 'circle', name: '1. Circle', hint: 'Learn to steer', r: () => 52 },
+    { id: 'curvy', name: '2. Curvy', hint: 'Learn to brake', r: a => 60 + 14 * Math.sin(3 * a) + 7 * Math.sin(5 * a + 1) },
+    { id: 'clover', name: '3. Clover', hint: 'Left and right turns', r: a => 56 + 15 * Math.cos(4 * a) },
+    { id: 'hourglass', name: '4. Hourglass', hint: 'Four choke points', base: 6.5, width: [[0.13, 2.2, 0.025], [0.38, 2, 0.03], [0.63, 2.2, 0.025], [0.88, 1.8, 0.035]], r: a => 62 + 13 * Math.sin(2 * a + 1) + 6 * Math.sin(5 * a) },
+    // Real circuits, shrunk and simplified by spikes/tracks/fit.py from github.com/bacinger/f1-circuits (MIT licence)
+    { id: 'monza', name: '5. Monza', hint: 'Flat out, then squeeze into the chicanes', base: 6, chokes: 3, tight: 2.4, path: [-65.1,-6.4,-60.4,-8.5,-55.7,-10.7,-51.0,-13.0,-46.3,-15.2,-41.6,-17.4,-36.9,-19.6,-32.2,-21.8,-27.5,-24.0,-22.7,-26.2,-18.0,-28.4,-13.3,-30.6,-8.6,-32.8,-3.8,-34.8,1.2,-35.1,6.2,-35.3,10.1,-38.7,13.9,-42.2,18.2,-45.2,22.8,-47.6,27.4,-49.9,32.1,-52.1,37.0,-54.0,42.0,-55.3,47.2,-55.7,52.4,-55.4,57.5,-54.2,62.3,-52.4,66.9,-49.9,71.2,-47.0,75.1,-43.5,78.6,-39.7,81.7,-35.5,84.7,-31.3,87.7,-27.0,90.7,-22.8,93.6,-18.5,96.5,-14.1,99.4,-9.8,102.2,-5.5,105.4,-1.3,110.0,0.9,114.4,3.5,118.1,7.2,122.0,10.7,125.9,14.1,129.8,17.6,133.7,21.0,137.3,24.7,139.4,29.4,138.6,34.4,135.3,38.4,131.1,41.5,126.9,44.5,122.7,47.5,118.4,50.5,114.0,53.2,108.9,53.2,104.3,50.8,99.9,48.1,95.4,45.4,91.0,42.7,86.5,40.0,82.0,37.4,77.6,34.7,73.0,32.2,68.2,30.1,63.4,28.3,58.5,26.6,53.6,24.8,48.6,23.2,43.7,21.5,38.7,19.9,33.8,18.3,28.9,16.6,24.0,15.0,19.0,13.3,14.1,11.6,9.2,10.0,4.2,8.3,-0.8,7.2,-5.8,8.4,-10.4,10.8,-15.6,11.4,-20.7,10.6,-25.8,10.7,-30.7,12.5,-35.5,14.5,-40.3,16.6,-45.1,18.7,-49.8,20.8,-54.6,22.9,-59.3,25.0,-64.1,27.2,-68.8,29.3,-73.5,31.4,-78.3,33.5,-83.0,35.6,-87.8,37.8,-92.5,39.9,-97.3,42.0,-102.0,44.1,-106.8,46.3,-111.5,48.4,-116.3,50.5,-121.0,52.6,-125.8,54.6,-131.0,55.3,-135.7,53.4,-138.7,49.2,-139.7,44.2,-138.9,39.0,-136.8,34.3,-133.7,30.2,-129.9,26.6,-125.6,23.6,-121.2,20.9,-116.8,18.2,-112.3,15.5,-107.8,12.9,-103.2,10.6,-98.4,8.4,-93.7,6.2,-89.0,4.1,-84.2,2.0,-79.5,-0.1,-74.7,-2.2,-69.9,-4.3] },
+    { id: 'spa', name: '6. Spa', hint: 'Long, and the width never stays the same', base: 5, chokes: 6, tight: 2.1, path: [111.4,-68.4,117.4,-71.0,123.9,-70.7,127.9,-65.7,127.8,-59.2,125.5,-53.0,122.3,-47.3,118.6,-41.8,114.7,-36.5,110.6,-31.3,106.5,-26.2,102.3,-21.0,98.2,-15.9,94.0,-10.8,89.7,-5.8,85.1,-1.0,80.3,3.5,75.2,7.7,70.0,11.7,64.7,15.6,59.4,19.6,54.2,23.6,49.0,27.7,43.8,31.7,38.4,35.6,33.0,39.3,27.4,42.8,21.7,46.1,15.8,49.2,9.9,52.1,4.0,55.0,-2.0,57.8,-7.9,60.6,-13.9,63.4,-19.9,66.2,-25.9,69.0,-31.8,71.8,-37.8,74.6,-43.9,77.3,-50.0,79.8,-56.2,82.0,-62.5,83.8,-69.0,85.1,-75.5,85.8,-82.1,86.0,-88.7,85.8,-95.3,85.0,-101.7,83.5,-107.8,81.1,-113.5,77.8,-118.4,73.4,-121.8,67.8,-121.2,61.4,-116.1,57.6,-109.6,56.4,-103.0,55.7,-96.5,54.6,-90.2,52.9,-83.9,50.7,-77.8,48.4,-71.6,45.9,-65.6,43.3,-59.7,40.3,-54.2,36.7,-49.4,32.1,-46.0,26.5,-44.6,20.1,-45.4,13.6,-48.3,7.7,-52.8,2.9,-58.2,-0.9,-64.2,-3.7,-70.3,-6.1,-76.6,-8.2,-82.8,-10.4,-88.8,-13.2,-94.3,-16.8,-99.1,-21.3,-103.2,-26.5,-106.8,-32.0,-110.5,-37.5,-114.5,-42.7,-118.9,-47.6,-123.4,-52.5,-127.2,-57.8,-129.6,-63.9,-129.5,-70.5,-126.6,-76.4,-121.6,-80.6,-115.4,-82.7,-108.8,-83.1,-102.3,-81.9,-96.1,-79.7,-90.2,-76.8,-84.7,-73.2,-79.4,-69.2,-74.5,-64.8,-69.8,-60.2,-65.3,-55.3,-60.9,-50.4,-56.5,-45.6,-51.8,-40.9,-46.9,-36.5,-41.6,-32.6,-35.9,-29.3,-29.8,-26.6,-23.6,-24.5,-17.1,-23.2,-10.5,-22.7,-4.0,-23.1,2.5,-24.3,8.8,-26.2,15.0,-28.6,21.0,-31.3,27.0,-34.0,33.1,-36.5,39.3,-38.9,45.6,-40.8,52.0,-42.4,58.5,-43.6,65.0,-44.7,71.4,-46.0,77.8,-47.8,83.9,-50.2,89.7,-53.3,95.3,-56.9,100.6,-60.8,105.9,-64.7] },
+    { id: 'interlagos', name: '7. Interlagos', hint: 'Endless tight bends, nine choke points', base: 4.5, chokes: 9, tight: 1.8, path: [-69.2,-48.0,-76.4,-44.5,-83.6,-40.9,-90.8,-37.3,-98.0,-33.7,-105.1,-30.1,-112.3,-26.4,-119.3,-22.5,-125.7,-17.7,-130.7,-11.4,-132.5,-3.7,-131.0,4.1,-128.2,11.7,-126.1,19.4,-125.2,27.4,-124.7,35.4,-123.7,43.4,-121.2,51.0,-117.2,57.9,-111.7,63.8,-105.1,68.4,-97.8,71.6,-90.0,73.8,-82.1,75.1,-74.1,76.0,-66.1,76.6,-58.1,77.1,-50.1,77.5,-42.1,77.9,-34.0,78.2,-26.0,78.5,-18.0,78.8,-10.0,79.1,-1.9,79.4,6.1,79.7,14.1,80.1,22.2,80.5,30.2,80.8,38.2,81.2,46.2,81.6,54.3,81.7,62.3,81.3,70.1,79.5,76.8,75.2,81.1,68.5,82.9,60.7,82.7,52.7,81.0,44.8,77.8,37.5,73.1,31.0,67.3,25.5,60.6,21.0,53.6,17.1,46.4,13.6,39.1,10.2,31.7,7.0,24.4,3.8,17.0,0.5,9.7,-2.8,2.4,-6.2,-4.7,-10.0,-11.2,-14.6,-16.7,-20.4,-20.3,-27.6,-21.2,-35.5,-19.5,-43.3,-15.3,-50.1,-9.4,-55.5,-2.4,-59.4,5.3,-61.6,13.3,-60.9,19.6,-56.1,23.8,-49.3,28.7,-43.0,36.2,-40.9,43.6,-43.8,49.7,-49.0,55.5,-54.6,61.8,-59.5,69.3,-62.4,76.4,-59.7,77.6,-52.0,75.1,-44.4,72.2,-36.9,70.6,-29.1,71.2,-21.1,74.2,-13.7,79.1,-7.4,85.5,-2.5,92.6,1.3,100.0,4.4,107.6,7.0,115.4,8.7,123.4,8.6,130.6,5.2,135.3,-1.2,137.4,-9.0,137.7,-17.0,136.7,-24.9,134.5,-32.7,131.4,-40.1,127.6,-47.2,123.3,-53.9,118.4,-60.2,112.8,-66.1,106.6,-71.2,99.7,-75.3,92.3,-78.3,84.5,-80.2,76.5,-81.2,68.5,-81.7,60.5,-81.9,52.5,-82.0,44.4,-82.1,36.4,-82.1,28.4,-82.2,20.3,-81.9,12.3,-81.2,4.4,-79.9,-3.4,-77.8,-11.0,-75.2,-18.4,-72.1,-25.7,-68.8,-33.0,-65.4,-40.2,-62.0,-47.5,-58.5,-54.7,-55.0,-62.0,-51.5] },
+  ];
+  function even(q) { // the same closed line, as N evenly spaced points
+    const at = [0]; q.forEach((p, i) => { const n = q[(i + 1) % q.length]; at.push(at[i] + Math.hypot(n[0] - p[0], n[1] - p[1])); }); let k = 0;
+    return Array.from({ length: N }, (_, i) => { const d = i / N * at[q.length]; while (at[k + 1] < d) k++; const u = (d - at[k]) / (at[k + 1] - at[k]), a = q[k], b = q[(k + 1) % q.length]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; });
+  }
+  for (const L of LEVELS) {
+    let q = L.r ? Array.from({ length: 2 * N }, (_, i) => { const a = i / N * Math.PI, r = L.r(a); return [r * Math.cos(a), r * Math.sin(a)]; }) : L.path.flatMap((v, i, all) => i % 2 ? [] : [[v, all[i + 1]]]);
+    q = even(q); if (L.path) for (let k = 0; k < 6; k++) q = q.map((p, i) => [0, 1].map(d => (q[(i + N - 1) % N][d] + 2 * p[d] + q[(i + 1) % N][d]) / 4)); L.pts = q;
+    L.length = q.reduce((a, p, i) => a + Math.hypot(q[(i + 1) % N][0] - p[0], q[(i + 1) % N][1] - p[1]), 0); L.reach = Math.max(...q.map(p => Math.hypot(...p)));
+    L.gates = Math.max(16, Math.round(L.length / 32)); L.gateAt = Array.from({ length: L.gates }, (_, k) => Math.round(k * N / L.gates) % N);
+    // half of the width at every point: [where along the lap, how narrow, how long]
+    const squeeze = L.width || Array.from({ length: L.chokes || 0 }, (_, k) => [(k + 0.6) / L.chokes, L.tight + (k % 3) * 0.35, 0.012 + (k % 2) * 0.008]), base = L.base || 6;
+    L.half = Float64Array.from({ length: N }, (_, i) => squeeze.reduce((h, [at, tight, long]) => { let d = Math.abs(i / N - at); d = Math.min(d, 1 - d) / long; return Math.min(h, base - (base - tight) * Math.exp(-d * d * d * d)); }, base));
+  }
+  const level = id => LEVELS.find(l => l.id === id);
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+
+  // ---------- geometry
+  let near = 0; // distance found by the last nearest() call
+  function nearest(P, x, y, hint) {
+    let b = hint, d = 1e9;
+    for (let k = -6; k <= 6; k++) { const i = (hint + k + N) % N, p = P[i], q = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); if (q < d) { d = q; b = i; } }
+    near = Math.sqrt(d); return b;
+  }
+  function march(c, angle, max) { // metres until the wall
+    const cx = Math.cos(angle), cy = Math.sin(angle); let i = c.i, d = 0;
+    while (d < max) { d += 1; i = nearest(c.P, c.x + cx * d, c.y + cy * d, i); if (near > c.half[i]) return d; }
+    return max;
+  }
+
+  // ---------- cars
+  function newCar(id) { // every car, every time, starts from the start line
+    const { pts: P, half, gates, gateAt } = level(id), i = 0, a = P[(i + N - 1) % N], b = P[(i + 1) % N];
+    return { id, P, half, gates, gateAt, i, x: P[i][0], y: P[i][1], h: Math.atan2(b[1] - a[1], b[0] - a[0]), v: 0, gate: 1, passed: 0, t: 0, lapFrom: 0, lap: 0, side: 0,
+      steer: 0, gas: 0, progress: 0, hitGate: false, didLap: false, crashed: false, total: 0, born: Math.random() };
+  }
+  const goal = (c, n) => c.P[c.gateAt[(c.gate + n) % c.gates]];
+  const unit = v => Math.max(-1, Math.min(1, +v || 0));
+  function move(c, steer, gas) {
+    c.steer = unit(steer); c.gas = unit(gas); c.t++;
+    c.v = Math.max(0, Math.min(30, c.v + (c.gas > 0 ? 12 : 20) * c.gas * DT));
+    const grip = c.v > 0.1 ? Math.min(c.v / 5, 14 / c.v) : 0, g = goal(c, 0), before = Math.hypot(g[0] - c.x, g[1] - c.y); // fast cars turn wide
+    c.h += c.steer * grip * DT; c.x += Math.cos(c.h) * c.v * DT; c.y += Math.sin(c.h) * c.v * DT;
+    c.i = nearest(c.P, c.x, c.y, c.i); c.side = near;
+    c.progress = before - Math.hypot(g[0] - c.x, g[1] - c.y); c.crashed = near > c.half[c.i]; c.hitGate = c.didLap = false;
+    if (!c.crashed && (c.i - c.gateAt[c.gate] + N) % N < N / 4) {
+      c.gate = (c.gate + 1) % c.gates; c.passed++; c.hitGate = true;
+      if (c.passed === 1) c.lapFrom = c.t; else if ((c.passed - 1) % c.gates === 0) { c.didLap = true; c.lap = (c.t - c.lapFrom) * DT; c.lapFrom = c.t; }
+    }
+  }
+
+  // ---------- what player code can ask: one read-only object, so code cannot teleport its car
+  let cur = null, lasers = null;
+  const nth = n => Math.max(0, Math.min(15, Math.floor(+n || 0)));
+  const car = Object.freeze({
+    speed: () => cur.v,
+    distance: degrees => { const d = march(cur, cur.h + (+degrees || 0) * Math.PI / 180, VIEW); if (lasers) lasers.push(+degrees || 0, d); return d; },
+    goal_distance: (n = 0) => { const g = goal(cur, nth(n)); return Math.hypot(g[0] - cur.x, g[1] - cur.y); },
+    goal_angle: (n = 0) => { const g = goal(cur, nth(n)), a = Math.atan2(g[1] - cur.y, g[0] - cur.x) - cur.h; return Math.atan2(Math.sin(a), Math.cos(a)) * 180 / Math.PI; },
+    goal_visible: (n = 0) => { const g = goal(cur, nth(n)), d = Math.hypot(g[0] - cur.x, g[1] - cur.y); return march(cur, Math.atan2(g[1] - cur.y, g[0] - cur.x), d) >= d; },
+    wall_distance: () => Math.max(0, cur.half[cur.i] - cur.side),
+    steering: () => cur.steer, throttle: () => cur.gas, time: () => cur.t * DT, gates: () => cur.passed,
+    progress: () => cur.progress, passed_gate: () => cur.hitGate, finished_lap: () => cur.didLap, crashed: () => cur.crashed,
+  });
+
+  // ---------- player code
+  class PlayerError extends Error { constructor(file, message, line) { super(message); this.file = file; this.line = line || 0; } }
+  let code = null, starts = null, table = null, inputs = 0, layers = null;
+  const join = files => { let n = 1; starts = []; return FILES.map(f => { starts.push(n); n += files[f].split('\n').length; return files[f]; }).join('\n'); };
+  function blame(file, e) { // turn a crash inside player code into "this file, this line"
+    if (e instanceof PlayerError) return e;
+    const m = /(?:<anonymous>|Function):(\d+):\d+/.exec(e && e.stack || ''); let line = 0;
+    if (m) { const L = +m[1] - 3; for (let k = FILES.length - 1; k >= 0; k--) if (L >= starts[k]) { file = FILES[k]; line = L - starts[k] + 1; break; } }
+    return new PlayerError(file, String(e && e.message || e), line);
+  }
+  const call = (file, ...args) => { try { return code[file](...args); } catch (e) { throw blame(file, e); } };
+  const number = (file, v, what) => { const n = typeof v === 'boolean' ? +v : v; if (typeof n !== 'number' || !Number.isFinite(n)) throw new PlayerError(file, `${what} must be a number, but it is ${Array.isArray(v) ? 'a list' : String(v)}`); return n; };
+  function readInputs(c, o, p) {
+    cur = c; const r = call('map_inputs', car);
+    if (!Array.isArray(r)) throw new PlayerError('map_inputs', 'map_inputs() must return a list, like [car.speed()]');
+    if (inputs && r.length !== inputs) throw new PlayerError('map_inputs', `map_inputs() must always return the same number of items: it returned ${inputs}, then ${r.length}`);
+    for (let k = 0; k < r.length; k++) o[p + k] = number('map_inputs', r[k], `Item ${k + 1} of map_inputs()`);
+    return r.length;
+  }
+  const readReward = c => { cur = c; return number('reward', call('reward', car), 'The result of reward()'); };
+  function steerWith(c, out) {
+    cur = c; const r = call('drive', out, car);
+    if (!r || typeof r !== 'object') throw new PlayerError('drive', 'drive() must return { steer, throttle }');
+    move(c, number('drive', r.steer, 'steer'), number('drive', r.throttle, 'throttle'));
+  }
+  function compile(files) { // all or nothing: a mistake leaves the previous code and brain untouched
+    const old = [code, starts, table, inputs, layers];
+    try { return tryCompile(files); } catch (e) { [code, starts, table, inputs, layers] = old; throw e; }
+  }
+  function tryCompile(files) {
+    for (const f of FILES) { try { new Function('"use strict";\n' + files[f]); } catch (e) { throw new PlayerError(f, e.message); } }
+    const src = '"use strict";\n' + join(files) + `\n;return { ${FILES.map(f => `${f}: typeof ${f} === "function" ? ${f} : null`).join(', ')} };`;
+    let next; try { next = new Function(src)(); } catch (e) { throw blame(FILES[0], e); }
+    for (const f of FILES) if (!next[f]) throw new PlayerError(f, `There is no function called ${f}`);
+    code = next; const tmp = [], c = newCar('circle'), was = inputs; inputs = 0;
+    const n = readInputs(c, tmp, 0); if (n < 1 || n > 64) { inputs = was; throw new PlayerError('map_inputs', 'map_inputs() must return between 1 and 64 items'); }
+    const L = call('build_brain');
+    if (!Array.isArray(L) || L.length < 1 || L.length > 4 || L.some(k => !Number.isInteger(k) || k < 1 || k > 64)) throw new PlayerError('build_brain', 'build_brain() must return 1 to 4 whole numbers between 1 and 64, like [16, 16]');
+    steerWith(c, [0, 0]); readReward(c); number('update_weight', call('update_weight', 0.1, 0.1, {}), 'The result of update_weight()');
+    const t = new Float32Array(4001); for (let i = 0; i <= 4000; i++) t[i] = number('activation', call('activation', (i - 2000) / 200), 'The result of activation()');
+    table = t; const same = !!layers && n === was && L.join() === layers.join(); inputs = n; layers = L.slice(); return same;
+  }
+
+  // ---------- the brain: a plain network; the activation is read from a table so any function works
+  class Net {
+    constructor(sz, last) {
+      this.sz = sz; this.L = sz.length - 1; this.W = []; this.G = []; this.mem = [];
+      for (let l = 0; l < this.L; l++) {
+        const n = sz[l], m = sz[l + 1], w = new Float64Array((n + 1) * m), s = (l === this.L - 1 ? last : 1) / Math.sqrt(n);
+        for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) w[j * (n + 1) + i] = gauss() * s;
+        this.W.push(w); this.G.push(new Float64Array(w.length)); this.mem.push(Array.from(w, () => ({})));
+      }
+      this.A = sz.map(n => new Float64Array(n)); this.S = sz.map(n => new Float64Array(n)); this.D = sz.map(n => new Float64Array(n));
+    }
+    forward(x, o) {
+      const A = this.A, n0 = this.sz[0]; for (let i = 0; i < n0; i++) A[0][i] = x[o + i];
+      for (let l = 0; l < this.L; l++) {
+        const n = this.sz[l], m = this.sz[l + 1], w = this.W[l], a = A[l], b = A[l + 1], s = this.S[l + 1], last = l === this.L - 1;
+        for (let j = 0, p = 0; j < m; j++) {
+          let z = 0; for (let i = 0; i < n; i++) z += w[p++] * a[i]; z += w[p++];
+          if (last) b[j] = z; else { const u = (z + 10) * 200, i = u <= 0 ? 0 : u >= 3999 ? 3999 : u | 0, k = table[i + 1] - table[i]; b[j] = table[i] + (u - i) * k; s[j] = k * 200; }
+        }
+      }
+      return A[this.L];
+    }
+    backward() {
+      for (let l = this.L - 1; l >= 0; l--) {
+        const n = this.sz[l], m = this.sz[l + 1], w = this.W[l], g = this.G[l], a = this.A[l], d = this.D[l + 1], e = this.D[l], s = this.S[l]; e.fill(0);
+        for (let j = 0, p = 0; j < m; j++) { const dj = d[j]; for (let i = 0; i < n; i++, p++) { g[p] += dj * a[i]; e[i] += dj * w[p]; } g[p++] += dj; }
+        if (l > 0) for (let i = 0; i < n; i++) e[i] *= s[i];
+      }
+    }
+    update() { // slopes are limited, then the player's formula decides each new weight
+      let q = 0; for (const g of this.G) for (let i = 0; i < g.length; i++) q += g[i] * g[i]; const k = Math.min(1, 0.5 / (Math.sqrt(q) + 1e-8)), f = code.update_weight; let sum = 0;
+      try { for (let l = 0; l < this.L; l++) { const w = this.W[l], g = this.G[l], mem = this.mem[l]; for (let i = 0; i < w.length; i++) { w[i] = f(w[i], g[i] * k, mem[i]); sum += w[i]; g[i] = 0; } } } catch (e) { throw blame('update_weight', e); }
+      if (!Number.isFinite(sum)) throw new PlayerError('update_weight', 'The brain exploded: a weight became infinite or NaN. Try smaller steps, then reset the brain on the Levels page');
+    }
+  }
+
+  // ---------- training
+  let pi, vf, ls, lm, lt, norm, spread, buf, cars, train = ['circle'], school, tick, epoch, updates, history, stats, watch = 'circle', spot, acc, batchReward, boxes;
+  const freshStats = () => Object.fromEntries(LEVELS.map(l => [l.id, { best: 0, laps: 0, crashes: 0, runs: 0 }]));
+  function newBrain() {
+    pi = new Net([inputs, ...layers, OUT], 0.01); vf = new Net([inputs, ...layers, 1], 1);
+    ls = [-0.5, -0.5]; lm = [0, 0, 0, 0]; lt = 0; updates = 0; history = []; stats = freshStats(); school = Object.fromEntries(LEVELS.map(l => [l.id, 0]));
+    norm = { n: 0, mean: new Float64Array(inputs), sq: new Float64Array(inputs) }; spread = { n: 0, mean: 0, sq: 0 };
+    buf = { O: new Float64Array(B * inputs), A: new Float64Array(B * OUT), P: new Float64Array(B), R: new Float64Array(B), D: new Uint8Array(B), V: new Float64Array(B), G: new Float64Array(B), Q: new Float64Array(B), idx: Uint32Array.from({ length: B }, (_, i) => i) };
+    placeCars();
+  }
+  function placeCars() {
+    cars = Array.from({ length: CARS }, (_, k) => newCar(train[k % train.length]));
+    acc = new Float64Array(CARS); tick = 0; epoch = 0; batchReward = 0; boxes = [];
+  }
+  function setLevels(a) { // same brain, other track
+    train = a.slice(); if (pi) placeCars(); }
+  function look(c, o, p, learnScale) { // player inputs, rescaled so metres and degrees can be mixed freely
+    readInputs(c, o, p); if (learnScale) norm.n++;
+    for (let k = 0; k < inputs; k++) { let v = o[p + k]; if (learnScale) { const d = v - norm.mean[k]; norm.mean[k] += d / norm.n; norm.sq[k] += d * (v - norm.mean[k]); } v = (v - norm.mean[k]) / (Math.sqrt(norm.sq[k] / Math.max(1, norm.n)) + 1e-3); o[p + k] = Math.max(-5, Math.min(5, v)); }
+  }
+  let spotLasers = [], spotBrain = [];
+  const watchers = () => cars.filter(c => c.id === watch);
+  function finish(c) { const s = stats[c.id]; if (c.didLap) { s.laps++; if (!s.best || c.lap < s.best) s.best = c.lap; } if (c.crashed) { s.crashes++; if (c.id === watch) boxes.push(c.x, c.y); } }
+  const tmp = new Float64Array(64);
+  function step() { // one moment for every car; returns true when it is time to learn
+    spot = watchers()[0];
+    for (let k = 0; k < CARS; k++) {
+      const c = cars[k], q = tick * CARS + k, o = q * inputs; if (c === spot) lasers = spotLasers = [];
+      look(c, buf.O, o, true); lasers = null; const m = pi.forward(buf.O, o), a = [0, 0]; let lp = 0;
+      if (c === spot) spotBrain = pi.A.map(x => Array.from(x));
+      for (let j = 0; j < OUT; j++) { const z = gauss(); a[j] = buf.A[q * OUT + j] = m[j] + z * Math.exp(ls[j]); lp += -0.5 * z * z - ls[j]; }
+      buf.P[q] = lp; buf.V[q] = vf.forward(buf.O, o)[0]; steerWith(c, a); let r = readReward(c); batchReward += r; c.total += r; finish(c);
+      acc[k] = acc[k] * GAMMA + r; spread.n++; const d = acc[k] - spread.mean; spread.mean += d / spread.n; spread.sq += d * (acc[k] - spread.mean);
+      r = Math.max(-10, Math.min(10, r / (Math.sqrt(spread.sq / spread.n) + 1e-6))); const late = c.t >= MAX_STEPS;
+      if (late && !c.crashed) { look(c, tmp, 0, false); r += GAMMA * vf.forward(tmp, 0)[0]; }
+      buf.R[q] = r; buf.D[q] = c.crashed || late ? 1 : 0; if (buf.D[q]) { acc[k] = 0; stats[c.id].runs++; cars[k] = newCar(c.id); }
+    }
+    if (++tick < T) return false;
+    for (let k = 0; k < CARS; k++) { look(cars[k], tmp, 0, false); let nv = vf.forward(tmp, 0)[0], g = 0; for (let t = T - 1; t >= 0; t--) { const q = t * CARS + k, on = 1 - buf.D[q]; g = buf.R[q] + GAMMA * nv * on - buf.V[q] + GAMMA * LAMBDA * on * g; buf.G[q] = g; buf.Q[q] = g + buf.V[q]; nv = buf.V[q]; } }
+    tick = 0; epoch = 0; return true;
+  }
+  function learn() { // one pass over what just happened; returns true when the update is complete
+    const { O, A, P, G, Q, idx } = buf; for (let i = B - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), q = idx[i]; idx[i] = idx[j]; idx[j] = q; }
+    for (let b = 0; b < B; b += MB) {
+      let mu = 0, sd = 0; for (let i = b; i < b + MB; i++) mu += G[idx[i]]; mu /= MB; for (let i = b; i < b + MB; i++) sd += (G[idx[i]] - mu) ** 2; sd = Math.sqrt(sd / MB) + 1e-8;
+      const e = [Math.exp(ls[0]), Math.exp(ls[1])], sg = [0, 0], z = [0, 0];
+      for (let i = b; i < b + MB; i++) {
+        const q = idx[i], adv = (G[q] - mu) / sd, m = pi.forward(O, q * inputs); let lp = 0; for (let j = 0; j < OUT; j++) { z[j] = (A[q * OUT + j] - m[j]) / e[j]; lp += -0.5 * z[j] * z[j] - ls[j]; }
+        const ratio = Math.exp(lp - P[q]); // the PPO rule: stop pushing once the choice has already changed by 20%
+        if (!((adv > 0 && ratio > 1 + CLIP) || (adv < 0 && ratio < 1 - CLIP))) { const w = -adv * ratio / MB; for (let j = 0; j < OUT; j++) { pi.D[pi.L][j] = w * z[j] / e[j]; sg[j] += w * (z[j] * z[j] - 1); } pi.backward(); }
+        vf.D[vf.L][0] = (vf.forward(O, q * inputs)[0] - Q[q]) / MB; vf.backward();
+      }
+      pi.update(); vf.update(); lt++;
+      for (let j = 0; j < OUT; j++) { const g = sg[j] - ENTROPY; lm[j] = 0.9 * lm[j] + 0.1 * g; lm[j + 2] = 0.999 * lm[j + 2] + 0.001 * g * g; ls[j] = Math.max(-3, Math.min(0.5, ls[j] - 0.0003 * lm[j] / (1 - 0.9 ** lt) / (Math.sqrt(lm[j + 2] / (1 - 0.999 ** lt)) + 1e-5))); }
+    }
+    if (++epoch < EPOCHS) return false; updates++; for (const id of train) school[id]++; history.push(batchReward / CARS); batchReward = 0; return true;
+  }
+
+  // ---------- driving by hand, through the same player code
+  let me = null; const handStart = id => { me = newCar(id); };
+  function handStep(steer, gas) {
+    if (me.crashed) handStart(me.id); lasers = spotLasers = []; const seen = []; readInputs(me, seen, 0); lasers = null;
+    move(me, steer, gas || (me.v > 0.2 ? -0.12 : 0)); const r = readReward(me); me.total += r; if (me.crashed) boxes.push(me.x, me.y); return { seen, reward: r, total: me.total };
+  }
+  function frame(hand) {
+    const list = hand ? [me] : watchers(), f = new Float32Array(list.length * 4); list.forEach((c, k) => { f[k * 4] = c.x; f[k * 4 + 1] = c.y; f[k * 4 + 2] = c.h; f[k * 4 + 3] = c.born; });
+    const b = boxes; boxes = []; return { cars: f, crashes: b, lasers: spotLasers, gate: list[0] ? list[0].gate : 0, brain: hand ? null : spotBrain };
+  }
+  const info = () => ({ updates, stats, history: history.slice(-200), inputs, layers, school, speed: cars.reduce((a, c) => a + c.v, 0) / CARS });
+  const pack = n => n.W.map(w => Array.from(w, v => +v.toPrecision(6)));
+  const save = () => ({ format: 1, inputs, layers, updates, school, noise: ls, scale: { n: norm.n, mean: [...norm.mean], sq: [...norm.sq] }, spread: { ...spread }, drive: pack(pi), judge: pack(vf) });
+  function restore(s) {
+    const fail = m => { throw new PlayerError('build_brain', m); }, nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
+    if (!s || s.format !== 1) fail('This is not a CarMind brain file'); if (s.inputs !== inputs || String(s.layers) !== String(layers)) fail(`This brain has ${s.inputs} inputs and layers [${s.layers}], but the code makes ${inputs} inputs and [${layers}]`);
+    newBrain(); for (const [net, w] of [[pi, s.drive], ...(s.judge ? [[vf, s.judge]] : [])]) if (!Array.isArray(w) || !net.W.every((x, l) => nums(w[l], x.length))) fail('The brain file is damaged');
+    if (!s.scale || !nums(s.scale.mean, inputs) || !nums(s.scale.sq, inputs) || !(s.scale.n >= 0) || !nums(s.noise, OUT) || !s.spread || !nums([s.spread.n, s.spread.mean, s.spread.sq], 3)) fail('The brain file is damaged');
+    pi.W.forEach((x, l) => x.set(s.drive[l])); if (s.judge) vf.W.forEach((x, l) => x.set(s.judge[l])); for (const l of LEVELS) school[l.id] = +(s.school || {})[l.id] || 0; ls = s.noise.slice(); norm = { n: s.scale.n, mean: Float64Array.from(s.scale.mean), sq: Float64Array.from(s.scale.sq) }; spread = { n: s.spread.n, mean: s.spread.mean, sq: s.spread.sq }; updates = +s.updates || 0;
+  }
+  function race(id) { // referee: one car, no randomness, from the start line; seconds for a flying lap or null
+    const c = newCar(id); while (c.t < MAX_STEPS) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, [m[0], m[1]]); if (c.crashed) return null; if (c.didLap) return +c.lap.toFixed(2); } return null;
+  }
+  const grades = () => Object.fromEntries(LEVELS.filter(l => school[l.id]).map(l => [l.id, race(l.id)])); // how today's brain does where it has trained
+  function trace(id, laps) { // the whole race of one car, recorded so that many cars can be replayed together
+    const c = newCar(id), path = [c.x, c.y, c.h]; let time = null;
+    while (c.t < 6000 && !c.crashed && time === null) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, [m[0], m[1]]); path.push(c.x, c.y, c.h); if (c.passed >= c.gates * laps) time = +(c.t * DT).toFixed(2); }
+    return { path: Float32Array.from(path), time, gates: c.passed, crashed: c.crashed };
+  }
+
+  // ---------- a brain to share: the network plus the three functions it cannot drive without.
+  // Those are scrambled, not encrypted: it stops peeking, not a determined person. reward, build_brain and update_weight are never included.
+  const NEEDED = ['map_inputs', 'drive', 'activation'];
+  const scramble = t => { let b = ''; for (const c of new TextEncoder().encode(t)) b += String.fromCharCode(c ^ 90); return btoa(b); };
+  const unscramble = t => new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0) ^ 90));
+  const toBrain = (name, files, s) => JSON.stringify({ carmind: 'brain', format: 1, name, inputs: s.inputs, layers: s.layers, network: s.drive, scale: s.scale, senses: scramble(JSON.stringify(NEEDED.map(f => files[f]))) });
+  function fromBrain(text) {
+    let d, code; try { d = JSON.parse(text); } catch { d = null; }
+    if (!d || d.carmind !== 'brain') throw new Error('This is not a CarMind brain');
+    try { code = JSON.parse(unscramble(d.senses)); if (code.length !== 3 || code.some(c => typeof c !== 'string') || !Array.isArray(d.layers)) throw 0; } catch { throw new Error('This brain file is damaged'); }
+    const files = { reward: 'function reward() { return 0; }', update_weight: 'function update_weight(w) { return w; }', build_brain: `function build_brain() { return ${JSON.stringify(d.layers.map(Number))}; }` }; NEEDED.forEach((f, k) => { files[f] = code[k]; });
+    return { name: String(d.name || 'unnamed').slice(0, 24), files, brain: { format: 1, inputs: d.inputs, layers: d.layers, noise: [0, 0], scale: d.scale, spread: { n: 0, mean: 0, sq: 0 }, drive: d.network } };
+  }
+
+  // ---------- a project to keep: all the player's code, then the trained brain on the last line
+  const toFile = (name, files, brain) => [`//# car ${name}`, ...FILES.map(f => `//# ${f}\n${files[f].trim()}\n`), `//# brain ${JSON.stringify(brain)}`, ''].join('\n');
+  function fromFile(text) {
+    const files = {}; let name = 'unnamed', brain = null, now = null;
+    for (const line of String(text).split(/\r?\n/)) { const m = /^\/\/# (\w+) ?(.*)$/.exec(line); if (!m) { if (now) files[now].push(line); } else if (m[1] === 'car') name = m[2].slice(0, 24); else if (m[1] === 'brain') { try { brain = JSON.parse(m[2]); } catch { throw new Error('The brain in this file is damaged'); } now = null; } else if (FILES.includes(m[1])) files[now = m[1]] = []; }
+    for (const f of FILES) { if (!files[f]) throw new Error(`This is not a CarMind project: ${f} is missing`); files[f] = files[f].join('\n').trim(); }
+    return { name, files, brain };
+  }
+  return { trace, grades, toBrain, fromBrain, toFile, fromFile, LEVELS, FILES, N, compile, newBrain, setLevels, setWatch: id => { watch = id; }, step, learn, handStart, handStep, frame, info, save, restore, race, hasBrain: () => !!pi, PlayerError };
+}
+if (typeof module !== 'undefined') module.exports = CarMind;

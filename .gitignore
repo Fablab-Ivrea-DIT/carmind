@@ -1,0 +1,5 @@
+prototype/shots/
+node_modules/
+.env
+.claude/settings.local.json
+spikes/tracks/*.geojson
