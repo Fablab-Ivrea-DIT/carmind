@@ -22,7 +22,8 @@ function CarMind(TRACKS) {
     const around = q.reduce((sum, p, i) => { const b = q[(i + 1) % q.length]; return sum + Math.hypot(b[0] - p[0], b[1] - p[1]); }, 0); let points = 512; while (around / points > 2.6) points *= 2; const N = L.n = points; // a point at least every 2.6 metres
     const M = 2 * N; q = even(q, N); if (D.path) for (let k = 0; k < 6; k++) q = q.map((p, i) => [0, 1].map(d => (q[(i + N - 1) % N][d] + 2 * p[d] + q[(i + 1) % N][d]) / 4)); q = even(q, M);
     const flat = q.total, ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, line = [];
-    const height = m => { if (D.hills) return D.hills.middle - D.hills.size * Math.cos(m / flat * 2 * Math.PI * D.hills.count); if (!D.height) return 0; m = (m + flat) % flat; const z = [...D.height, [flat, D.height[0][1]]]; let k = 0; while (z[k + 1][0] < m) k++; return z[k][1] + (z[k + 1][1] - z[k][1]) * (m - z[k][0]) / (z[k + 1][0] - z[k][0]); };
+    const z = D.height && [...D.height, [flat, D.height[0][1]]]; // the heights, closed into a loop. A mountain has hundreds, so we look for the right one by halves
+    const height = m => { if (D.hills) return D.hills.middle - D.hills.size * Math.cos(m / flat * 2 * Math.PI * D.hills.count); if (!z) return 0; m = (m + flat) % flat; let k = 0, end = z.length - 1; while (end - k > 1) { const mid = (k + end) >> 1; if (z[mid][0] < m) k = mid; else end = mid; } return z[k][1] + (z[k + 1][1] - z[k][1]) * (m - z[k][0]) / (z[k + 1][0] - z[k][0]); };
     const soft = m => { let t = 0; for (let k = -4; k <= 4; k++) t += height(m + k); return t / 9; }; // round off the corners of the height profile
     for (let i = 0; i < M; i++) { // points: x, y, z, side x, side y, side z, metres on the flat plan
       const m = i / M * flat, a = q[(i + M - 1) % M], b = q[(i + 1) % M], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, 0], S = [-t[1], t[0], 0]; let off = 0;
