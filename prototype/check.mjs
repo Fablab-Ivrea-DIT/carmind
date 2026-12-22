@@ -12,7 +12,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 let failed = 0;
 const ok = (name, pass, extra = '') => { if (!pass) failed++; console.log(pass ? 'ok  ' : 'FAIL', name, extra); };
 try {
-  const port = await new Promise((res, rej) => { let b = ''; chrome.stderr.on('data', d => { b += d; const m = b.match(/127\.0\.0\.1:(\d+)/); if (m) res(m[1]); }); chrome.on('error', rej); setTimeout(() => rej(new Error('Chrome did not start: ' + b)), 15000); });
+  const port = await new Promise((res, rej) => { let b = ''; chrome.stderr.on('data', d => { b += d; const m = b.match(/127\.0\.0\.1:(\d+)/); if (m) res(m[1]); }); chrome.on('error', rej); setTimeout(() => rej(new Error('Chrome did not start: ' + b)), 60000); });
   const page = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json(); // a tab of our own: Edge opens some that close by themselves
   const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
   let id = 0; const pending = {}, errors = [], requests = [], blocked = [];
