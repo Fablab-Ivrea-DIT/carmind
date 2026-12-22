@@ -1,0 +1,9 @@
+{
+  "name": "Giri della morte",
+  "hint": "Chi va piano cade dal soffitto",
+  "order": 12,
+  "width": 8,
+  "oval": {"straight": 170, "radius": 34},
+  "height": [[0, 3]],
+  "loops": [[90, 13], [365, 16]]
+}

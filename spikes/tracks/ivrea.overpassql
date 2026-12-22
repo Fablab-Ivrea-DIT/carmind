@@ -1,0 +1,24 @@
+[out:json][timeout:90][bbox:45.4530,7.8600,45.4740,7.8880];
+(
+  way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|service)(_link)?$"];
+  way["highway"]["tunnel"];
+  way["highway"]["maxheight"];
+  way["building"];
+  relation["building"];
+  nwr["historic"="castle"];
+  node["highway"~"^(crossing|traffic_signals|stop|give_way|mini_roundabout|street_lamp|bus_stop)$"];
+  node["traffic_calming"];
+  way["traffic_calming"];
+  node["natural"="tree"];
+  way["waterway"];
+  way["natural"="water"];
+  relation["natural"="water"];
+  way["leisure"~"^(park|garden)$"];
+  way["railway"="rail"];
+  nwr["name"~"officin|fablab|olivetti",i];
+  nwr["amenity"~"^(place_of_worship|townhall|theatre)$"]["name"];
+  nwr["tourism"~"^(museum|attraction)$"]["name"];
+  nwr["historic"]["name"];
+  nwr["railway"="station"]["name"];
+);
+out geom;

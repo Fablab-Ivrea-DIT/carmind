@@ -1,0 +1,9 @@
+{
+  "name": "Il grande salto",
+  "hint": "Qui servono i propulsori",
+  "order": 11,
+  "width": 12,
+  "oval": {"straight": 170, "radius": 32},
+  "height": [[0, 7]],
+  "holes": [[85, 121], [365, 403]]
+}

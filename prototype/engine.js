@@ -1,75 +1,91 @@
 // CarMind engine: tracks, cars, player code and PPO. No page access, so it runs in a Web Worker and in Node.
 // Everything lives in one function so the page can hand its source to a Worker even when opened from disk.
-function CarMind() {
-  const N = 512, DT = 0.05, MAX_STEPS = 2400, OUT = 3, VIEW = 40, G = 10, LIFT = 16.5;
+// TRACKS is the list of files in tracks/, collected in catalog.js. They are only data: tracks/README.md explains every value.
+function CarMind(TRACKS) {
+  const DT = 0.05, OUT = 3, VIEW = 40, G = 10, LIFT = 16.5, TOP = 1.5; // TOP = how high a car is
   const CARS = 64, T = 128, B = CARS * T, MB = 512, EPOCHS = 6, GAMMA = 0.99, LAMBDA = 0.95, CLIP = 0.2, ENTROPY = 0.003;
   const FILES = ['map_inputs', 'reward', 'build_brain', 'drive', 'activation', 'update_weight'];
-  const LEVELS = [
-    { id: 'circle', name: '1. Cerchio', hint: 'Impara a sterzare', r: () => 52 },
-    { id: 'curvy', name: '2. Curve', hint: 'Impara a frenare', r: a => 60 + 14 * Math.sin(3 * a) + 7 * Math.sin(5 * a + 1) },
-    { id: 'clover', name: '3. Quadrifoglio', hint: 'Curve a destra e a sinistra', r: a => 56 + 15 * Math.cos(4 * a) },
-    { id: 'hourglass', name: '4. Clessidra', hint: 'Quattro strettoie', base: 6.5, width: [[0.13, 2.2, 0.025], [0.38, 2, 0.03], [0.63, 2.2, 0.025], [0.88, 1.8, 0.035]], r: a => 62 + 13 * Math.sin(2 * a + 1) + 6 * Math.sin(5 * a) },
-    // Real circuits, shrunk and simplified by spikes/tracks/fit.py from github.com/bacinger/f1-circuits (MIT licence)
-    { id: 'monza', name: '5. Monza', hint: 'A tutto gas, poi strettoie', base: 6, chokes: 3, tight: 2.4, path: [-65.1,-6.4,-60.4,-8.5,-55.7,-10.7,-51.0,-13.0,-46.3,-15.2,-41.6,-17.4,-36.9,-19.6,-32.2,-21.8,-27.5,-24.0,-22.7,-26.2,-18.0,-28.4,-13.3,-30.6,-8.6,-32.8,-3.8,-34.8,1.2,-35.1,6.2,-35.3,10.1,-38.7,13.9,-42.2,18.2,-45.2,22.8,-47.6,27.4,-49.9,32.1,-52.1,37.0,-54.0,42.0,-55.3,47.2,-55.7,52.4,-55.4,57.5,-54.2,62.3,-52.4,66.9,-49.9,71.2,-47.0,75.1,-43.5,78.6,-39.7,81.7,-35.5,84.7,-31.3,87.7,-27.0,90.7,-22.8,93.6,-18.5,96.5,-14.1,99.4,-9.8,102.2,-5.5,105.4,-1.3,110.0,0.9,114.4,3.5,118.1,7.2,122.0,10.7,125.9,14.1,129.8,17.6,133.7,21.0,137.3,24.7,139.4,29.4,138.6,34.4,135.3,38.4,131.1,41.5,126.9,44.5,122.7,47.5,118.4,50.5,114.0,53.2,108.9,53.2,104.3,50.8,99.9,48.1,95.4,45.4,91.0,42.7,86.5,40.0,82.0,37.4,77.6,34.7,73.0,32.2,68.2,30.1,63.4,28.3,58.5,26.6,53.6,24.8,48.6,23.2,43.7,21.5,38.7,19.9,33.8,18.3,28.9,16.6,24.0,15.0,19.0,13.3,14.1,11.6,9.2,10.0,4.2,8.3,-0.8,7.2,-5.8,8.4,-10.4,10.8,-15.6,11.4,-20.7,10.6,-25.8,10.7,-30.7,12.5,-35.5,14.5,-40.3,16.6,-45.1,18.7,-49.8,20.8,-54.6,22.9,-59.3,25.0,-64.1,27.2,-68.8,29.3,-73.5,31.4,-78.3,33.5,-83.0,35.6,-87.8,37.8,-92.5,39.9,-97.3,42.0,-102.0,44.1,-106.8,46.3,-111.5,48.4,-116.3,50.5,-121.0,52.6,-125.8,54.6,-131.0,55.3,-135.7,53.4,-138.7,49.2,-139.7,44.2,-138.9,39.0,-136.8,34.3,-133.7,30.2,-129.9,26.6,-125.6,23.6,-121.2,20.9,-116.8,18.2,-112.3,15.5,-107.8,12.9,-103.2,10.6,-98.4,8.4,-93.7,6.2,-89.0,4.1,-84.2,2.0,-79.5,-0.1,-74.7,-2.2,-69.9,-4.3] },
-    { id: 'spa', name: '6. Spa', hint: 'Lunga, e la larghezza cambia sempre', base: 5, chokes: 6, tight: 2.1, path: [111.4,-68.4,117.4,-71.0,123.9,-70.7,127.9,-65.7,127.8,-59.2,125.5,-53.0,122.3,-47.3,118.6,-41.8,114.7,-36.5,110.6,-31.3,106.5,-26.2,102.3,-21.0,98.2,-15.9,94.0,-10.8,89.7,-5.8,85.1,-1.0,80.3,3.5,75.2,7.7,70.0,11.7,64.7,15.6,59.4,19.6,54.2,23.6,49.0,27.7,43.8,31.7,38.4,35.6,33.0,39.3,27.4,42.8,21.7,46.1,15.8,49.2,9.9,52.1,4.0,55.0,-2.0,57.8,-7.9,60.6,-13.9,63.4,-19.9,66.2,-25.9,69.0,-31.8,71.8,-37.8,74.6,-43.9,77.3,-50.0,79.8,-56.2,82.0,-62.5,83.8,-69.0,85.1,-75.5,85.8,-82.1,86.0,-88.7,85.8,-95.3,85.0,-101.7,83.5,-107.8,81.1,-113.5,77.8,-118.4,73.4,-121.8,67.8,-121.2,61.4,-116.1,57.6,-109.6,56.4,-103.0,55.7,-96.5,54.6,-90.2,52.9,-83.9,50.7,-77.8,48.4,-71.6,45.9,-65.6,43.3,-59.7,40.3,-54.2,36.7,-49.4,32.1,-46.0,26.5,-44.6,20.1,-45.4,13.6,-48.3,7.7,-52.8,2.9,-58.2,-0.9,-64.2,-3.7,-70.3,-6.1,-76.6,-8.2,-82.8,-10.4,-88.8,-13.2,-94.3,-16.8,-99.1,-21.3,-103.2,-26.5,-106.8,-32.0,-110.5,-37.5,-114.5,-42.7,-118.9,-47.6,-123.4,-52.5,-127.2,-57.8,-129.6,-63.9,-129.5,-70.5,-126.6,-76.4,-121.6,-80.6,-115.4,-82.7,-108.8,-83.1,-102.3,-81.9,-96.1,-79.7,-90.2,-76.8,-84.7,-73.2,-79.4,-69.2,-74.5,-64.8,-69.8,-60.2,-65.3,-55.3,-60.9,-50.4,-56.5,-45.6,-51.8,-40.9,-46.9,-36.5,-41.6,-32.6,-35.9,-29.3,-29.8,-26.6,-23.6,-24.5,-17.1,-23.2,-10.5,-22.7,-4.0,-23.1,2.5,-24.3,8.8,-26.2,15.0,-28.6,21.0,-31.3,27.0,-34.0,33.1,-36.5,39.3,-38.9,45.6,-40.8,52.0,-42.4,58.5,-43.6,65.0,-44.7,71.4,-46.0,77.8,-47.8,83.9,-50.2,89.7,-53.3,95.3,-56.9,100.6,-60.8,105.9,-64.7] },
-    { id: 'interlagos', name: '7. Interlagos', hint: 'Curve strette e nove strettoie', base: 4.5, chokes: 9, tight: 1.8, path: [-69.2,-48.0,-76.4,-44.5,-83.6,-40.9,-90.8,-37.3,-98.0,-33.7,-105.1,-30.1,-112.3,-26.4,-119.3,-22.5,-125.7,-17.7,-130.7,-11.4,-132.5,-3.7,-131.0,4.1,-128.2,11.7,-126.1,19.4,-125.2,27.4,-124.7,35.4,-123.7,43.4,-121.2,51.0,-117.2,57.9,-111.7,63.8,-105.1,68.4,-97.8,71.6,-90.0,73.8,-82.1,75.1,-74.1,76.0,-66.1,76.6,-58.1,77.1,-50.1,77.5,-42.1,77.9,-34.0,78.2,-26.0,78.5,-18.0,78.8,-10.0,79.1,-1.9,79.4,6.1,79.7,14.1,80.1,22.2,80.5,30.2,80.8,38.2,81.2,46.2,81.6,54.3,81.7,62.3,81.3,70.1,79.5,76.8,75.2,81.1,68.5,82.9,60.7,82.7,52.7,81.0,44.8,77.8,37.5,73.1,31.0,67.3,25.5,60.6,21.0,53.6,17.1,46.4,13.6,39.1,10.2,31.7,7.0,24.4,3.8,17.0,0.5,9.7,-2.8,2.4,-6.2,-4.7,-10.0,-11.2,-14.6,-16.7,-20.4,-20.3,-27.6,-21.2,-35.5,-19.5,-43.3,-15.3,-50.1,-9.4,-55.5,-2.4,-59.4,5.3,-61.6,13.3,-60.9,19.6,-56.1,23.8,-49.3,28.7,-43.0,36.2,-40.9,43.6,-43.8,49.7,-49.0,55.5,-54.6,61.8,-59.5,69.3,-62.4,76.4,-59.7,77.6,-52.0,75.1,-44.4,72.2,-36.9,70.6,-29.1,71.2,-21.1,74.2,-13.7,79.1,-7.4,85.5,-2.5,92.6,1.3,100.0,4.4,107.6,7.0,115.4,8.7,123.4,8.6,130.6,5.2,135.3,-1.2,137.4,-9.0,137.7,-17.0,136.7,-24.9,134.5,-32.7,131.4,-40.1,127.6,-47.2,123.3,-53.9,118.4,-60.2,112.8,-66.1,106.6,-71.2,99.7,-75.3,92.3,-78.3,84.5,-80.2,76.5,-81.2,68.5,-81.7,60.5,-81.9,52.5,-82.0,44.4,-82.1,36.4,-82.1,28.4,-82.2,20.3,-81.9,12.3,-81.2,4.4,-79.9,-3.4,-77.8,-11.0,-75.2,-18.4,-72.1,-25.7,-68.8,-33.0,-65.4,-40.2,-62.0,-47.5,-58.5,-54.7,-55.0,-62.0,-51.5] },
-    // 3D tracks. Distances are metres from the start line: z = height profile, holes = [from, to], rocks = [where, side, size], loops = [where, radius]
-    { id: 'hills', name: '8. Colline', hint: 'Troppo veloce in cima e si vola', r: a => 62 + 9 * Math.sin(3 * a), wave: [7, 5, 5] },
-    { id: 'slalom', name: '9. Slalom', hint: 'Massi sulla strada', base: 6.5, oval: [70, 32], rocks: [[45, -3, 1.6], [75, 3, 1.6], [105, -2.5, 1.8], [135, 2.5, 1.8], [190, 0, 1.6], [285, 3, 1.6], [310, -3, 1.6], [335, 3, 1.6], [360, -3, 1.6], [430, 0, 2]] },
-    { id: 'gap', name: '10. Il buco', hint: 'Rampa e buco: basta la velocità', oval: [75, 32], z: [[0, 4], [62, 4], [84, 8], [100, 5], [130, 4], [310, 4], [332, 8], [350, 5], [385, 4]], holes: [[84, 97], [332, 347]] },
-    { id: 'leap', name: '11. Il grande salto', hint: 'Qui servono i propulsori', oval: [85, 32], z: [[0, 7]], holes: [[85, 121], [365, 403]] },
-    { id: 'loop', name: '12. Giri della morte', hint: 'Chi va piano cade dal soffitto', base: 4, oval: [85, 34], z: [[0, 3]], loops: [[90, 13], [365, 16]] },
-    { id: 'chaos', name: '13. Caos', hint: 'Tutto insieme', base: 4.2, oval: [120, 36], z: [[0, 5], [30, 5], [50, 9], [75, 4], [285, 5], [400, 5], [425, 11], [470, 5], [530, 5]], loops: [[125, 11], [570, 13]], holes: [[205, 219], [426, 456]], rocks: [[185, 0, 1.3], [275, -2, 1.3], [300, 2, 1.3], [325, -2, 1.3], [500, 1.8, 1.3], [520, -1.8, 1.3], [650, 0, 1.2]] },
-  ];
-  // ---------- a track is a ribbon in space: at each of N points a position, forward (T), right (S), up (U), a width, and how it bends
+  const LEVELS = TRACKS.map((data, k) => ({ id: data.id, name: `${k + 1}. ${data.name}`, hint: data.hint, data }));
+  // ---------- a track is a ribbon in space: at each of its points (L.n of them) a position, forward (T), right (S), up (U), a width, and how it bends
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], unitv = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   function even(q, n) { // the same closed line, as n evenly spaced points; extra numbers in each point are carried along
     const at = [0]; q.forEach((p, i) => { const b = q[(i + 1) % q.length]; at.push(at[i] + Math.hypot(b[0] - p[0], b[1] - p[1], (b[2] || 0) - (p[2] || 0))); }); let k = 0;
     const out = Array.from({ length: n }, (_, i) => { const d = i / n * at[q.length]; while (at[k + 1] < d) k++; const u = (d - at[k]) / (at[k + 1] - at[k] || 1), a = q[k], b = q[(k + 1) % q.length], last = k === q.length - 1; return a.map((v, j) => j === 6 && last ? v : v + (b[j] - v) * u); }); out.total = at[q.length]; return out;
   }
-  const ovalLine = ([a, r]) => [...Array.from({ length: 100 }, (_, i) => [-a + 2 * a * i / 100, r]), ...Array.from({ length: 100 }, (_, i) => { const t = Math.PI / 2 - Math.PI * i / 100; return [a + r * Math.cos(t), r * Math.sin(t)]; }), ...Array.from({ length: 100 }, (_, i) => [a - 2 * a * i / 100, -r]), ...Array.from({ length: 100 }, (_, i) => { const t = -Math.PI / 2 - Math.PI * i / 100; return [-a + r * Math.cos(t), r * Math.sin(t)]; })];
+  const ovalLine = ({ straight, radius: r }) => { const a = straight / 2; return [...Array.from({ length: 100 }, (_, i) => [-a + 2 * a * i / 100, r]), ...Array.from({ length: 100 }, (_, i) => { const t = Math.PI / 2 - Math.PI * i / 100; return [a + r * Math.cos(t), r * Math.sin(t)]; }), ...Array.from({ length: 100 }, (_, i) => [a - 2 * a * i / 100, -r]), ...Array.from({ length: 100 }, (_, i) => { const t = -Math.PI / 2 - Math.PI * i / 100; return [-a + r * Math.cos(t), r * Math.sin(t)]; })]; };
+  const roundLine = ({ radius, waves = [] }) => Array.from({ length: 1024 }, (_, i) => { const a = i / 512 * Math.PI, r = waves.reduce((r, [size, count, shift]) => r + size * Math.sin(count * a + shift), radius); return [r * Math.cos(a), r * Math.sin(a)]; });
+  const inside = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   for (const L of LEVELS) {
-    let q = L.oval ? ovalLine(L.oval) : L.r ? Array.from({ length: 2 * N }, (_, i) => { const a = i / N * Math.PI, r = L.r(a); return [r * Math.cos(a), r * Math.sin(a)]; }) : L.path.flatMap((v, i, all) => i % 2 ? [] : [[v, all[i + 1]]]);
-    const M = 2 * N; q = even(q, N); if (L.path) for (let k = 0; k < 6; k++) q = q.map((p, i) => [0, 1].map(d => (q[(i + N - 1) % N][d] + 2 * p[d] + q[(i + 1) % N][d]) / 4)); q = even(q, M);
+    const D = L.data, loops = D.loops || []; let q = D.oval ? ovalLine(D.oval) : D.round ? roundLine(D.round) : D.path;
+    const around = q.reduce((sum, p, i) => { const b = q[(i + 1) % q.length]; return sum + Math.hypot(b[0] - p[0], b[1] - p[1]); }, 0); let points = 512; while (around / points > 2.6) points *= 2; const N = L.n = points; // a point at least every 2.6 metres
+    const M = 2 * N; q = even(q, N); if (D.path) for (let k = 0; k < 6; k++) q = q.map((p, i) => [0, 1].map(d => (q[(i + N - 1) % N][d] + 2 * p[d] + q[(i + 1) % N][d]) / 4)); q = even(q, M);
     const flat = q.total, ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, line = [];
-    const height = m => { if (L.wave) return L.wave[0] - L.wave[1] * Math.cos(m / flat * 2 * Math.PI * L.wave[2]); if (!L.z) return 0; m = (m + flat) % flat; const z = [...L.z, [flat, L.z[0][1]]]; let k = 0; while (z[k + 1][0] < m) k++; return z[k][1] + (z[k + 1][1] - z[k][1]) * (m - z[k][0]) / (z[k + 1][0] - z[k][0]); };
+    const height = m => { if (D.hills) return D.hills.middle - D.hills.size * Math.cos(m / flat * 2 * Math.PI * D.hills.count); if (!D.height) return 0; m = (m + flat) % flat; const z = [...D.height, [flat, D.height[0][1]]]; let k = 0; while (z[k + 1][0] < m) k++; return z[k][1] + (z[k + 1][1] - z[k][1]) * (m - z[k][0]) / (z[k + 1][0] - z[k][0]); };
     const soft = m => { let t = 0; for (let k = -4; k <= 4; k++) t += height(m + k); return t / 9; }; // round off the corners of the height profile
     for (let i = 0; i < M; i++) { // points: x, y, z, side x, side y, side z, metres on the flat plan
       const m = i / M * flat, a = q[(i + M - 1) % M], b = q[(i + 1) % M], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, 0], S = [-t[1], t[0], 0]; let off = 0;
-      for (const [w] of L.loops || []) if (Math.abs(m - w) < 45) off += m < w ? -5 * ease((m - w + 45) / 45) : 5 * (1 - ease((m - w) / 45)); // step aside, so a loop does not end where it began
+      for (const [w] of loops) if (Math.abs(m - w) < 45) off += m < w ? -5 * ease((m - w + 45) / 45) : 5 * (1 - ease((m - w) / 45)); // step aside, so a loop does not end where it began
       const p = add([q[i][0], q[i][1], soft(m)], S, off); line.push([...p, ...S, m]);
-      for (const [w, R] of L.loops || []) if (m <= w && m + flat / M > w) for (let k = 1; k < 60; k++) { const h = k / 60 * 2 * Math.PI, o = -5 + 10 * ease(k / 60); line.push([...add(add(add([q[i][0], q[i][1], soft(m)], S, o), t, R * Math.sin(h)), [0, 0, 1], R * (1 - Math.cos(h))), ...S, m + 0.001 * k]); }
+      for (const [w, R] of loops) if (m <= w && m + flat / M > w) for (let k = 1; k < 60; k++) { const h = k / 60 * 2 * Math.PI, o = -5 + 10 * ease(k / 60); line.push([...add(add(add([q[i][0], q[i][1], soft(m)], S, o), t, R * Math.sin(h)), [0, 0, 1], R * (1 - Math.cos(h))), ...S, m + 0.001 * k]); }
     }
-    const e = even(line, N), len = e.total; L.length = len; L.step = len / N; L.pts = e.map(v => v.slice(0, 3)); L.reach = Math.max(...L.pts.map(p => Math.hypot(p[0], p[1]))); L.solid3d = !!(L.wave || L.z || L.loops);
+    const e = even(line, N), len = e.total; L.length = len; L.step = len / N; L.pts = e.map(v => v.slice(0, 3)); L.reach = Math.max(...L.pts.map(p => Math.hypot(p[0], p[1]))); L.solid3d = !!(D.hills || D.height || D.loops);
     L.T = L.pts.map((p, i) => unitv(add(L.pts[(i + 1) % N], L.pts[(i + N - 1) % N], -1))); L.S = e.map((v, i) => { const S = v.slice(3, 6); return unitv(add(S, L.T[i], -dot(S, L.T[i]))); }); L.U = L.T.map((t, i) => cross(t, L.S[i]));
     const turn = i => add(L.T[(i + 1) % N], L.T[(i + N - 1) % N], -1); L.bend = L.pts.map((_, i) => dot(turn(i), L.S[i]) / (2 * L.step)); L.lift = L.pts.map((_, i) => dot(turn(i), L.U[i]) / (2 * L.step));
     const plan = e.map(v => v[6]), find = m => { const k = plan.findIndex(v => v >= m); return (k < 0 ? 0 : k) * L.step; };
-    L.hole = plan.map(m => (L.holes || []).some(([a, b]) => m > a && m < b)); L.rock = (L.rocks || []).map(([m, d, size]) => ({ s: find(m), d, r: size, high: 2.4 }));
+    L.hole = plan.map(m => (D.holes || []).some(([a, b]) => m > a && m < b)); L.rock = (D.rocks || []).map(([m, d, size]) => ({ s: find(m), d, r: size, high: 2.4 }));
     L.gaps = []; L.hole.forEach((h, i) => { if (h && !L.hole[(i + N - 1) % N]) { let k = 0; while (L.hole[(i + k) % N]) k++; L.gaps.push({ s: i * L.step, size: k * L.step }); } }); // every hole: where it starts and how long it is
+    L.bumps = (D.bumps || []).map(m => ({ s: find(m) })); L.limit = Math.max(2400, Math.round(len / 9 / DT)); // moments a car gets: enough for a lap at 9 metres per second
+    // half of the width at every point. narrow = [where along the lap from 0 to 1, how wide, how long]
+    const base = L.base = (D.width || 12) / 2;
+    L.half = Float64Array.from({ length: N }, (_, i) => (D.narrow || []).reduce((h, [at, wide, long]) => { let d = Math.abs(i / N - at); d = Math.min(d, 1 - d) / long; return Math.min(h, base - (base - wide / 2) * Math.exp(-d * d * d * d)); }, base));
     L.gates = Math.max(16, Math.round(len / 32)); L.gateAt = Array.from({ length: L.gates }, (_, k) => Math.round(k * N / L.gates) % N);
-    // half of the width at every point: [where along the lap, how narrow, how long]
-    const squeeze = L.width || Array.from({ length: L.chokes || 0 }, (_, k) => [(k + 0.6) / L.chokes, L.tight + (k % 3) * 0.35, 0.012 + (k % 2) * 0.008]), base = L.base || 6;
-    L.half = Float64Array.from({ length: N }, (_, i) => squeeze.reduce((h, [at, tight, long]) => { let d = Math.abs(i / N - at); d = Math.min(d, 1 - d) / long; return Math.min(h, base - (base - tight) * Math.exp(-d * d * d * d)); }, base));
+    const LATE = ['tall', 'low', 'rows', 'across', 'gateSpan', 'goals']; for (const k of LATE) Object.defineProperty(L, k, { configurable: true, get() { for (const x of LATE) delete L[x]; survey(L); return L[k]; } }); // slow to work out on a big map, so only when somebody uses the track
   }
+  function survey(L) {
+    const D = L.data, len = L.length, base = L.base;
+    // buildings on the road, as two tables: one row per metre along the road, one cell per half metre across. tall = the top of the building there, low = where it starts, above zero in a passage
+    L.tall = L.low = null; L.rows = L.across = 0; const solids = [...(D.buildings || []), ...(D.landmarks || [])];
+    if (solids.length) {
+      const rows = L.rows = Math.ceil(len), across = L.across = Math.ceil(4 * base), box = b => { const x = b.map(p => p[0]), y = b.map(p => p[1]); return [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)]; }, all = solids.map(b => ({ ...b, box: box(b.outline) })), ways = (D.passages || []).map(p => ({ ...p, box: box(p.path) }));
+      const close = (x, y, by) => ({ box: b }) => x > b[0] - by && x < b[1] + by && y > b[2] - by && y < b[3] + by; L.tall = new Float32Array(rows * across); L.low = new Float32Array(rows * across);
+      for (let r = 0; r < rows; r++) {
+        const s = (r + 0.5) / rows * len, [x, y] = place(L, s, 0), near = all.filter(close(x, y, base + 2)), under = near.length ? ways.filter(close(x, y, base + 9)) : [];
+        if (near.length) for (let c = 0; c < across; c++) {
+          const p = place(L, s, (c + 0.5) / 2 - base), k = r * across + c; for (const b of near) if (inside(p[0], p[1], b.outline)) { const from = b.from || 0; L.low[k] = L.tall[k] ? Math.min(L.low[k], from) : from; L.tall[k] = Math.max(L.tall[k], b.height); }
+          if (L.tall[k]) for (const w of under) if (toLine(p, w.path) < w.width / 2) L.low[k] = Math.max(L.low[k], w.height);
+        }
+      }
+    }
+    // gates fill the widest free part of the road, and the goal is the middle of it: never inside a building
+    L.gateSpan = L.gateAt.map(i => { const h = L.half[i]; if (!L.tall) return [-h, h]; let best = [0, 0], from = -h; for (let d = -h; d <= h + 0.25; d += 0.25) if (d > h || bumpsInto(L, i * L.step, d, 0)) { const end = Math.min(d, h); if (end - from > best[1] - best[0]) best = [from, end]; from = d + 0.25; } return best; });
+    L.goals = L.gateAt.map((i, k) => add(L.pts[i], L.S[i], (L.gateSpan[k][0] + L.gateSpan[k][1]) / 2));
+  }
+  function place(L, s, d) { const f = s / L.step, i = Math.floor(f) % L.n, j = (i + 1) % L.n, u = f - Math.floor(f), at = k => (L.pts[i][k] + L.S[i][k] * d) * (1 - u) + (L.pts[j][k] + L.S[j][k] * d) * u; return [at(0), at(1), at(2)]; }
+  function toLine(p, line) { let best = 1e9; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], x = b[0] - a[0], y = b[1] - a[1], u = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); best = Math.min(best, Math.hypot(a[0] + x * u - p[0], a[1] + y * u - p[1])); } return best; }
+  function solid(L, s, d, from, to) { // is there a piece of building here, between these two heights?
+    const c = Math.floor((d + L.base) * 2); if (c < 0 || c >= L.across) return false; let r = Math.floor(s / L.length * L.rows) % L.rows; if (r < 0) r += L.rows; const k = r * L.across + c; return L.tall[k] > 0 && from < L.tall[k] && to > L.low[k];
+  }
+  function bumpsInto(L, s, d, h) { if (!L.tall) return false; for (const w of [-0.7, 0, 0.7]) if (solid(L, s, d + w, h, h + TOP) || solid(L, s + 1, d + w, h, h + TOP)) return true; return false; } // would a car here, at this height, touch a building?
   const level = id => LEVELS.find(l => l.id === id);
   const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 
   // ---------- moving on the ribbon. A car knows s (metres along), d (metres right of the middle), phi (angle to the road), h (height above it)
-  const index = (L, s) => { const i = Math.floor(s / L.step) % N; return i < 0 ? i + N : i; };
+  const index = (L, s) => { const i = Math.floor(s / L.step) % L.n; return i < 0 ? i + L.n : i; };
   const apart = (L, a, b) => { let d = (a - b) % L.length; if (d > L.length / 2) d -= L.length; if (d < -L.length / 2) d += L.length; return d; };
   const EYE = 1, WALL = 1.8, SIGHT = 100;
-  function march(c, side, up, max) { // a laser from the car, metres until a wall, a rock or the road. It bends with the road, so "up" is measured from the road
+  function march(c, side, up, max) { // a laser from the car, metres until a wall, a building, a rock or the road. It bends with the road, so "up" is measured from the road
     const L = c.L, flat = Math.cos(up), climb = Math.sin(up); let s = c.s, d = c.d, a = c.phi + side, h = c.h + EYE;
     for (let m = 1; m <= max; m++) {
       const k = L.bend[index(L, s)], ds = Math.cos(a) * flat / Math.max(0.2, 1 - k * d); s += ds; d += Math.sin(a) * flat; a -= k * ds; h += climb;
       const j = index(L, s), out = Math.abs(d) > L.half[j]; if (!L.hole[j] && (out ? h > 0 && h < WALL : h <= 0)) return m;
       for (const o of L.rock) if (h > 0 && h < o.high && Math.abs(d - o.d) < o.r && Math.abs(apart(L, s, o.s)) < o.r) return m;
+      if (L.tall && h > 0 && solid(L, s, d, h, h)) return m;
     }
     return max;
   }
   const NOTHING = { far: SIGHT, size: 0, d: null };
-  function ahead(c, list, n) { // the holes or rocks in front of the car, closest first
+  function ahead(c, list, n) { // the holes, rocks or bumps in front of the car, closest first
     const L = c.L, found = []; for (const o of list) { const past = (c.s - o.s + L.length) % L.length; if (o.size && past < o.size) found.push({ far: 0, size: o.size - past }); else if (L.length - past < SIGHT) found.push({ far: L.length - past, size: o.size || 0, d: o.d }); }
     return found.sort((a, b) => a.far - b.far)[n] || NOTHING;
   }
@@ -78,30 +94,32 @@ function CarMind() {
     pose(c); return c;
   }
   function pose(c) { // from road coordinates to a place and a direction in space
-    const L = c.L, i = index(L, c.s), j = (i + 1) % N, f = c.s / L.step - Math.floor(c.s / L.step), mix = (a, b) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+    const L = c.L, i = index(L, c.s), j = (i + 1) % L.n, f = c.s / L.step - Math.floor(c.s / L.step), mix = (a, b) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
     const T = mix(L.T[i], L.T[j]), S = mix(L.S[i], L.S[j]), U = unitv(mix(L.U[i], L.U[j])); c.i = i; c.U = U; c.F = unitv(add(add([0, 0, 0], T, Math.cos(c.phi)), S, Math.sin(c.phi)));
     [c.x, c.y, c.z] = add(add(mix(L.pts[i], L.pts[j]), S, c.d), U, c.h);
   }
-  const goal = (c, n) => c.L.pts[c.L.gateAt[(c.gate + n) % c.L.gates]];
+  const goal = (c, n) => c.L.goals[(c.gate + n) % c.L.gates];
   const unit = v => Math.max(-1, Math.min(1, +v || 0));
-  const hitsRock = c => c.L.rock.some(o => c.h < o.high && Math.abs(c.d - o.d) < o.r + 0.7 && Math.abs(apart(c.L, c.s, o.s)) < o.r + 1);
+  const hitsRock = c => c.L.rock.some(o => c.h < o.high && Math.abs(c.d - o.d) < o.r + 0.7 && Math.abs(apart(c.L, c.s, o.s)) < o.r + 1) || bumpsInto(c.L, c.s, c.d, c.h);
+  const KICK = 0.12, CALM = 12; // a speed bump throws the car up by this much of its speed, but not below 12 metres per second
   function roll(c) {
     const L = c.L, n = Math.max(1, Math.ceil(c.v * DT)), dt = DT / n, cap = c.boost > 0 ? 42 : 30;
     for (let k = 0; k < n; k++) {
       const i = index(L, c.s), up = L.T[i][2] * Math.cos(c.phi) + L.S[i][2] * Math.sin(c.phi), push = (c.gas > 0 ? 12 : 20) * c.gas + 8 * c.boost;
       c.v += ((c.v > cap && push > 0 ? -6 : push) - G * up) * dt; c.v = Math.max(0, Math.min(48, c.v));
       const yaw = c.v > 0.1 ? c.steer * Math.min(c.v / 5, 14 / c.v) : 0, along = c.v * Math.cos(c.phi) / Math.max(0.2, 1 - L.bend[i] * c.d); // fast cars turn wide
-      c.phi += (yaw - L.bend[i] * along) * dt; c.d += c.v * Math.sin(c.phi) * dt; c.s += along * dt; if (c.s < 0) c.s += L.length; if (c.s >= L.length) c.s -= L.length;
+      c.phi += (yaw - L.bend[i] * along) * dt; c.d += c.v * Math.sin(c.phi) * dt; const was = c.s; c.s += along * dt; if (c.s < 0) c.s += L.length; if (c.s >= L.length) c.s -= L.length;
       const j = index(L, c.s); if (Math.abs(c.d) > L.half[j] || hitsRock(c)) { c.crashed = true; break; }
       const grip = G * L.U[j][2] + (c.v * Math.cos(c.phi)) ** 2 * L.lift[j] - LIFT * c.boost; // what presses the car on the road: gravity and bends, minus thrusters
       if (L.hole[j] || grip < 0) { pose(c); c.air = true; c.h = 0.02; c.vel = [c.F[0] * c.v, c.F[1] * c.v, c.F[2] * c.v]; return; }
+      if (c.v > CALM) for (const b of L.bumps) { const a = apart(L, b.s, was), z = apart(L, b.s, c.s); if (a > 0 !== z > 0 && Math.abs(a) < 3) { pose(c); c.air = true; c.h = 0.02; c.vel = add([c.F[0] * c.v, c.F[1] * c.v, c.F[2] * c.v], c.U, KICK * c.v); return; } }
     }
     pose(c);
   }
   function fly(c) {
     const L = c.L, push = c.boost * DT, turn = c.steer * 0.5 * DT, [vx, vy] = c.vel; let v = [vx - vy * turn, vy + vx * turn, c.vel[2] - G * DT];
     v = add(add(v, c.U, LIFT * push), c.F, 8 * push); c.vel = v; const p = add([c.x, c.y, c.z], v, DT), was = c.h; let best = 1e9, i = c.i;
-    for (let k = -40; k <= 70; k++) { const j = (c.i + k + N) % N, q = L.pts[j], e = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2; if (e < best) { best = e; i = j; } }
+    for (let k = -40; k <= 70; k++) { const j = (c.i + k + L.n) % L.n, q = L.pts[j], e = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2; if (e < best) { best = e; i = j; } }
     const rel = add(p, L.pts[i], -1), T = L.T[i], S = L.S[i]; c.i = i; c.s = (i * L.step + Math.max(-L.step, Math.min(L.step, dot(rel, T))) + L.length) % L.length; c.d = dot(rel, S); c.h = dot(rel, L.U[i]); c.phi = Math.atan2(dot(v, S), dot(v, T)); [c.x, c.y, c.z] = p;
     c.U = unitv(add(c.U, L.U[i], 0.15)); const F = add(v, c.U, -dot(v, c.U)); if (Math.hypot(...F) > 0.5) c.F = unitv(F); c.v = Math.hypot(...v);
     if (hitsRock(c) || p[2] < -0.3 || c.h < -6) { c.crashed = true; return; }
@@ -111,7 +129,7 @@ function CarMind() {
     const L = c.L, from = c.s; c.steer = unit(steer); c.gas = unit(gas); c.boost = c.fuel > 0 ? Math.max(0, unit(boost)) : 0; c.t++;
     c.fuel = Math.max(0, Math.min(1, c.fuel + (c.boost > 0 ? -0.7 * c.boost : c.air ? 0 : 0.2) * DT)); if (c.air) fly(c); else roll(c);
     c.progress = apart(L, c.s, from); c.hitGate = c.didLap = false;
-    if (!c.crashed && (c.i - L.gateAt[c.gate] + N) % N < N / 4) {
+    if (!c.crashed && (c.i - L.gateAt[c.gate] + L.n) % L.n < L.n / 4) {
       c.gate = (c.gate + 1) % L.gates; c.passed++; c.hitGate = true;
       if (c.passed === 1) c.lapFrom = c.t; else if ((c.passed - 1) % L.gates === 0) { c.didLap = true; c.lap = (c.t - c.lapFrom) * DT; c.lapFrom = c.t; }
     }
@@ -129,6 +147,7 @@ function CarMind() {
     goal_visible: (n = 0) => { const r = to(n), d = Math.max(1, Math.min(VIEW, Math.floor(Math.hypot(...r)))); return march(cur, bearing(r), 0, d) >= d; },
     hole_distance: (n = 0) => ahead(cur, cur.L.gaps, nth(n)).far, hole_size: (n = 0) => ahead(cur, cur.L.gaps, nth(n)).size,
     rock_distance: (n = 0) => ahead(cur, cur.L.rock, nth(n)).far, rock_side: (n = 0) => { const o = ahead(cur, cur.L.rock, nth(n)); return o.d === null ? 0 : o.d - cur.d; },
+    bump_distance: (n = 0) => ahead(cur, cur.L.bumps, nth(n)).far,
     speed: () => cur.v, rising: () => cur.air ? cur.vel[2] : cur.v * cur.F[2],
     slope: (metres = 0) => asin(+metres ? cur.L.T[index(cur.L, cur.s + +metres)][2] : cur.F[2]), upright: () => cur.U[2],
     height: () => cur.h, on_ground: () => !cur.air, fuel: () => cur.fuel,
@@ -178,7 +197,7 @@ function CarMind() {
     const src = '"use strict";\n' + join(files) + `\n;return { ${FILES.map(f => `${f}: typeof ${f} === "function" ? ${f} : null`).join(', ')} };`;
     let next; try { next = new Function(src)(); } catch (e) { throw blame(FILES[0], e); }
     for (const f of FILES) if (!next[f]) throw new PlayerError(f, `Non c'è nessuna funzione che si chiama ${f}`);
-    code = next; const tmp = [], c = newCar('circle'), was = inputs; inputs = 0;
+    code = next; const tmp = [], c = newCar(LEVELS[0].id), was = inputs; inputs = 0;
     const n = readInputs(c, tmp, 0); if (n < 1 || n > 64) { inputs = was; throw new PlayerError('map_inputs', 'map_inputs() deve restituire da 1 a 64 numeri'); }
     const L = call('build_brain');
     if (!Array.isArray(L) || L.length < 1 || L.length > 4 || L.some(k => !Number.isInteger(k) || k < 1 || k > 64)) throw new PlayerError('build_brain', 'build_brain() deve restituire da 1 a 4 numeri interi tra 1 e 64, per esempio [16, 16]');
@@ -224,7 +243,7 @@ function CarMind() {
   }
 
   // ---------- training
-  let pi, vf, ls, lm, lt, norm, spread, buf, cars, train = ['circle'], school, tick, epoch, updates, history, stats, spot, acc, batchReward, boxes;
+  let pi, vf, ls, lm, lt, norm, spread, buf, cars, train = [LEVELS[0].id], school, tick, epoch, updates, history, stats, spot, acc, batchReward, boxes;
   const freshStats = () => Object.fromEntries(LEVELS.map(l => [l.id, { best: 0, laps: 0, crashes: 0, runs: 0 }]));
   function newBrain() {
     pi = new Net([inputs, ...layers, OUT], 0.01); vf = new Net([inputs, ...layers, 1], 1);
@@ -256,7 +275,7 @@ function CarMind() {
       for (let j = 0; j < OUT; j++) { const z = gauss(); a[j] = buf.A[q * OUT + j] = m[j] + z * Math.exp(ls[j]); lp += -0.5 * z * z - ls[j]; }
       buf.P[q] = lp; buf.V[q] = vf.forward(buf.O, o)[0]; steerWith(c, a); let r = readReward(c); batchReward += r; c.total += r; finish(c);
       acc[k] = acc[k] * GAMMA + r; spread.n++; const d = acc[k] - spread.mean; spread.mean += d / spread.n; spread.sq += d * (acc[k] - spread.mean);
-      r = Math.max(-10, Math.min(10, r / (Math.sqrt(spread.sq / spread.n) + 1e-6))); const onward = k === 0 && c.didLap && train.length > 1, late = onward || c.t >= MAX_STEPS;
+      r = Math.max(-10, Math.min(10, r / (Math.sqrt(spread.sq / spread.n) + 1e-6))); const onward = k === 0 && c.didLap && train.length > 1, late = onward || c.t >= c.L.limit;
       if (late && !c.crashed) { look(c, tmp, 0, false); r += GAMMA * vf.forward(tmp, 0)[0]; }
       buf.R[q] = r; buf.D[q] = c.crashed || late ? 1 : 0; if (buf.D[q]) { acc[k] = 0; stats[c.id].runs++; cars[k] = newCar(onward ? train[(train.indexOf(c.id) + 1) % train.length] : c.id); }
     }
@@ -304,12 +323,12 @@ function CarMind() {
     pi.W.forEach((x, l) => x.set(s.drive[l])); if (s.judge) vf.W.forEach((x, l) => x.set(s.judge[l])); for (const l of LEVELS) school[l.id] = +(s.school || {})[l.id] || 0; ls = s.noise.slice(); norm = { n: s.scale.n, mean: Float64Array.from(s.scale.mean), sq: Float64Array.from(s.scale.sq) }; spread = { n: s.spread.n, mean: s.spread.mean, sq: s.spread.sq }; updates = +s.updates || 0;
   }
   function race(id) { // referee: one car, no randomness, from the start line; seconds for a flying lap or null
-    const c = newCar(id); while (c.t < MAX_STEPS) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); if (c.crashed) return null; if (c.didLap) return +c.lap.toFixed(2); } return null;
+    const c = newCar(id); while (c.t < c.L.limit) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); if (c.crashed) return null; if (c.didLap) return +c.lap.toFixed(2); } return null;
   }
   const grades = () => Object.fromEntries(LEVELS.filter(l => school[l.id]).map(l => [l.id, race(l.id)])); // how today's brain does where it has trained
   function trace(id, laps) { // the whole race of one car, recorded so that many cars can be replayed together
     const c = newCar(id), path = [c.x, c.y, c.z, ...c.F, ...c.U, 0, 0, where(c)]; let time = null;
-    while (c.t < 6000 && !c.crashed && time === null) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); path.push(c.x, c.y, c.z, ...c.F, ...c.U, c.boost, 0, where(c)); if (c.passed >= c.L.gates * laps) time = +(c.t * DT).toFixed(2); }
+    const limit = Math.max(6000, c.L.limit * laps); while (c.t < limit && !c.crashed && time === null) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); path.push(c.x, c.y, c.z, ...c.F, ...c.U, c.boost, 0, where(c)); if (c.passed >= c.L.gates * laps) time = +(c.t * DT).toFixed(2); }
     return { path: Float32Array.from(path), time, gates: c.passed, crashed: c.crashed };
   }
 
@@ -335,6 +354,6 @@ function CarMind() {
     for (const f of FILES) { if (!files[f]) throw new Error(`Questo non è un progetto di CarMind: manca ${f}`); files[f] = files[f].join('\n').trim(); }
     return { name, files, brain };
   }
-  return { trace, grades, toBrain, fromBrain, toFile, fromFile, LEVELS, FILES, N, compile, newBrain, setLevels, step, learn, handStart, handStep, frame, info, save, restore, race, hasBrain: () => !!pi, PlayerError };
+  return { blocked: bumpsInto, inside, toLine, trace, grades, toBrain, fromBrain, toFile, fromFile, LEVELS, FILES, compile, newBrain, setLevels, step, learn, handStart, handStep, frame, info, save, restore, race, hasBrain: () => !!pi, PlayerError };
 }
 if (typeof module !== 'undefined') module.exports = CarMind;

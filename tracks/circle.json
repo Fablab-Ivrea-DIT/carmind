@@ -1,0 +1,7 @@
+{
+  "name": "Cerchio",
+  "hint": "Impara a sterzare",
+  "order": 1,
+  "width": 12,
+  "round": {"radius": 52, "waves": []}
+}

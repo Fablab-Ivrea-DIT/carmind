@@ -23,13 +23,18 @@ sotto l'editor.
 
 - [PROJECT.md](PROJECT.md): obiettivi, regole, decisioni, tappe
 - [NOTES.md](NOTES.md): perché abbiamo scelto così, e che cosa abbiamo misurato
-- [3D.md](3D.md): come funzionano giri della morte, salti, buchi, massi e propulsori, e come si crea una pista
+- [tracks/](tracks/README.md): le piste, un file per una, e **come aggiungere la tua**
+- [brains/](brains/README.md): i cervelli che tutti possono sfidare, e **come aggiungere il tuo**
+- [3D.md](3D.md): come funzionano giri della morte, salti, buchi, massi e propulsori
 - [CLAUDE.md](CLAUDE.md): come lavorarci, per persone e assistenti AI, e a che punto siamo
-- `prototype/engine.js`: piste, macchine, codice dei giocatori e allenamento. `starter.js`: il codice di partenza.
-  `index.html`: tutto quello che si vede
+- `prototype/engine.js`: macchine, codice dei giocatori e allenamento. `starter.js`: il codice di partenza.
+  `index.html`: la pagina. `city.js`: disegna le città
+- `prototype/catalog.js`: piste e cervelli raccolti da `tools/catalog.mjs`. Non si modifica a mano: lo rifà GitHub
 
 ## Controlli (Node 22 o più recente)
 
+    node tools/catalog.mjs                       # controlla piste e cervelli, e li mette nel gioco
+    node tools/referee.mjs                       # fa guidare ogni cervello su ogni pista
     node prototype/train-check.mjs errors        # gli errori dei giocatori danno messaggi utili
     node prototype/train-check.mjs tracks        # larghezze e curve di ogni pista
     node prototype/physics-check.mjs             # colline, buchi, giri della morte, propulsori e sensi

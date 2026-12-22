@@ -30,7 +30,9 @@ Poi: **scrivi → guida tu per provare i punti → allena → guarda → cambia 
 
 ## Piste
 
-Tredici: sette piatte, poi sei in 3D con colline, massi, buchi e giri della morte ([3D.md](3D.md)). Ne spunti una o più
+Quindici: sette piatte, sei in 3D con colline, massi, buchi e giri della morte ([3D.md](3D.md)), e due nella vera Ivrea,
+con i palazzi come ostacoli: la circonvallazione, e il giro che parte dal Fablab. Ognuna è un file in
+[tracks/](tracks/README.md), e chiunque può aggiungerne una con una pull request. Ne spunti una o più
 e ti alleni lì. Puoi cambiarle quando vuoi, anche durante l'allenamento: il cervello è lo stesso e va avanti. Le piste
 spuntate si vedono una accanto all'altra e le macchine si dividono. Quella bianca passa alla pista dopo ogni volta che
 finisce un giro, e "Segui la macchina" va con lei. Ogni pista dice se il cervello di oggi riesce a finirla. "Azzera il
@@ -67,10 +69,10 @@ La lingua è l'italiano, sullo schermo e nei documenti. I nomi delle funzioni e 
 1. **Serata al fablab (funziona già).** Ognuno si allena sul suo portatile ed esporta un cervello. Tutti i cervelli
    finiscono nella pagina Gara di un solo computer, sul proiettore. Niente GitHub, account o server. Ogni macchina gira
    nel suo Worker, quindi una rotta perde solo la sua gara. Le macchine sono fantasmi: non si toccano.
-2. **Campionato (più avanti, facoltativo).** Si aggiunge lo stesso file `.brain` in `brains/` con una pull request.
-   GitHub Actions lo fa correre su ogni pista e risponde con i tempi. Lì non ci si allena mai. Il file contiene codice
-   che chi controlla non può leggere a colpo d'occhio, quindi l'arbitro deve avere un token di sola lettura, nessun
-   segreto e un limite di tempo.
+2. **Con una pull request.** Si aggiunge lo stesso file `.brain` in [brains/](brains/README.md), e tutti possono
+   sfidarlo dalla pagina Gara. GitHub Actions lo fa guidare su ogni pista e scrive i tempi. Lì non ci si allena mai. Il
+   file contiene codice che chi controlla non può leggere a colpo d'occhio, quindi l'arbitro ha un token di sola
+   lettura, nessun segreto e un limite di tempo. Manca ancora una classifica.
 
 ## Tappe
 
@@ -81,8 +83,8 @@ Ogni tappa è qualcosa che si può mostrare alla gente.
 | M0 | Uno sciame impara dal vivo ed è bello da vedere | Funziona sul portatile di sviluppo; da provare su uno del fablab |
 | M1 | **Livello 1**: i giocatori scrivono tutte le funzioni | Funziona; da provare con qualcuno di nuovo |
 | M2 | Condividere i cervelli e farli gareggiare | Funziona |
-| M3 | Campionato con le pull request | Da fare |
-| M4 | Più piste, ostacoli; un editor di piste | Piste e massi funzionano; l'editor è da fare |
+| M3 | Campionato con le pull request | Cervelli e arbitro pronti; la classifica è da fare |
+| M4 | Più piste, ostacoli; un editor di piste | Piste come file, massi e palazzi funzionano; l'editor è da fare |
 | M5 | Propulsori e salti, fisica 3D | Funziona; imparare le piste 3D tocca ai giocatori |
 | Dopo | Telecamera a colori, altri metodi di allenamento, macchine volanti | |
 

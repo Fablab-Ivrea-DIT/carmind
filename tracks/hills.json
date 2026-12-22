@@ -1,0 +1,8 @@
+{
+  "name": "Colline",
+  "hint": "Troppo veloce in cima e si vola",
+  "order": 8,
+  "width": 12,
+  "round": {"radius": 62, "waves": [[9, 3, 0]]},
+  "hills": {"middle": 7, "size": 5, "count": 5}
+}

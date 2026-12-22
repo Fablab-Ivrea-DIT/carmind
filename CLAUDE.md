@@ -26,13 +26,13 @@ Leggi [PROJECT.md](PROJECT.md) prima di cambiare qualcosa. Le sue regole valgono
 
 ## A che punto siamo (2026-12-22)
 
-Funziona: scrivere le sei funzioni, allenamento PPO vero dal vivo, tredici piste con un solo cervello (sei in 3D, con i
-propulsori), allenarsi su più piste affiancate, azzerare, guidare a mano attraverso il proprio codice, salvare progetti,
+Funziona: scrivere le sei funzioni, allenamento PPO vero dal vivo, quindici piste con un solo cervello (sei in 3D, con i
+propulsori, e due nella vera Ivrea), piste e cervelli come file da aggiungere con una pull request, allenarsi su più piste affiancate, azzerare, guidare a mano attraverso il proprio codice, salvare progetti,
 condividere cervelli senza il codice, gare, telecamera che ruota, tutto in italiano.
 
 Prossimi passi:
 1. Provarlo su un vero portatile del fablab, con qualcuno che non l'ha mai visto.
-2. Campionato su GitHub (vedi PROJECT.md).
-3. Un editor di piste. [3D.md](3D.md) spiega come sono fatte.
+2. Una classifica per i cervelli in `brains/` (vedi PROJECT.md).
+3. Un editor di piste. [tracks/README.md](tracks/README.md) spiega come sono fatte.
 
 Da decidere: licenza, quando rendere pubblico il repo.
