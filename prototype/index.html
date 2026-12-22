@@ -12,7 +12,7 @@
   --bg:#050508; --panel:#0b0a14f2; --line:#3b2f86; --text:#f5f5fa; --dim:#b3b0cc; }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
-body { margin:0; height:100vh; overflow:hidden; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, sans-serif; }
+body { margin:0; height:100vh; height:100dvh; overflow:hidden; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, sans-serif; }
 #world { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; }
 #world:active { cursor:grabbing; }
 button, input, select { font:inherit; color:inherit; }
@@ -42,25 +42,39 @@ h2 { font-size:18px; margin:0 0 4px; } h3 { font-size:15px; margin:16px 0 6px; }
 .k { color:#ff7ade; } .n { color:#ff9f45; } .s { color:#ffd166; } .c { color:#8c86b8; } .f { color:#14d4ff; } .a { color:#8ee02e; }
 #msg { min-height:22px; margin:0 0 6px; } .warn { color:var(--orange); } .good { color:var(--green); }
 #help { list-style:none; margin:0; padding:0; font-size:13px; } #help li { display:flex; gap:8px; align-items:baseline; padding:2px 0; color:var(--dim); } #help .group { color:var(--text); font-weight:650; margin-top:10px; } #help button { flex:none; width:178px; text-align:left; padding:2px 7px; font:13px ui-monospace, monospace; color:var(--cyan); background:none; }
-#hud { position:fixed; right:16px; top:16px; width:280px; max-height:calc(100vh - 90px); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; } #hud h3 { margin:0 0 6px; } #hud h3 + .kv { margin-top:0; }
+#hud { position:fixed; right:16px; top:16px; width:280px; max-height:calc(100vh - 90px); max-height:calc(100dvh - 90px); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; } #hud h3 { margin:0 0 6px; } #hud h3 + .kv { margin-top:0; }
 .kv { display:flex; justify-content:space-between; gap:8px; font-size:14px; font-variant-numeric:tabular-nums; } .tag { font-size:12px; font-weight:650; color:#000; background:var(--magenta); border-radius:4px; padding:1px 6px; float:right; }
 #cam { position:fixed; right:16px; bottom:16px; display:flex; gap:6px; align-items:center; font-size:13px; } #cam button { padding:5px 10px; } #cam button[aria-pressed=true] { background:var(--cyan); color:#000; } #cam span { color:var(--dim); margin-right:6px; } #credits { position:fixed; right:16px; bottom:56px; font-size:12px; color:var(--dim); pointer-events:none; }
 .all { display:flex; align-items:center; gap:12px; margin:0 0 8px; padding:4px 13px; cursor:pointer; font-weight:650; } .all input, .card input { flex:none; width:19px; height:19px; margin:0; accent-color:var(--green); cursor:pointer; }
 .card { display:flex; width:100%; margin:0 0 8px; background:#19152e; border:1px solid var(--line); border-radius:8px; } .card:hover { border-color:var(--cyan); } .card label { display:flex; align-items:center; padding:0 12px; cursor:pointer; } .card button { flex:1; min-width:0; display:flex; align-items:center; gap:12px; padding:7px 12px 7px 0; text-align:left; background:none; border:0; } .card svg { flex:none; width:58px; height:58px; color:var(--line); } .card .grow { flex:1; } .card small { display:block; color:var(--dim); font-size:13px; } .card .mark { text-align:right; font-size:14px; } .card:has(:checked) { background:#000; border-color:var(--green); } .card:has(:checked) svg { color:var(--green); }
 table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-align:left; padding:5px 4px; border-bottom:1px solid #251f45; } i.dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:7px; }
-@media (max-width:1000px) { #panel { right:16px; width:auto; top:40vh; } #hud { width:210px; max-height:36vh; } #cam { bottom:auto; right:auto; left:16px; top:16px; flex-wrap:wrap; max-width:180px; } #cam span { display:none; } }
+/* windows that fold: the panel keeps its title and its buttons, the numbers keep their first line */
+.fold { flex:none; width:34px; height:34px; padding:0; font-size:15px; line-height:1; } header .fold { background:transparent; border-color:#000; color:#000; } header .fold:hover { border-color:#000; background:#0002; }
+#hud .fold { position:absolute; right:8px; top:6px; width:30px; height:30px; min-height:0; } #hud.folded { overflow:hidden; } #hudbody > h3:first-child { padding-right:32px; } #hud.folded #hudbody > :not(h3:first-child) { display:none; } #hud.folded #hudbody > h3:first-child { margin:0; }
+#panel.folded { bottom:auto; } #panel.folded #body { display:none; } #panel.folded footer { border-top:0; padding-top:4px; }
+#cam > .fold { display:none; }
+/* touch controls for driving by hand */
+#pad { position:fixed; left:12px; right:12px; bottom:12px; display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none; } #pad div { display:flex; gap:min(10px, 2vw); align-items:flex-end; } #pad button { pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; width:min(70px, 16.5vw); height:66px; padding:0; border-radius:16px; background:#19152ecc; border-color:var(--cyan); font-weight:650; font-size:14px; } #pad button.on { background:var(--cyan); color:#000; }
+/* data-layout is set by resize(): wide = a computer, tall = a phone held upright, side = a phone on its side */
+[data-layout=tall] #panel { left:8px; right:8px; bottom:8px; top:42vh; width:auto; } [data-layout=tall] #panel.folded { top:auto; } [data-layout=tall]:has(#src:focus) #panel:not(.folded) { top:8px; }
+[data-layout=side] #panel { left:8px; top:8px; bottom:8px; width:min(50vw, 460px); } [data-layout=side] #panel.folded { bottom:auto; }
+[data-layout=tall] header b, [data-layout=side] header b { display:none; } [data-layout=tall] header img, [data-layout=side] header img { width:40px; height:40px; margin:0; } [data-layout=tall] header, [data-layout=side] header { padding:6px 10px 20px; } [data-layout=tall] nav, [data-layout=side] nav { margin-left:0; } [data-layout=side] nav button { font-size:13px; padding:6px 2px; } [data-layout=tall] footer, [data-layout=side] footer { padding:8px 10px; } [data-layout=tall] #panel.folded footer, [data-layout=side] #panel.folded footer { padding-top:4px; }
+[data-layout=tall] #hud, [data-layout=side] #hud { right:8px; top:8px; width:200px; max-height:calc(100vh - 16px); max-height:calc(100dvh - 16px); padding:8px 10px; } [data-layout=tall] #hud .fold, [data-layout=side] #hud .fold { right:4px; top:3px; }
+[data-layout=tall] #cam, [data-layout=side] #cam { bottom:auto; right:auto; left:8px; top:8px; flex-direction:column; align-items:stretch; } [data-layout=side] #cam { left:auto; right:216px; } [data-layout=tall] #cam span, [data-layout=side] #cam span { display:none; } [data-layout=tall] #cam > .fold, [data-layout=side] #cam > .fold { display:block; width:auto; height:auto; } [data-layout=tall] #cam.folded button:not(.fold), [data-layout=side] #cam.folded button:not(.fold) { display:none; }
+[data-layout=tall] #credits { right:8px; left:120px; text-align:right; bottom:calc(58vh + 4px); font-size:10px; } [data-layout=tall]:has(#panel.folded) #credits { bottom:122px; } [data-layout=side] #credits { right:8px; bottom:4px; font-size:10px; }@media (pointer:coarse) { input, select, #editor textarea { font-size:16px; } #editor pre, #editor textarea, #lines { font:16px/22px ui-monospace, monospace; } /* smaller, and an iPhone zooms in on its own */ button, .file { min-height:38px; } .row small button, #help button { min-height:32px; } }
 </style>
 </head>
 <body>
 <canvas id="world" aria-label="La pista. Trascina per girare, col tasto destro per spostare, rotella per lo zoom."></canvas>
 <section id="panel">
-  <header><div><img src="logo.svg" alt="Logo del Fablab Ivrea"><b>CarMind<small>Fablab Ivrea</small></b><nav id="nav" aria-label="Sezioni"></nav></div></header>
+  <header><div><img src="logo.svg" alt="Logo del Fablab Ivrea"><b>CarMind<small>Fablab Ivrea</small></b><nav id="nav" aria-label="Sezioni"></nav><button class="fold" data-fold="panel" aria-controls="body"></button></div></header>
   <div id="body"></div>
   <footer><button id="drive">Guida tu</button><button id="go"></button></footer>
 </section>
-<aside id="hud" hidden></aside>
-<div id="cam"><span>Trascina: gira. Tasto destro: sposta. Rotella: zoom.</span><button id="follow" aria-pressed="false">Segui la macchina</button><button id="eye" aria-pressed="false">Prima persona</button><button id="orbit">Ruota</button><button id="reset">Centra</button></div>
+<aside id="hud" hidden><button class="fold" data-fold="hud" aria-controls="hudbody"></button><div id="hudbody"></div></aside>
+<div id="cam"><button class="fold" data-fold="cam"></button><span>Trascina: gira. Tasto destro: sposta. Rotella: zoom.</span><button id="follow" aria-pressed="false">Segui la macchina</button><button id="eye" aria-pressed="false">Prima persona</button><button id="orbit">Ruota</button><button id="reset">Centra</button></div>
 <div id="credits"></div>
+<div id="pad" hidden><div><button data-key="arrowleft" aria-label="Sinistra">◀</button><button data-key="arrowright" aria-label="Destra">▶</button></div><div><button data-key=" ">Razzi</button><button data-key="arrowdown">Freno</button><button data-key="arrowup">Gas</button></div></div>
 <script src="catalog.js"></script>
 <script src="engine.js"></script>
 <script src="starter.js"></script>
@@ -101,6 +115,7 @@ function workerMain() {
     if (d.t === 'mode') { if (d.mode === 'drive') E.handStart(d.watch); start(d.mode); }
     if (d.t === 'save') say('saved', { brain:E.save(), id:d.id });
     if (d.t === 'race') { E.compile(d.files); E.restore(d.brain); say('trace', E.trace(d.level, d.laps)); }
+    if (d.t === 'board') { E.compile(d.files); E.restore(d.brain); for (const L of E.LEVELS) { const r = E.trace(L.id, 1); say('time', { id:L.id, time:r.time, gates:r.gates }); } say('end'); }
   } catch (e) { fail(e); } };
 }
 const workerUrl = URL.createObjectURL(new Blob(['const TRACKS = ', JSON.stringify(CATALOG.tracks), ';', CarMind.toString(), ';(', workerMain.toString(), ')()'], { type:'text/javascript' }));
@@ -117,7 +132,8 @@ let after = null; // what to do once the code is accepted
 function run(mode, fresh) { S.error = null; S.notice = ''; after = mode; send(fresh); }
 function setMode(m) { if (S.mode === 'train' && m !== 'train') worker.postMessage({ t:'save' });
   if (m === 'drive' && S.mode !== 'drive') { S.followed = cam.follow; cam.follow = true; } else if (S.mode === 'drive' && m !== 'drive') { if (!S.followed && cam.follow) Object.assign(cam, home()); cam.follow = S.followed; } // starting to drive follows the car, stopping gives back what the player had chosen. Changing track never touches it
-  S.mode = m; S.results = null; prev = next = null; trails.clear(); if (m !== 'drive') S.hand = null; if (S.tracks.length && !S.tracks.includes(S.watch)) S.watch = S.tracks[0]; arrange(); worker.postMessage({ t:'mode', mode:m, watch:S.watch }); if (cam.follow && m !== 'drive') Object.assign(cam, home()); keyState = {}; render(); }
+  if (m === 'drive' && S.mode !== 'drive' && layout !== 'wide' && !folded.panel) { S.unfold = true; fold('panel', true, false); } else if (m !== 'drive' && S.unfold) { S.unfold = false; fold('panel', false, false); } $('#pad').hidden = m !== 'drive' || !finger.matches; if (m === 'train') S.board = null;
+  S.mode = m; resize(); S.results = null; prev = next = null; trails.clear(); if (m !== 'drive') S.hand = null; if (S.tracks.length && !S.tracks.includes(S.watch)) S.watch = S.tracks[0]; arrange(); worker.postMessage({ t:'mode', mode:m, watch:S.watch }); if (cam.follow && m !== 'drive') Object.assign(cam, home()); keyState = {}; render(); }
 setInterval(() => { const busy = waiting || S.mode === 'train' || S.mode === 'drive'; quiet = busy ? quiet + 1 : 0; if (quiet > 5) { worker.terminate(); boot(); S.mode = 'idle'; S.error = { file:S.file, line:0, message:'Una delle tue funzioni non finisce mai. Cerca un ciclo che non si ferma.' }; render(); } }, 1000);
 const noGrades = () => { S.grades = null; store.set('grades', null); }; // another brain: the old results are not its own
 function hear({ data:d }) {
@@ -142,7 +158,23 @@ async function race() {
   S.busy = false; S.mode = 'race'; S.watch = S.raceOn; S.raceT = 0; trails.clear(); prev = next = null; arrange(); Object.assign(cam, home(), { follow:false });
   S.results = out; S.page = 'race'; render();
 }
+// The leaderboard: every brain drives one lap of every track, alone in its own Worker. The shared ones never change, so once is enough
+const known = new Map();
+const testBrain = r => new Promise(done => { const w = new Worker(workerUrl), times = {}, end = fault => { clearTimeout(t); w.terminate(); done({ name:r.name, mine:r.mine, times, fault }); }, t = setTimeout(() => end('ci ha messo troppo'), 30000);
+  w.onmessage = ({ data:d }) => { if (d.t === 'time') times[d.id] = d; if (d.t === 'end') end(''); if (d.t === 'error') end(d.message); }; w.postMessage({ t:'board', files:r.files, brain:r.brain }); });
+async function board() {
+  S.busy = true; if (S.mode !== 'idle') setMode('idle'); render(); const list = [...CATALOG.brains.map(b => ({ ...core.fromBrain(JSON.stringify(b)), id:b.id })), ...S.racers], rows = [];
+  if (S.info && S.info.updates) { const brain = await askSave(); if (!brain) { S.busy = false; return render(); } list.unshift({ name:S.nick + ' (tu)', files:{ ...S.files }, brain, mine:true }); }
+  const left = list.map((r, k) => [r, k]), help = async () => { while (left.length) { const [r, k] = left.shift(); rows[k] = known.get(r.id) || await testBrain(r); if (r.id && !rows[k].fault) known.set(r.id, rows[k]); } };
+  await Promise.all([help(), help(), help(), help()]); S.board = rows; S.busy = false; S.page = 'race'; render();
+}
+function boardTable() {
+  if (!S.board) return ''; const at = r => r.times[S.raceOn] || {}, done = r => Object.values(r.times).filter(t => t.time).length;
+  const rows = [...S.board].sort((a, b) => (at(a).time || 1e6 - (at(a).gates || 0)) - (at(b).time || 1e6 - (at(b).gates || 0)));
+  return `<table id="board"><tr><th></th><th>${level(S.raceOn).name}</th><th>Un giro</th><th>Piste finite</th></tr>${rows.map((r, k) => `<tr class="${r.mine ? 'good' : ''}"><td>${at(r).time ? k + 1 : ''}</td><td>${esc(r.name)}</td><td>${r.fault && !at(r).time ? 'codice rotto' : at(r).time ? at(r).time.toFixed(2) + ' s' : `fuori, porta ${at(r).gates || 0}`}</td><td>${done(r)} su ${LEVELS.length}</td></tr>`).join('')}</table>`;
+}
 async function addFiles(list) {
+  S.board = null;
   S.fileError = '';
   for (const f of list) try { if (f.size > 3e6) throw new Error('Questo file è troppo grande per essere un cervello'); const text = await f.text(); if (/^\/\/# car /.test(text)) throw new Error('Questo è un progetto, non un cervello. Aprilo dalla pagina Codice'); S.racers.push(core.fromBrain(text)); } catch (e) { S.fileError = `${f.name}: ${e.message}`; }
   S.page = 'race'; render();
@@ -178,11 +210,16 @@ const onScene = f => { for (let k = 11; k < f.length; k += F9) if (!scene.at[f[k
 
 // ---------- camera: a real one. It turns around the vertical axis through the middle of the scene
 const home = () => ({ pitch:.75, dist:Math.max(200, scene.reach * 2.75), x:0, y:0, z:scene.solid3d ? 6 : scene.city && scene.ids.length === 1 ? 25 : 0 }), cam = { yaw:0, ...home(), orbit:!matchMedia('(prefers-reduced-motion: reduce)').matches, follow:false, eye:false, away:1, rest:0 }; // eye = first person, only while following. away = how far the player zoomed out while following
+let layout = ''; const FOLDS = ['panel', 'hud', 'cam'], folded = {}, foldKey = k => 'fold.' + (layout === 'wide' ? 'wide.' : 'small.') + k;
+function fold(k, shut, keep = true) { folded[k] = shut; if (keep) store.set(foldKey(k), shut); const box = $('#' + k), b = box.querySelector('.fold'), word = k === 'cam' ? 'Vista ' : ''; box.classList.toggle('folded', shut); b.textContent = word + (shut ? '▸' : '▾'); b.setAttribute('aria-expanded', !shut); b.setAttribute('aria-label', (shut ? 'Apri ' : 'Riduci ') + { panel:'il pannello', hud:'i numeri', cam:'i pulsanti della vista' }[k]); }
+const finger = matchMedia('(pointer: coarse)');
 const cv = $('#world'), g = cv.getContext('2d'); let W, H, cx, cy, F, zoomed, cyaw, syaw, cp, sp, eye = null; // eye = we are in the driver's seat
 let detail = 2, slow = 0; // 2 = everything, 1 = fewer pixels and no windows, 0 = also no houses away from the road. It only goes down, when the computer can't keep up, until other tracks are picked
 function pace(ms) { if (ms > 250 || !detail || document.hidden) return; slow = slow * .97 + (ms > 27 ? .03 : 0); if (slow > .7) { detail--; slow = 0; resize(); } }
-function resize() { const d = Math.min(devicePixelRatio || 1, detail === 2 ? 2 : 1), small = (W = innerWidth, H = innerHeight, W <= 1000); cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const left = small ? 0 : 520, w = W - left - (!small && scene.ids.length > 1 ? 300 : 0), // several tracks need the room next to the right panel too
- h = small ? H * .4 : H; cx = left + w / 2; cy = h * .5; F = zoomed = Math.min(w * 190 / 165, h * 190 / 125); }
+function resize() { const d = Math.min(devicePixelRatio || 1, detail === 2 ? 2 : 1), typing = document.activeElement && document.activeElement.id === 'src' && innerWidth === W, was = layout; W = innerWidth; H = innerHeight; if (!typing || !layout) layout = W > 1000 ? 'wide' : W > H ? 'side' : 'tall'; /* a keyboard that opens on a phone is not a phone turned on its side */
+  if (layout !== was) { document.body.dataset.layout = layout; for (const k of FOLDS) fold(k, store.get(foldKey(k)) ?? (layout !== 'wide' && k !== 'panel'), false); }
+  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const left = folded.panel || layout === 'tall' ? 0 : layout === 'wide' ? 520 : Math.min(W * .5, 460) + 8, w = W - left - (layout === 'wide' && scene.ids.length > 1 && !folded.hud ? 300 : 0), // several tracks need the room next to the right panel too
+ h = layout === 'tall' ? folded.panel ? H - 120 : H * .42 : H; cx = left + w / 2; cy = h * .5; F = zoomed = Math.min(w * 190 / 165, h * 190 / 125); }
 // What the camera looks at (O), how far back it stands, and its three directions: right (R), up (Q), backwards (B). cockpit.js puts it in the driver's seat
 let Ox, Oy, Oz, back, Rx, Ry, Rz, Qx, Qy, Qz, Bx, By, Bz, NEAR = 4;
 function P(x, y, h = 0) { x -= Ox; y -= Oy; h -= Oz; const z = back - x * Bx - y * By - h * Bz; return z < NEAR ? null : [cx + F * (x * Rx + y * Ry + h * Rz) / z, cy - F * (x * Qx + y * Qy + h * Qz) / z, z]; }
@@ -307,7 +344,8 @@ const PANELS = {
     <h2>2. Fai entrare gli altri</h2><p><label class="file">Importa cervelli<input type="file" id="add" accept=".brain" multiple></label> oppure trascina i file .brain sulla pagina.</p>${S.fileError ? `<p class="warn">${esc(S.fileError)}</p>` : ''}
     <div class="row"><label class="grow"><input type="checkbox" id="me" ${S.me ? 'checked' : ''}> ${esc(S.nick)} (tu)</label><small>${S.info && S.info.updates ? S.info.updates + ' aggiornamenti' : 'mai allenato'}</small></div>${S.racers.map((r, k) => `<div class="row"><span class="grow">${esc(r.name)}</span><button data-do="kick" data-i="${k}" aria-label="Togli ${esc(r.name)}">×</button></div>`).join('')}
     <h3>I cervelli di tutti</h3>${CATALOG.brains.length ? CATALOG.brains.map(b => `<div class="row"><label class="grow"><input type="checkbox" data-guest="${esc(b.id)}" ${S.guests.includes(b.id) ? 'checked' : ''}> ${esc(b.name)}</label><small>${b.layers.map(Number).join(' → ')} neuroni</small></div>`).join('') : '<p>Ancora nessuno.</p>'}<p style="margin-top:10px">Vuoi che tutti possano sfidare il tuo? Esportalo e aggiungi il file nella cartella <b>brains</b> del progetto su GitHub, con una pull request.</p>
-    <h2 style="margin-top:16px">3. Gara</h2>${pick('raceOn', S.raceOn)}<p style="margin-top:10px"><button data-do="race" ${S.busy || !(S.me || S.racers.length || S.guests.length) ? 'disabled' : ''}>${S.busy ? 'Un attimo...' : S.results ? 'Un\'altra gara' : laps(S.raceOn) > 1 ? `Via alla gara: ${laps(S.raceOn)} giri` : 'Via alla gara: un giro'}</button></p>`,
+    <h2 style="margin-top:16px">3. Gara</h2>${pick('raceOn', S.raceOn)}<p style="margin-top:10px"><button data-do="race" ${S.busy || !(S.me || S.racers.length || S.guests.length) ? 'disabled' : ''}>${S.busy ? 'Un attimo...' : S.results ? 'Un\'altra gara' : laps(S.raceOn) > 1 ? `Via alla gara: ${laps(S.raceOn)} giri` : 'Via alla gara: un giro'}</button></p>
+    <h2 style="margin-top:16px">Classifica</h2><p>Ogni cervello fa un giro su ogni pista, partendo da fermo. Cambia pista qui sopra per vedere gli altri tempi.</p>${boardTable()}<p style="margin-top:10px"><button data-do="board" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Un attimo...' : S.board ? 'Rifai la classifica' : 'Fai la classifica'}</button></p>`,
 };
 const thumb = lazy(l => { const B = BOX[LEVELS.indexOf(l)], r = isCity(l) ? Math.max(B.w, B.h) / 2 : l.reach, [x, y] = isCity(l) ? [B.x, B.y] : [0, 0]; return `<svg viewBox="${[x - r * 1.1, y - r * 1.1, 2.2 * r, 2.2 * r].map(v => v.toFixed(0)).join(' ')}" width="58" height="58" aria-hidden="true"><path d="M${l.pts.filter((_, i) => i % 5 === 0).map(p => `${p[0].toFixed(0)} ${p[1].toFixed(0)}`).join('L')}Z" fill="none" stroke="currentColor" stroke-width="${(r * .14).toFixed(1)}" stroke-linejoin="round"/></svg>`; });
 function levelCards() { // redrawn on its own while training, so the page does not jump
@@ -332,17 +370,17 @@ function patch(box, html) { // change only what differs: buttons keep their iden
 }
 let hudKey = '';
 function hud() {
-  const h = $('#hud'), m = S.mode; let html = ''; if (m === 'idle' || (m !== 'race' && !next)) { h.hidden = true; hudKey = ''; return; }
-  if (m === 'drive' && S.hand) html = `<h3>map_inputs() dice</h3>${S.hand.seen.map((v, i) => `<div class="kv"><span>Valore ${i + 1}</span><b>${(+v).toFixed(1)}</b></div>`).join('')}<h3 style="margin-top:12px">reward() dice</h3><div class="kv"><span>Adesso</span><b>${S.hand.reward.toFixed(2)}</b></div><div class="kv"><span>In questo tentativo</span><b>${S.hand.total.toFixed(1)}</b></div><h3 style="margin-top:12px">Macchina</h3><div class="kv"><span>Velocità</span><b>${S.hand.speed.toFixed(0)} m/s</b></div><div class="kv"><span>Altezza</span><b>${S.hand.height.toFixed(1)} m</b></div><div class="kv"><span>Carburante propulsori</span><b>${Math.round(S.hand.fuel * 100)}%</b></div><p style="margin:10px 0 0">Guida con le frecce o WASD, spazio per i propulsori. Punta alla porta verde.</p>`;
+  const h = $('#hud'), box = $('#hudbody'), m = S.mode; let html = ''; if (m === 'idle' || (m !== 'race' && !next)) { h.hidden = true; hudKey = ''; return; }
+  if (m === 'drive' && S.hand) html = `<h3>map_inputs() dice</h3>${S.hand.seen.map((v, i) => `<div class="kv"><span>Valore ${i + 1}</span><b>${(+v).toFixed(1)}</b></div>`).join('')}<h3 style="margin-top:12px">reward() dice</h3><div class="kv"><span>Adesso</span><b>${S.hand.reward.toFixed(2)}</b></div><div class="kv"><span>In questo tentativo</span><b>${S.hand.total.toFixed(1)}</b></div><h3 style="margin-top:12px">Macchina</h3><div class="kv"><span>Velocità</span><b>${S.hand.speed.toFixed(0)} m/s</b></div><div class="kv"><span>Altezza</span><b>${S.hand.height.toFixed(1)} m</b></div><div class="kv"><span>Carburante propulsori</span><b>${Math.round(S.hand.fuel * 100)}%</b></div><p style="margin:10px 0 0">${finger.matches ? 'Guida con i pulsanti in basso.' : 'Guida con le frecce o WASD, spazio per i propulsori.'} Punta alla porta verde.</p>`;
   else if (m === 'race') html = `<h3>${level(S.raceOn).name}: ${Math.min(S.raceT, ...[Math.max(0, ...S.results.map(r => r.path ? (r.path.length / F9 - 1) / 20 : 0))]).toFixed(1)} s</h3>${S.results.map((r, k) => { const done = !r.path || S.raceT * 20 >= r.path.length / F9 - 1; return { r, k, done, rank:!done ? 1e4 : r.time ?? 1e6 - (r.gates || 0) }; }).sort((a, b) => a.rank - b.rank || a.k - b.k).map(({ r, done }) => `<div class="kv"><span><i class="dot" style="background:${r.color}"></i>${esc(r.name)}</span><b>${!done ? 'in gara' : r.fault ? 'codice rotto' : r.time ? r.time.toFixed(2) + ' s' : r.crashed ? `fuori, porta ${r.gates}` : 'troppo lento'}</b></div>`).join('')}`;
   else if (S.info) { const i = S.info; html = `<h3>${S.thinking ? '<span class="tag">Impara</span>' : ''}Aggiornamento ${i.updates}</h3><canvas id="chart" width="250" height="64" style="width:100%" aria-label="Punti per macchina dopo ogni aggiornamento"></canvas><div class="kv"><span>Punti per macchina</span><b>${i.history.length ? i.history.at(-1).toFixed(1) : '-'}</b></div>
     <h3 style="margin-top:12px">${S.tracks.length > 1 ? `Macchina bianca: ${level(S.watch).name}` : `Pista: ${level(S.watch).name}`}</h3><div class="kv" style="margin-top:8px"><span>Giro migliore</span><b>${secs(i.stats[S.watch].best)}</b></div><div class="kv"><span>Giri</span><b>${i.stats[S.watch].laps}</b></div><div class="kv"><span>Incidenti</span><b>${i.stats[S.watch].crashes}</b></div>
     ${S.tracks.length > 1 ? `<h3 style="margin-top:12px">Giri migliori</h3>${S.tracks.map(id => `<div class="kv"><span>${level(id).name}</span><b>${secs(i.stats[id].best)}</b></div>`).join('')}` : ''}
     <h3 style="margin-top:12px">Velocità</h3>${seg('speed', [[1, 'Normale'], [4, '4x'], [1000, 'Max']], S.speed, true)}${hint() ? `<p class="warn" style="margin:10px 0 0">${hint()}</p>` : ''}`; }
-  h.hidden = !html; if (html === hudKey) return; hudKey = html; patch(h, html);
+  h.hidden = !html; if (html === hudKey) return; hudKey = html; patch(box, html);
   const c = $('#chart'); if (c && S.info.history.length > 1) { const x = c.getContext('2d'), v = S.info.history; x.clearRect(0, 0, 250, 64); const lo = Math.min(...v), hi = Math.max(...v), Y = a => 58 - (a - lo) / (hi - lo || 1) * 52; x.strokeStyle = '#71c913'; x.lineWidth = 2; x.beginPath(); v.forEach((a, i) => { const X = 2 + i / (v.length - 1) * 246; i ? x.lineTo(X, Y(a)) : x.moveTo(X, Y(a)); }); x.stroke(); }
 }
-function buttons() { const go = $('#go'); go.disabled = !S.tracks.length; go.textContent = !S.tracks.length ? 'Spunta una pista' : S.mode === 'train' ? (dirty ? 'Usa il nuovo codice' : 'Pausa') : S.info && S.info.updates ? 'Continua ad allenare' : 'Allena'; $('#drive').textContent = S.mode === 'drive' ? 'Smetti di guidare' : 'Guida tu'; camButtons(); }
+function buttons() { const go = $('#go'); go.disabled = !S.tracks.length; go.textContent = !S.tracks.length ? 'Spunta una pista' : S.mode === 'train' ? (dirty ? 'Usa il nuovo codice' : 'Pausa') : S.info && S.info.updates ? 'Continua ad allenare' : 'Allena'; $('#drive').textContent = S.mode === 'drive' ? 'Smetti di guidare' : 'Guida tu'; $('#pad').style.bottom = layout === 'tall' ? $('#panel').offsetHeight + 18 + 'px' : ''; camButtons(); }
 function render() {
   const f = document.activeElement, key = f && f.closest('#panel') && Object.entries(f.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
   $('#nav').innerHTML = NAV.map(([k, t]) => `<button data-page="${k}" ${k === S.page ? 'aria-current="step"' : ''}>${t}</button>`).join(''); $('#body').innerHTML = PANELS[S.page](); levelCards(); showCode(); message(); buttons(); hudKey = ''; hud(); if (key) { const e = document.querySelector('#panel ' + key); if (e) e.focus(); }
@@ -351,9 +389,10 @@ function render() {
 // ---------- input
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.key) return; if (d.fold) { if (d.fold === 'panel') S.unfold = false; fold(d.fold, !folded[d.fold]); resize(); return buttons(); }
   if (d.do !== 'reset') S.sure = false;
   if (d.do === 'reset') { if (!S.sure) { S.sure = true; return render(); } S.sure = false; brain = null; store.set('brain', null); noGrades(); dirty = false; return run(S.mode === 'train' ? 'train' : null, true); }
-  if (d.page) { S.page = d.page; $('#body').scrollTop = 0; return render(); } if (d.file) { S.file = d.file; return render(); }
+  if (d.page) { if (folded.panel) { S.unfold = false; fold('panel', false); resize(); } S.page = d.page; $('#body').scrollTop = 0; return render(); } if (d.file) { S.file = d.file; return render(); }
   if (d.only) return setTracks([d.only]);
   if (d.insert) return insert(d.insert); if (d.ready) { const t = $('#src'); t.focus(); t.select(); return insert(READY[S.file][d.ready]); }
   if (d.set) { const [k, id] = d.set.split(':');
@@ -362,7 +401,7 @@ document.addEventListener('click', e => {
   if (b.id === 'drive') { b.blur(); if (S.mode === 'drive') return setMode('idle'); dirty = false; return run('drive'); }
   if (b.id === 'eye') { cam.eye = !cam.eye; if (cam.eye) { cam.before = cam.follow; cam.follow = true; } else { cam.follow = cam.before; if (!cam.follow) Object.assign(cam, home()); } return camButtons(); }
   if (b.id === 'follow') { if (cam.eye) { cam.eye = false; return camButtons(); } cam.follow = !cam.follow; if (!cam.follow) Object.assign(cam, home()); return camButtons(); } if (b.id === 'orbit') { cam.orbit = !cam.orbit; cam.rest = 0; return camButtons(); } if (b.id === 'reset') { Object.assign(cam, home(), { yaw:0, follow:false, away:1, rest:0 }); return camButtons(); }
-  if (d.do === 'export') exportBrain(); if (d.do === 'project') saveProject(); if (d.do === 'race') race(); if (d.do === 'kick') { S.racers.splice(+d.i, 1); render(); }
+  if (d.do === 'export') exportBrain(); if (d.do === 'project') saveProject(); if (d.do === 'race') race(); if (d.do === 'board') board(); if (d.do === 'kick') { S.racers.splice(+d.i, 1); S.board = null; render(); }
   if (d.do === 'undo') { const u = store.get('undo'); if (u) { S.files = u.files; brain = u.brain; noGrades(); S.canUndo = false; store.set('files', S.files); worker.terminate(); boot(); S.mode = 'idle'; S.page = 'code'; run(null); } }
 });
 let leaving = false, keyState = {};
@@ -374,6 +413,7 @@ const steerKeys = () => { const k = keyState, d = (a, b) => (k[a] || k[b] ? 1 : 
 document.addEventListener('keydown', e => {
   if (e.target.id === 'src') { if (e.key === 'Escape') leaving = true; else if (e.key === 'Tab' && !leaving && !e.shiftKey) { e.preventDefault(); insert('  '); } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); const t = e.target, l = t.value.slice(0, t.selectionStart).split('\n').at(-1); insert('\n' + /^\s*/.exec(l)[0] + (/[{[(]\s*$/.test(l) ? '  ' : '')); } else if (e.key === 'Enter') { e.preventDefault(); dirty = true; $('#go').click(); } if (e.key !== 'Escape') leaving = false; return; }
   if (S.mode !== 'drive' || /INPUT|SELECT/.test(e.target.tagName)) return; keyState[e.key.toLowerCase()] = 1; if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault(); steerKeys(); });
+for (const b of document.querySelectorAll('#pad button')) { const set = on => { b.classList.toggle('on', on); if (on) keyState[b.dataset.key] = 1; else delete keyState[b.dataset.key]; steerKeys(); }; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => set(false)); b.addEventListener('contextmenu', e => e.preventDefault()); }
 document.addEventListener('keyup', e => { if (keyState[e.key.toLowerCase()]) { delete keyState[e.key.toLowerCase()]; steerKeys(); } }); addEventListener('blur', () => { keyState = {}; steerKeys(); }); addEventListener('resize', resize);
 
 let last = performance.now(), hudAt = 0, lead = null; // lead = the car the camera follows

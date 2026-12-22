@@ -73,12 +73,14 @@ La lingua è l'italiano, sullo schermo e nei documenti. I nomi delle funzioni e 
    file contiene codice che chi controlla non può leggere a colpo d'occhio, quindi l'arbitro ha un token di sola
    lettura, nessun segreto e un limite di tempo.
 
+La **classifica** nella pagina Gara fa fare un giro di ogni pista a tutti questi cervelli e al tuo, nel browser di chi
+la guarda, ognuno nel suo Worker.
+
 ## Che cosa manca
 
 1. Provarlo su un portatile del fablab, con qualcuno che non l'ha mai visto.
-2. Una classifica per i cervelli in `brains/`.
-3. Un editor di piste.
+2. Un editor di piste.
 
 ## Che cosa non facciamo
 
-Account, server, partite online, fisica realistica, scontri tra macchine, allenamento sul telefono.
+Account, server, partite online, fisica realistica, scontri tra macchine.

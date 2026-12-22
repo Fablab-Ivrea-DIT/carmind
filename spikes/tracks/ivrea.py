@@ -4,7 +4,7 @@
 # usage: python3 -I spikes/tracks/ivrea.py [folder for a picture of each track]
 import heapq, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); TRACKS = os.path.join(HERE, '..', '..', 'tracks')
-LAT, LON, WIDTH, TALL, STEP, DIG, RAMP = 45.4665, 7.8740, 34, 2, 20, 3, 40
+LAT, LON, WIDTH, TALL, STEP, DIG, RAMP = 45.4665, 7.8740, 34, 2, 20, 5, 65
 data = json.load(open(os.path.join(HERE, 'ivrea-osm.json')))['elements']
 def xy(p): return ((p['lon'] - LON) * 111320 * math.cos(math.radians(LAT)), (LAT - p['lat']) * 110574)  # metres; y grows to the south, like on the screen
 tag = lambda e: e.get('tags', {})
@@ -222,7 +222,7 @@ def make(file, name, hint, order, stops, legal, main, landmarks, start=None):
         for k in range(i, j): on[k % n] = a + (b - a) * (k - i + 1) / (j - i + 1)
         i = j
     for _ in range(40): on = [(on[i - 1] + 2 * on[i] + on[(i + 1) % n]) / 4 for i in range(n)]
-    for w in passages:  # the ground data does not know the underpasses. The map says the street goes down into them, not how much: DIG is a guess
+    for w in passages:  # the ground data does not know the underpasses. DIG is how deep it is, as people from Ivrea tell it; RAMP, how long the slopes are, is a guess
         far = [near_line(q, [tuple(v) for v in w['path']])[0] for q in P]
         if min(far) < 6: on = [v - DIG * (.5 + .5 * math.cos(math.pi * min(1, max(0, d - 4) / RAMP))) for v, d in zip(on, far)]; print(f'  underpass dug {DIG} m deep')
     # the start is level: a car that has learned nothing yet cannot leave a hill
