@@ -24,16 +24,8 @@ Leggi [PROJECT.md](PROJECT.md) prima di cambiare qualcosa. Le sue regole valgono
 - È un progetto personale del Fablab: sta nell'organizzazione `Fablab-Ivrea-DIT`, mai in quella di un'azienda.
 - Niente segreti, nomi di macchine private o dettagli personali nel repo. I giocatori usano soprannomi.
 
-## A che punto siamo (2026-12-22)
+- I documenti e le pull request dicono com'è il gioco adesso, non come ci siamo arrivati.
 
-Funziona: scrivere le sei funzioni, allenamento PPO vero dal vivo, quindici piste con un solo cervello (sei in 3D, con i
-propulsori, e due nella vera Ivrea), piste e cervelli come file da aggiungere con una pull request, allenarsi su più piste affiancate, azzerare, guidare a mano attraverso il proprio codice, salvare progetti,
-condividere cervelli senza il codice, gare, telecamera che ruota, vista in prima persona, tutto in italiano. GitHub prova
-tutto il gioco in Chrome a ogni pull request.
+## Controlli e pubblicazione
 
-Prossimi passi:
-1. Provarlo su un vero portatile del fablab, con qualcuno che non l'ha mai visto.
-2. Una classifica per i cervelli in `brains/` (vedi PROJECT.md).
-3. Un editor di piste. [tracks/README.md](tracks/README.md) spiega come sono fatte.
-
-Il repo è pubblico, e ogni merge su `main` aggiorna <https://fablab-ivrea-dit.github.io/carmind/>. La licenza è la GPL 3.
+GitHub prova tutto il gioco in Chrome a ogni pull request. Ogni merge su `main` aggiorna <https://fablab-ivrea-dit.github.io/carmind/>. La licenza è la GPL 3.

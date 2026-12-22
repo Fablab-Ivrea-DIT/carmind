@@ -33,7 +33,7 @@ try {
   const SENSES = `function map_inputs(car) {\n  return [\n    car.speed(),\n    car.goal_distance(),\n    car.goal_angle(),\n    car.goal_angle(1),\n    car.distance(-60),\n    car.distance(-20),\n    car.distance(0),\n    car.distance(20),\n    car.distance(60),\n  ];\n}`;
   const REWARD = `function reward(car) {\n  let points = 0;\n  points += car.progress();\n  if (car.passed_gate()) points += 10;\n  if (car.crashed()) points -= 50;\n  return points;\n}`;
   await js('localStorage.clear()'); await send('Page.reload'); await wait(700); ok('starts with no saved brain', await js('brain === null && S.files.reward === STARTER.reward'));
-  // Real mouse, held for a moment like a person does. This is what broke at Max speed.
+  // Real mouse, held for a moment like a person does.
   const press = async sel => { const b = await js(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); const at = { x: b[0], y: b[1], button: 'left', clickCount: 1 }; await send('Input.dispatchMouseEvent', { type: 'mousePressed', buttons: 1, ...at }); await wait(130); await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at }); await wait(60); };
   await press('#go'); await until('training starts with a real click', `S.mode === 'train' && !!next`, 4000);
   if (!process.argv.includes('play')) {

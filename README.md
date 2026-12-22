@@ -25,12 +25,12 @@ sotto l'editor.
 
 ## Dove sono le cose
 
-- [PROJECT.md](PROJECT.md): obiettivi, regole, decisioni, tappe
-- [NOTES.md](NOTES.md): perché abbiamo scelto così, e che cosa abbiamo misurato
+- [PROJECT.md](PROJECT.md): che cos'è il gioco, le sue regole, che cosa manca
+- [NOTES.md](NOTES.md): perché è fatto così, quanto impara in fretta, quanto è fluido
 - [tracks/](tracks/README.md): le piste, un file per una, e **come aggiungere la tua**
 - [brains/](brains/README.md): i cervelli che tutti possono sfidare, e **come aggiungere il tuo**
 - [3D.md](3D.md): come funzionano giri della morte, salti, buchi, massi e propulsori
-- [CLAUDE.md](CLAUDE.md): come lavorarci, per persone e assistenti AI, e a che punto siamo
+- [CLAUDE.md](CLAUDE.md): come lavorarci, per persone e assistenti AI
 - `prototype/engine.js`: macchine, codice dei giocatori e allenamento. `starter.js`: il codice di partenza.
   `index.html`: la pagina. `city.js`: disegna le città. `cockpit.js`: disegna la vista in prima persona
 - `prototype/catalog.js`: piste e cervelli raccolti da `tools/catalog.mjs`. Non si modifica a mano: lo rifà GitHub
