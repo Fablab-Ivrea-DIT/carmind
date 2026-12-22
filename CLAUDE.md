@@ -28,7 +28,8 @@ Leggi [PROJECT.md](PROJECT.md) prima di cambiare qualcosa. Le sue regole valgono
 
 Funziona: scrivere le sei funzioni, allenamento PPO vero dal vivo, quindici piste con un solo cervello (sei in 3D, con i
 propulsori, e due nella vera Ivrea), piste e cervelli come file da aggiungere con una pull request, allenarsi su più piste affiancate, azzerare, guidare a mano attraverso il proprio codice, salvare progetti,
-condividere cervelli senza il codice, gare, telecamera che ruota, tutto in italiano.
+condividere cervelli senza il codice, gare, telecamera che ruota, vista in prima persona, tutto in italiano. GitHub prova
+tutto il gioco in Chrome a ogni pull request.
 
 Prossimi passi:
 1. Provarlo su un vero portatile del fablab, con qualcuno che non l'ha mai visto.

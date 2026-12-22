@@ -33,12 +33,12 @@ const CITY = lazy(l => {
     bumps:[0, 1].map(o => tiles(bumps.filter((_, k) => k % 2 === o), z)), start:D.start && tiles(Array.from({ length:Math.floor(l.base) }, (_, k) => { const s = k % 2 * 2 - 2, d = k * 2 - l.base; return [at(s, d), at(s + 2, d), at(s + 2, d + 2), at(s, d + 2)]; }), z) };
 });
 function seen(x, y, h, r) { // how far a ball is from the camera, or 0 if no part of it can be on the screen
-  h -= cam.z; const dx = x - cam.x, dy = y - cam.y, rx = dx * cyaw + dy * syaw, ry = dy * cyaw - dx * syaw, z = cam.dist - ry * cp - h * sp, up = h * cp - ry * sp, k = (z + r) / F;
-  return z + r > 4 && rx + r > -cx * k && rx - r < (W - cx) * k && up + r > -(H - cy) * k && up - r < cy * k ? Math.max(4, z) : 0;
+  x -= Ox; y -= Oy; h -= Oz; const rx = x * Rx + y * Ry + h * Rz, z = back - x * Bx - y * By - h * Bz, up = x * Qx + y * Qy + h * Qz, k = (z + r) / F;
+  return z + r > NEAR && rx + r > -cx * k && rx - r < (W - cx) * k && up + r > -(H - cy) * k && up - r < cy * k ? Math.max(NEAR, z) : 0;
 }
 function polygon(q, h, ox, oy) { // a flat shape on the screen, cut where it passes behind the camera
-  const c = q.map(p => { const dx = p[0] + ox - cam.x, dy = p[1] + oy - cam.y, ry = dy * cyaw - dx * syaw, u = h + (p[2] || 0) - cam.z; return [dx * cyaw + dy * syaw, u * cp - ry * sp, cam.dist - ry * cp - u * sp]; }), out = [], put = a => out.push([cx + F * a[0] / a[2], cy - F * a[1] / a[2]]);
-  c.forEach((a, i) => { const b = c[(i + 1) % c.length]; if (a[2] >= 4) put(a); if (a[2] >= 4 !== b[2] >= 4) { const u = (4 - a[2]) / (b[2] - a[2]); put([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 4]); } }); return out;
+  const c = q.map(p => { const x = p[0] + ox - Ox, y = p[1] + oy - Oy, u = h + (p[2] || 0) - Oz; return [x * Rx + y * Ry + u * Rz, x * Qx + y * Qy + u * Qz, back - x * Bx - y * By - u * Bz]; }), out = [], put = a => out.push([cx + F * a[0] / a[2], cy - F * a[1] / a[2], a[2]]);
+  c.forEach((a, i) => { const b = c[(i + 1) % c.length]; if (a[2] >= NEAR) put(a); if (a[2] >= NEAR !== b[2] >= NEAR) { const u = (NEAR - a[2]) / (b[2] - a[2]); put([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, NEAR]); } }); return out;
 }
 const outline = q => { if (q.length > 2) { g.moveTo(q[0][0], q[0][1]); for (let k = 1; k < q.length; k++) g.lineTo(q[k][0], q[k][1]); g.closePath(); } };
 function fillTiles(list, color, ox, oy) { g.fillStyle = color; for (const t of list) if (seen(t.x + ox, t.y + oy, t.z, t.r)) { g.beginPath(); for (const q of t.list) outline(polygon(q, 0, ox, oy)); g.fill(); } } // one fill for the whole town is slower than one for each tile
@@ -53,17 +53,18 @@ function drawGround(C, ox, oy) { // painted on the road, before anything that st
   C.bumps.forEach((b, k) => fillTiles(b, k ? '#ffffff' : '#ff8214', ox, oy)); if (C.start) fillTiles(C.start, '#ffffff', ox, oy);
 }
 function hides(b, c, ox, oy) { // does this building stand between the camera and the car?
-  if (Math.hypot(b.mid[0] + ox - c.x, b.mid[1] + oy - c.y) > b.r + 40) return false; for (let k = 0; k <= 6; k++) { const m = (b.top - c.z) * k / 6 * cp / sp; if (core.inside(c.x - syaw * m - ox, c.y + cyaw * m - oy, b.roof)) return true; } return false;
+  if (eye || Math.hypot(b.mid[0] + ox - c.x, b.mid[1] + oy - c.y) > b.r + 40) return false; for (let k = 0; k <= 6; k++) { const m = (b.top - c.z) * k / 6 * cp / sp; if (core.inside(c.x - syaw * m - ox, c.y + cyaw * m - oy, b.roof)) return true; } return false;
 }
 let roofs = []; // the big buildings on the screen now: a car behind one must be painted before its roof
 const behind = (c, z) => { for (const [b, ox, oy, far] of roofs) if (far > z && hides(b, c, ox, oy)) z = far + .1; return z; };
 function drawCity(C, job, ox, oy, many) {
-  const ex = cam.x - syaw * cam.dist * cp - ox, ey = cam.y + cyaw * cam.dist * cp - oy, V = (p, h) => P(p[0] + ox, p[1] + oy, h); // ex, ey = where the camera is, to skip the walls it can't see
+  const ex = Ox + Bx * back - ox, ey = Oy + By * back - oy, ez = Oz + Bz * back, V = (p, h) => P(p[0] + ox, p[1] + oy, h); // ex, ey = where the camera is, to skip the walls it can't see
   for (const b of C.blocks) {
     if (many && b.far || !detail && b.kind === 'town') continue; const z = seen(b.mid[0] + ox, b.mid[1] + oy, (b.floor + b.top) / 2, b.r); if (!z) continue;
     const [wall, top, edge] = PAINT[b.kind], px = F * b.h / z, thin = cam.follow && lead && hides(b, lead, ox, oy) ? .3 : 1, w = b.kind === 'town' ? .8 : 1.4, walls = b.walls.filter(([p, q]) => (q[1] - p[1]) * (ex - p[0]) - (q[0] - p[0]) * (ey - p[1]) > 0);
-    const roof = () => { const q = polygon(b.roof, b.top, ox, oy); g.globalAlpha = thin; g.beginPath(); outline(q); g.fillStyle = top; g.fill(); if (px > 18) { g.strokeStyle = edge; g.lineWidth = w; g.stroke(); } if (b.logo) drawLogo([...b.mid, .17], [ox, oy], b.top, Math.min(1, 260 / z)); g.globalAlpha = 1; };
-    const side = ([p, q, from]) => [V(p, p[2] + from), V(q, q[2] + from), V(q, b.top), V(p, b.top)];
+    const roof = () => { if (ez < b.top) return; /* seen from below there is no roof */ const q = polygon(b.roof, b.top, ox, oy); g.globalAlpha = thin; g.beginPath(); outline(q); g.fillStyle = top; g.fill(); if (px > 18) { g.strokeStyle = edge; g.lineWidth = w; g.stroke(); } if (b.logo) drawLogo([...b.mid, .17], [ox, oy], b.top, Math.min(1, 260 / z)); g.globalAlpha = 1; };
+    if (eye && b.kind !== 'town' && px >= 28) { drawWalls(b, walls, PAINT[b.kind], job, ox, oy); job(z, roof); continue; }
+    const side = ([p, q, from]) => eye ? polygon([[p[0], p[1], p[2] + from], [q[0], q[1], q[2] + from], [q[0], q[1], b.top], [p[0], p[1], b.top]], 0, ox, oy) : [V(p, p[2] + from), V(q, q[2] + from), V(q, b.top), V(p, b.top)];
     if (b.kind === 'town' || px < 28) { job(z, () => { g.globalAlpha = thin; g.beginPath(); for (const x of walls) { const f = side(x); if (f.every(Boolean)) outline(f); } g.fillStyle = wall; g.fill('nonzero'); roof(); }); continue; } // far away or simple: the whole building in two strokes
     for (const x of walls) { const f = side(x); if (!f.every(Boolean)) continue; job((f[0][2] + f[1][2]) / 2, () => { g.globalAlpha = thin; fill(f, wall);
       if (b.windows && b.floors && px > 45 && detail === 2) { const n = b.floors; g.globalAlpha = thin * .75; g.beginPath(); for (let k = 0; k < n; k++) { const up = (p, f) => V(p, p[2] + (b.top - p[2]) * (k + f) / n); if ((k + .3) / n * b.h > x[2]) outline([up(x[0], .3), up(x[1], .3), up(x[1], .85), up(x[0], .85)].filter(Boolean)); } g.fillStyle = b.windows; g.fill(); g.globalAlpha = thin; }
@@ -84,5 +85,5 @@ function drawNames(L, ox, oy) { // names of streets and buildings, the most impo
   if (L.data.start) { // a flag on a pole that is always tall enough to be seen
     const p = L.pts[0], a = P(p[0] + ox, p[1] + oy, p[2]), b = P(p[0] + ox, p[1] + oy, p[2] + Math.max(22, cam.dist * .07)); if (a && b) { g.font = '800 15px system-ui'; const t = L.data.start, w = g.measureText(t).width + 20; line([a, b], '#ffffff', 2); g.fillStyle = '#71c913'; g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(b[0] + w + 10, b[1]); g.lineTo(b[0] + w, b[1] + 13); g.lineTo(b[0] + w + 10, b[1] + 26); g.lineTo(b[0], b[1] + 26); g.fill(); g.fillStyle = '#000'; g.fillText(t, b[0] + w / 2, b[1] + 18); room(b[0] + w / 2, b[1] + 13, w); } }
   g.lineWidth = 3.5; g.strokeStyle = '#000';
-  for (const { t, x, y, z, big } of CITY(L.id).names) { if (!big && cam.dist > 1100) continue; const p = P(x + ox, y + oy, z); if (!p) continue; g.font = big ? '650 13px system-ui' : '500 12px system-ui'; if (!room(p[0], p[1], g.measureText(t).width)) continue; g.strokeText(t, p[0], p[1]); g.fillStyle = big ? '#ffb066' : t === 'Dora Baltea' ? '#7fd6ff' : '#cfcaf0'; g.fillText(t, p[0], p[1]); }
+  for (const { t, x, y, z, big } of CITY(L.id).names) { if (!big && cam.dist > 1100) continue; const p = P(x + ox, y + oy, z); if (!p || eye && p[2] > 130) continue; g.font = big ? '650 13px system-ui' : '500 12px system-ui'; if (!room(p[0], p[1], g.measureText(t).width)) continue; g.strokeText(t, p[0], p[1]); g.fillStyle = big ? '#ffb066' : t === 'Dora Baltea' ? '#7fd6ff' : '#cfcaf0'; g.fillText(t, p[0], p[1]); }
 }

@@ -1,5 +1,7 @@
 # CarMind
 
+[![Controlla](https://github.com/Fablab-Ivrea-DIT/carmind/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Fablab-Ivrea-DIT/carmind/actions/workflows/check.yml)
+
 Scrivi il cervello di una macchina in poche piccole funzioni, premi Allena e guarda 64 macchine che imparano a guidare.
 Poi sfida i tuoi amici. Un progetto del [Fablab Ivrea](https://www.fablabivrea.com).
 
@@ -30,7 +32,7 @@ sotto l'editor.
 - [3D.md](3D.md): come funzionano giri della morte, salti, buchi, massi e propulsori
 - [CLAUDE.md](CLAUDE.md): come lavorarci, per persone e assistenti AI, e a che punto siamo
 - `prototype/engine.js`: macchine, codice dei giocatori e allenamento. `starter.js`: il codice di partenza.
-  `index.html`: la pagina. `city.js`: disegna le città
+  `index.html`: la pagina. `city.js`: disegna le città. `cockpit.js`: disegna la vista in prima persona
 - `prototype/catalog.js`: piste e cervelli raccolti da `tools/catalog.mjs`. Non si modifica a mano: lo rifà GitHub
 
 ## Controlli (Node 22 o più recente)
