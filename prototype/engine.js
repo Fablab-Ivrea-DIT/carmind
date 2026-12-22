@@ -15,6 +15,7 @@ function CarMind(TRACKS) {
   }
   const ovalLine = ({ straight, radius: r }) => { const a = straight / 2; return [...Array.from({ length: 100 }, (_, i) => [-a + 2 * a * i / 100, r]), ...Array.from({ length: 100 }, (_, i) => { const t = Math.PI / 2 - Math.PI * i / 100; return [a + r * Math.cos(t), r * Math.sin(t)]; }), ...Array.from({ length: 100 }, (_, i) => [a - 2 * a * i / 100, -r]), ...Array.from({ length: 100 }, (_, i) => { const t = -Math.PI / 2 - Math.PI * i / 100; return [-a + r * Math.cos(t), r * Math.sin(t)]; })]; };
   const roundLine = ({ radius, waves = [] }) => Array.from({ length: 1024 }, (_, i) => { const a = i / 512 * Math.PI, r = waves.reduce((r, [size, count, shift]) => r + size * Math.sin(count * a + shift), radius); return [r * Math.cos(a), r * Math.sin(a)]; });
+  const rise = (G, x, y) => { const u = Math.max(0, Math.min(G.rows[0].length - 1.001, (x - G.x) / G.step)), v = Math.max(0, Math.min(G.rows.length - 1.001, (y - G.y) / G.step)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, r = G.rows[j], q = G.rows[j + 1]; return ((r[i] * (1 - a) + r[i + 1] * a) * (1 - b) + (q[i] * (1 - a) + q[i + 1] * a) * b) / 10; }; // how high the ground is at a place, in metres
   const inside = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   for (const L of LEVELS) {
     const D = L.data, loops = D.loops || []; let q = D.oval ? ovalLine(D.oval) : D.round ? roundLine(D.round) : D.path;
@@ -29,7 +30,7 @@ function CarMind(TRACKS) {
       const p = add([q[i][0], q[i][1], soft(m)], S, off); line.push([...p, ...S, m]);
       for (const [w, R] of loops) if (m <= w && m + flat / M > w) for (let k = 1; k < 60; k++) { const h = k / 60 * 2 * Math.PI, o = -5 + 10 * ease(k / 60); line.push([...add(add(add([q[i][0], q[i][1], soft(m)], S, o), t, R * Math.sin(h)), [0, 0, 1], R * (1 - Math.cos(h))), ...S, m + 0.001 * k]); }
     }
-    const e = even(line, N), len = e.total; L.length = len; L.step = len / N; L.pts = e.map(v => v.slice(0, 3)); L.reach = Math.max(...L.pts.map(p => Math.hypot(p[0], p[1]))); L.solid3d = !!(D.hills || D.height || D.loops);
+    const e = even(line, N), len = e.total; L.length = len; L.step = len / N; L.pts = e.map(v => v.slice(0, 3)); L.reach = Math.max(...L.pts.map(p => Math.hypot(p[0], p[1]))); L.solid3d = !D.ground && !!(D.hills || D.height || D.loops); // solid3d = the road hangs in the air. With a ground, it lies on it
     L.T = L.pts.map((p, i) => unitv(add(L.pts[(i + 1) % N], L.pts[(i + N - 1) % N], -1))); L.S = e.map((v, i) => { const S = v.slice(3, 6); return unitv(add(S, L.T[i], -dot(S, L.T[i]))); }); L.U = L.T.map((t, i) => cross(t, L.S[i]));
     const turn = i => add(L.T[(i + 1) % N], L.T[(i + N - 1) % N], -1); L.bend = L.pts.map((_, i) => dot(turn(i), L.S[i]) / (2 * L.step)); L.lift = L.pts.map((_, i) => dot(turn(i), L.U[i]) / (2 * L.step));
     const plan = e.map(v => v[6]), find = m => { const k = plan.findIndex(v => v >= m); return (k < 0 ? 0 : k) * L.step; };
@@ -354,6 +355,6 @@ function CarMind(TRACKS) {
     for (const f of FILES) { if (!files[f]) throw new Error(`Questo non è un progetto di CarMind: manca ${f}`); files[f] = files[f].join('\n').trim(); }
     return { name, files, brain };
   }
-  return { blocked: bumpsInto, inside, toLine, trace, grades, toBrain, fromBrain, toFile, fromFile, LEVELS, FILES, compile, newBrain, setLevels, step, learn, handStart, handStep, frame, info, save, restore, race, hasBrain: () => !!pi, PlayerError };
+  return { blocked: bumpsInto, inside, toLine, rise, trace, grades, toBrain, fromBrain, toFile, fromFile, LEVELS, FILES, compile, newBrain, setLevels, step, learn, handStart, handStep, frame, info, save, restore, race, hasBrain: () => !!pi, PlayerError };
 }
 if (typeof module !== 'undefined') module.exports = CarMind;
