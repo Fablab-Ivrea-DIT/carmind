@@ -42,11 +42,13 @@ La più piccola possibile:
 | `finish: 900` | Il traguardo, per una discesa: la corsa finisce lì. La forma si chiude lo stesso, ma dal traguardo alla partenza non c'è strada |
 | `start` | Una scritta sull'arco della partenza |
 
-Lascia i primi 15 metri liberi e non in salita: da lì partono tutti, e chi non ha ancora imparato niente non sale. Una pista va da 150 a 6000 metri.
+Lascia i primi 15 metri liberi e non in salita: da lì partono tutti, e chi non ha ancora imparato niente non sale. Una
+pista va da 150 a 6000 metri.
 
 ## Una città
 
-Se la strada sale e scende serve anche `ground`, il terreno. Le macchine sbattono contro `buildings` e `landmarks`; tutto il resto si guarda e basta.
+Se la strada sale e scende serve anche `ground`, il terreno. Le macchine sbattono contro `buildings` e `landmarks`; tutto
+il resto si guarda e basta.
 
 | Valore | Significato |
 |---|---|
@@ -62,15 +64,15 @@ Se la strada sale e scende serve anche `ground`, il terreno. Le macchine sbatton
 Usa `path`, `height` e `ground`, il terreno della tabella qui sopra. Poi scegli i colori con `look`: `canyon`, `lava` o
 `snow`. Dove metti un buco in `holes`, sotto si vede il terreno vero. `water` e `names` funzionano anche qui.
 
-Per una montagna che esiste non serve scrivere i numeri a mano: `spikes/tracks/wild.py` li prende dalle mappe.
+Per una montagna che esiste non serve scrivere i numeri a mano: li prendono dalle mappe due programmi in `tools/tracks/`.
+Servono Python con la libreria Pillow, e una cartella `work` per le immagini.
 
 1. In `wild_heights.py` aggiungi il posto a `PLACES` (ovest, sud, est, nord, e ogni quanti metri vuoi un'altezza) e lancia
-   `python3 -I spikes/tracks/wild_heights.py work`. Nella cartella `work` trovi un'immagine del posto.
+   `python3 -I tools/tracks/wild_heights.py work`. In `work` trovi un'immagine del posto.
 2. In `wild.py` copia una chiamata a `make` e scrivi i punti della strada, letti sull'immagine. `scale` dice quante volte
    è rimpicciolita, `jumps` dove cercare un burrone da saltare.
-3. Lancia `python3 -I spikes/tracks/wild.py work`: disegna la pista e il suo profilo, e scrive il file qui.
-
-Serve Pillow, una libreria di Python.
+3. Scarica i dati di OpenStreetMap con i due comandi all'inizio di `wild.py`, poi lancia
+   `python3 -I tools/tracks/wild.py work`: disegna la pista e il suo profilo, e scrive il file qui.
 
 ## Grand Canyon, Vesuvio e Streif
 
@@ -85,11 +87,10 @@ Serve Pillow, una libreria di Python.
 
 ## Ivrea
 
-`ivrea.json` e `ivrea-officine.json` non sono scritti a mano: li crea `spikes/tracks/ivrea.py` da OpenStreetMap
-(© OpenStreetMap contributors, licenza ODbL). Per rifarli scarica la mappa con la domanda in
-`spikes/tracks/ivrea.overpassql`, salvala come `spikes/tracks/ivrea-osm.json` e lancia `python3 -I spikes/tracks/ivrea.py`.
-Le altezze vengono da [TINITALY](https://doi.org/10.13127/tinitaly/1.1) dell'INGV (CC BY 4.0), un punto ogni 10 metri: il
-comando per scaricarle è all'inizio di `ivrea.py`. Serve anche Pillow, una libreria di Python.
+`ivrea.json` e `ivrea-officine.json` non sono scritti a mano: li crea `tools/tracks/ivrea.py` da OpenStreetMap
+(© OpenStreetMap contributors, licenza ODbL) e dalle altezze di [TINITALY](https://doi.org/10.13127/tinitaly/1.1)
+dell'INGV (CC BY 4.0), un punto ogni 10 metri. Per rifarli scarica i dati con i due comandi scritti all'inizio di
+`ivrea.py`, poi lancia `python3 -I tools/tracks/ivrea.py`. Serve Pillow.
 
 Che cosa è vero e che cosa no:
 
@@ -99,8 +100,8 @@ Che cosa è vero e che cosa no:
   sembrerebbe piatta.
 - **Chiuso per la gara:** la pista delle Officine H percorre alcuni sensi unici al contrario.
 - **A occhio:** il sottopasso delle Officine H scende di circa 5 metri (`DIG` in `ivrea.py`).
-- **Indovinato:** quanto sono lunghe le rampe del sottopasso (65 metri, `RAMP`), l'altezza dei palazzi di cui la mappa non dice i piani, e quale torre del castello è mozzata. Per gli
-  edifici UNESCO, quelli segnati con `(?)` in `ivrea.py`.
+- **Indovinato:** quanto sono lunghe le rampe del sottopasso (65 metri, `RAMP`), l'altezza dei palazzi di cui la mappa
+  non dice i piani, quale torre del castello è mozzata, e i dati degli edifici UNESCO segnati con `(?)` in `ivrea.py`.
 
 Gli edifici arancioni sono quelli di *Ivrea, città industriale del XX secolo*, patrimonio UNESCO, trovati con la mappa di
 [ivreacittaindustriale.it](https://www.ivreacittaindustriale.it), più il castello e la stazione. Ci sono quelli attorno

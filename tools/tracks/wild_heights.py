@@ -1,5 +1,5 @@
 # Downloads the real heights for the wild tracks (wild.py) and keeps them as small grids. Needs Pillow.
-# usage: python3 -I spikes/tracks/wild_heights.py [folder for a picture of each place]
+# usage: python3 -I tools/tracks/wild_heights.py [folder for a picture of each place]
 #   Grand Canyon, Streif: Terrain Tiles, https://registry.opendata.aws/terrain-tiles/ (USGS 3DEP; DGM Oesterreich, data.gv.at)
 #   Vesuvio: TINITALY by INGV, CC BY 4.0, https://doi.org/10.13127/tinitaly/1.1
 import io, json, math, os, sys, urllib.request

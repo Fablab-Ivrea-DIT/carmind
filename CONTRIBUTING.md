@@ -33,11 +33,11 @@ cervello nuovi: `node tools/catalog.mjs`. Senza Node, apri la pull request: i co
 | `prototype/city.js` | Città e montagne |
 | `prototype/cockpit.js` | La vista in prima persona |
 | `prototype/catalog.js` | Piste e cervelli raccolti. Lo scrive `tools/catalog.mjs`: non si modifica a mano |
-| `tools/` | Il controllo dei file e l'arbitro, che fa guidare i cervelli |
-| `spikes/tracks/` | I programmi che creano le piste dai luoghi veri |
+| `prototype/*check.mjs`, `browsers.mjs` | I controlli |
+| `tools/` | `catalog.mjs` controlla piste e cervelli, `referee.mjs` fa guidare i cervelli |
+| `tools/tracks/` | I programmi che creano le piste dai luoghi veri |
 
-Il motore gira in un Web Worker, che è un programma separato dalla pagina. La pagina gli manda il codice del giocatore e
-riceve di continuo la posizione delle macchine.
+La pagina manda al motore il codice del giocatore, e riceve di continuo la posizione delle macchine.
 
 ## Aggiungere una missione
 
@@ -47,8 +47,7 @@ Copia una missione in `missions.js` e cambiala. L'inizio del file spiega ogni va
       go:[['Usa questa pista', 'tracks:monza'], ['Allena', 'train']], ...tracksDone('monza'),
       more:['Il rettilineo è lungo: il difficile è frenare in tempo.'] },
 
-- `done` deve guardare una cosa successa davvero. Solo l'ultima, pubblicare, si
-  segna a mano: il gioco non può vedere GitHub.
+- `done` deve guardare una cosa successa davvero, non un pulsante premuto.
 - `task` dice che cosa fare in una o due frasi. `more` spiega il perché a chi è curioso.
 - Non cambiare l'`id` di una missione che esiste: il browser ricorda con quello chi l'ha già fatta.
 
@@ -69,10 +68,8 @@ Controllo: `node prototype/physics-check.mjs`
 
 ## Le regole
 
-Le più importanti sono in [PROJECT.md](PROJECT.md). In breve:
+Quelle del gioco sono in [PROJECT.md](PROJECT.md#regole-che-non-si-rompono). Per chi lo costruisce:
 
-- I giocatori scrivono codice: una funzione non si sostituisce con un menu.
-- Le macchine sullo schermo sono quelle che stanno imparando davvero.
 - Nessuna libreria e nessuna compilazione.
 - I testi sullo schermo e i documenti sono in italiano semplice. I nomi delle funzioni e i commenti nel motore in inglese.
 - Solo dati con una licenza aperta. Scrivi da dove vengono in `credits`.
@@ -86,8 +83,8 @@ Le più importanti sono in [PROJECT.md](PROJECT.md). In breve:
 4. Apri la pull request e scrivi che cosa mancava e perché la tua modifica lo risolve.
 
 GitHub prova il gioco in Chrome, Firefox, Edge e Safari. Se è la tua prima volta, i controlli partono dopo che qualcuno
-del Fablab li ha approvati. Se qualcosa diventa rosso, premi **Details** per leggere
-quale controllo non passa. Quando è verde qualcuno del Fablab guarda e unisce, e dopo un paio di minuti è nel
+del Fablab li ha approvati. Se qualcosa diventa rosso, premi **Details** per leggere che cosa non va. Quando è tutto
+verde qualcuno del Fablab guarda e unisce, e dopo un paio di minuti la tua modifica è nel
 [gioco](https://fablab-ivrea-dit.github.io/carmind/).
 
 ## Idee per cominciare

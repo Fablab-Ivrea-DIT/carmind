@@ -10,8 +10,8 @@ Firefox e Safari, anche sul telefono: lì guidi con i pulsanti sullo schermo.
 
 Funziona anche senza internet: scarica il progetto e apri `prototype/index.html`.
 
-Diciannove missioni ti accompagnano dal primo giro fino a pubblicare il tuo cervello, tra curve, giri della morte, le strade
-di Ivrea, il Grand Canyon, il Vesuvio e la discesa di Kitzbühel.
+Diciannove missioni ti accompagnano dal primo giro fino a pubblicare il tuo cervello, tra curve, giri della morte, le
+strade di Ivrea, il Grand Canyon, il Vesuvio e la discesa di Kitzbühel.
 
 **Vuoi aggiungere qualcosa di tuo?** Una pista, un cervello, una missione: [CONTRIBUTING.md](CONTRIBUTING.md) spiega
 come, passo per passo.
@@ -62,8 +62,10 @@ Le quattro parti di `check.mjs` possono girare insieme. Le immagini finiscono in
 [GPL 3](LICENSE): puoi usare, cambiare e condividere CarMind. Se distribuisci una tua versione, condividi anche il suo
 codice, con la stessa licenza.
 
-I dati delle mappe hanno le loro: Ivrea, la Streif e il fiume Colorado sono © OpenStreetMap contributors
-([ODbL](https://www.openstreetmap.org/copyright)). Le altezze di Ivrea e del Vesuvio vengono da
-[TINITALY](https://doi.org/10.13127/tinitaly/1.1), INGV (CC BY 4.0), quelle del Grand Canyon (USGS 3DEP) e della Streif
-(DGM Österreich, data.gv.at) da [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Monza, Spa e Interlagos vengono da f1-circuits
-([MIT](spikes/tracks/LICENSE-f1-circuits.md)).
+I dati delle mappe hanno le loro licenze:
+
+- Ivrea, la Streif e il fiume Colorado: © OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)).
+- Altezze di Ivrea e del Vesuvio: [TINITALY](https://doi.org/10.13127/tinitaly/1.1), INGV (CC BY 4.0).
+- Altezze del Grand Canyon (USGS 3DEP) e della Streif (DGM Österreich, data.gv.at):
+  [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
+- Monza, Spa e Interlagos: f1-circuits ([MIT](tools/tracks/LICENSE-f1-circuits.md)).

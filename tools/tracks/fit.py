@@ -1,6 +1,6 @@
 # Shrinks real circuits (f1-circuits.geojson, MIT, github.com/bacinger/f1-circuits) to toy size and reports which stay drivable.
 # First download f1-circuits.geojson from that repository into this folder.
-# usage: python3 -I spikes/tracks/fit.py [id reach]   -> table, or the control points of one circuit
+# usage: python3 -I tools/tracks/fit.py [id reach]   -> table, or the control points of one circuit
 import json, math, sys, os
 here = os.path.dirname(os.path.abspath(__file__)); N = 512
 data = {f['properties']['id']: f for f in json.load(open(here + '/f1-circuits.geojson'))['features']}

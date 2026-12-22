@@ -22,9 +22,9 @@ Il gioco è in `prototype/`. Motivi e misure sono in [NOTES.md](NOTES.md).
 
 ## Che cosa scrive il giocatore
 
-JavaScript, nella pagina: `map_inputs(car)`, `reward(car)`, `build_brain()`, `drive(outputs, car)`, `activation(x)` e
-`update_weight(weight, slope, memory)`. La retropropagazione e PPO ci sono già. Le funzioni difficili hanno versioni
-pronte. `car` risponde a domande come `car.distance(30)` o `car.goal_angle()`, e non si può modificare.
+Sei funzioni in JavaScript, nella pagina: il [README](README.md#che-cosa-scrivi) le elenca. La retropropagazione e PPO ci
+sono già, e le funzioni difficili hanno versioni pronte. L'oggetto `car` risponde alle domande sulla macchina, e non si
+può modificare.
 
 Poi: **scrivi → guida tu per provare i punti → allena → guarda → cambia → gareggia.**
 
@@ -33,18 +33,21 @@ Poi: **scrivi → guida tu per provare i punti → allena → guarda → cambia 
 La pagina **Missioni** dice sempre qual è il prossimo passo: guidare a mano, allenare, scrivere le proprie funzioni,
 girare tutte le piste, gareggiare e pubblicare il cervello. Ognuna ha i pulsanti che portano nel posto giusto e un
 **Approfondisci** per chi vuole capire il perché. Si segna da sola quando è successa davvero, in qualsiasi ordine, e si
-può saltare. Le missioni dicono dove guardare, ma il codice lo scrive il giocatore. Fuori da quella pagina, una riga ricorda la prossima.
+può saltare. Solo la pubblicazione la segna il giocatore, perché la pagina non può vedere GitHub. Le missioni dicono dove
+guardare, ma il codice lo scrive il giocatore. Nelle altre pagine, una riga ricorda la prossima.
 
 ## Piste
 
 Diciotto: sette piatte, sei in 3D con colline, massi, buchi e giri della morte ([3D.md](3D.md)), due nella vera Ivrea,
 con i palazzi come ostacoli, e tre su montagne vere, dove i propulsori contano davvero: Grand Canyon, Vesuvio e la
-discesa Streif di Kitzbühel, che ha un traguardo invece di un giro. Ognuna è un file in
-[tracks/](tracks/README.md), e chiunque può aggiungerne una con una pull request. Ne spunti una o più
-e ti alleni lì. Puoi cambiarle quando vuoi, anche durante l'allenamento: il cervello è lo stesso e va avanti. Le piste
-spuntate si vedono una accanto all'altra e le macchine si dividono. Quella bianca passa alla pista dopo ogni volta che
-finisce un giro, e la telecamera che la segue va con lei. Ogni pista spuntata dice se il cervello riesce a finirla, le
-altre tengono l'ultimo risultato. "Azzera il cervello" dimentica tutto e tiene il codice. Ogni macchina parte dalla linea di partenza.
+discesa Streif di Kitzbühel, che ha un traguardo invece di un giro. Ognuna è un file in [tracks/](tracks/README.md), e
+chiunque può aggiungerne una con una pull request.
+
+Ne spunti una o più e ti alleni lì. Puoi cambiarle quando vuoi, anche durante l'allenamento: il cervello è lo stesso e
+va avanti. Le piste spuntate si vedono una accanto all'altra e le macchine si dividono, tutte dalla linea di partenza.
+Quella bianca passa alla pista dopo ogni volta che finisce un giro, e la telecamera che la segue va con lei. Ogni pista
+spuntata dice se il cervello riesce a finirla, le altre tengono l'ultimo risultato. "Azzera il cervello" dimentica tutto
+e tiene il codice.
 
 ## Che cosa lo rende spettacolare
 
@@ -58,9 +61,10 @@ altre tengono l'ultimo risultato. "Azzera il cervello" dimentica tutto e tiene i
 
 ## Come è fatto
 
-JavaScript semplice, nessuna compilazione, nessuna dipendenza, si apre direttamente dal disco. `engine.js` (piste,
-macchine, codice dei giocatori, PPO) gira in un Web Worker, così un ciclo infinito nel codice di un giocatore non può
-bloccare la pagina. `index.html` disegna tutto su un canvas con una sua piccola telecamera 3D.
+JavaScript semplice, nessuna compilazione, nessuna dipendenza, si apre direttamente dal disco. Il motore gira in un Web
+Worker, un programma separato dalla pagina: così un ciclo infinito nel codice di un giocatore non può bloccarla. La pagina
+disegna tutto su un canvas con una sua piccola telecamera 3D. [CONTRIBUTING.md](CONTRIBUTING.md) dice che cosa c'è in
+ogni file.
 
 La lingua è l'italiano, sullo schermo e nei documenti. I nomi delle funzioni e i commenti nel motore sono in inglese.
 

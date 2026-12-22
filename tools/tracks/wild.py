@@ -1,8 +1,8 @@
 # Makes tracks/canyon.json, tracks/vesuvio.json and tracks/streif.json from real heights. Run wild_heights.py first; the Streif
 # and the Colorado river also need OpenStreetMap data (c) OpenStreetMap contributors, ODbL:
-#   curl -A track-maker/1.0 --data-urlencode 'data=[out:json];way["piste:type"="downhill"](47.418,12.355,47.449,12.402);out tags geom;' -o spikes/tracks/streif-osm.json https://overpass-api.de/api/interpreter
-#   curl -A track-maker/1.0 --data-urlencode 'data=[out:json];way["waterway"="river"]["name"="Colorado River"](36.0,-112.2,36.24,-111.98);out tags geom;' -o spikes/tracks/canyon-osm.json https://overpass-api.de/api/interpreter
-# usage: python3 -I spikes/tracks/wild.py [folder for a picture of each track]
+#   curl -A track-maker/1.0 --data-urlencode 'data=[out:json];way["piste:type"="downhill"](47.418,12.355,47.449,12.402);out tags geom;' -o tools/tracks/streif-osm.json https://overpass-api.de/api/interpreter
+#   curl -A track-maker/1.0 --data-urlencode 'data=[out:json];way["waterway"="river"]["name"="Colorado River"](36.0,-112.2,36.24,-111.98);out tags geom;' -o tools/tracks/canyon-osm.json https://overpass-api.de/api/interpreter
+# usage: python3 -I tools/tracks/wild.py [folder for a picture of each track]
 import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); TRACKS = os.path.join(HERE, '..', '..', 'tracks')
 load = lambda name: json.load(open(os.path.join(HERE, name)))

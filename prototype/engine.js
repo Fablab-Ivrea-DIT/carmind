@@ -261,8 +261,7 @@ function CarMind(TRACKS) {
     cars = Array.from({ length: CARS }, (_, k) => newCar(train[k % train.length]));
     acc = new Float64Array(CARS); tick = 0; epoch = 0; batchReward = 0; boxes = [];
   }
-  function setLevels(a) { // same brain, other track
-    train = a.slice(); if (pi) placeCars(); }
+  function setLevels(a) { train = a.slice(); if (pi) placeCars(); } // same brain, other tracks
   function look(c, o, p, learnScale) { // player inputs, rescaled so metres and degrees can be mixed freely
     readInputs(c, o, p); if (learnScale) norm.n++;
     for (let k = 0; k < inputs; k++) { let v = o[p + k]; if (learnScale) { const d = v - norm.mean[k]; norm.mean[k] += d / norm.n; norm.sq[k] += d * (v - norm.mean[k]); } v = (v - norm.mean[k]) / (Math.sqrt(norm.sq[k] / Math.max(1, norm.n)) + 1e-3); o[p + k] = Math.max(-5, Math.min(5, v)); }
@@ -322,7 +321,6 @@ function CarMind(TRACKS) {
   function restore(s) {
     const fail = m => { throw new PlayerError('build_brain', m); }, nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
     if (!s || s.format !== 1) fail('Questo non è un cervello di CarMind'); if (s.inputs !== inputs || String(s.layers) !== String(layers)) fail(`Questo cervello ha ${s.inputs} ingressi e strati [${s.layers}], ma il codice crea ${inputs} ingressi e [${layers}]`);
-    const end = Array.isArray(s.drive) && s.drive.at(-1); if (end && end.length === 2 * (layers.at(-1) + 1)) fail('Questo cervello è nato prima dei propulsori. Allenane uno nuovo');
     newBrain(); for (const [net, w] of [[pi, s.drive], ...(s.judge ? [[vf, s.judge]] : [])]) if (!Array.isArray(w) || !net.W.every((x, l) => nums(w[l], x.length))) fail('Il file del cervello è rovinato');
     if (!s.scale || !nums(s.scale.mean, inputs) || !nums(s.scale.sq, inputs) || !(s.scale.n >= 0) || !nums(s.noise, OUT) || !s.spread || !nums([s.spread.n, s.spread.mean, s.spread.sq], 3)) fail('Il file del cervello è rovinato');
     pi.W.forEach((x, l) => x.set(s.drive[l])); if (s.judge) vf.W.forEach((x, l) => x.set(s.judge[l])); for (const l of LEVELS) school[l.id] = +(s.school || {})[l.id] || 0; ls = s.noise.slice(); norm = { n: s.scale.n, mean: Float64Array.from(s.scale.mean), sq: Float64Array.from(s.scale.sq) }; spread = { n: s.spread.n, mean: s.spread.mean, sq: s.spread.sq }; updates = +s.updates || 0;
