@@ -62,7 +62,7 @@ jobs:
       matrix:
         include:
           - { nome: firefox, computer: ubuntu-latest, driver: geckodriver }
-          - { nome: MicrosoftEdge, computer: ubuntu-latest, driver: msedgedriver }
+          - { nome: MicrosoftEdge, computer: windows-latest, driver: msedgedriver }
           - { nome: safari, computer: macos-latest, driver: safaridriver }
     name: browser (${{ matrix.nome }})
     steps:

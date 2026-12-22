@@ -50,7 +50,7 @@ h2 { font-size:18px; margin:0 0 4px; } h3 { font-size:15px; margin:16px 0 6px; }
 table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-align:left; padding:5px 4px; border-bottom:1px solid #251f45; } i.dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:7px; }
 /* windows that fold: the panel keeps its title and its buttons, the numbers keep their first line */
 .fold { flex:none; width:34px; height:34px; padding:0; font-size:15px; line-height:1; } header .fold { background:transparent; border-color:#000; color:#000; } header .fold:hover { border-color:#000; background:#0002; }
-#hud .fold { position:absolute; right:8px; top:6px; width:30px; height:30px; min-height:0; } #hud.folded { overflow:hidden; } #hudbody > h3:first-child { padding-right:32px; } #hud.folded #hudbody > :not(h3:first-child) { display:none; } #hud.folded #hudbody > h3:first-child { margin:0; }
+#hud .fold { position:absolute; right:8px; top:6px; width:30px; height:30px; min-height:0; } #hud.folded { overflow:hidden; } #hudbody > h3:first-child { padding-right:32px; display:flex; justify-content:space-between; white-space:nowrap; /* always one line, or the buttons below would move under the mouse */ } #hud .tag { order:1; } [data-layout=tall] #hud .tag, [data-layout=side] #hud .tag { display:none; } #hud.folded #hudbody > :not(h3:first-child) { display:none; } #hud.folded #hudbody > h3:first-child { margin:0; }
 #panel.folded { bottom:auto; } #panel.folded #body { display:none; } #panel.folded footer { border-top:0; padding-top:4px; }
 #cam > .fold { display:none; }
 /* touch controls for driving by hand */
