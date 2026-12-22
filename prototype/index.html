@@ -72,7 +72,7 @@ const level = id => LEVELS.find(l => l.id === id);
 const COLORS = ['#14d4ff', '#ff14c9', '#71c913', '#ff8214', '#8f7bff', '#ffffff', '#b8f27a', '#ff9d9d'];
 const NAV = [['code', 'Codice'], ['levels', 'Piste'], ['brain', 'Cervello'], ['race', 'Gara']];
 const store = { get:k => { try { return JSON.parse(localStorage.getItem('carmind.' + k)); } catch { return null; } }, set:(k, v) => { try { localStorage.setItem('carmind.' + k, JSON.stringify(v)); } catch {} } };
-const S = { page:'code', file:'map_inputs', files:{ ...STARTER, ...(store.get('files') || {}) }, tracks:store.get('tracks') || ['circle'], watch:'circle', me:true, sure:false, grades:null, speed:1, mode:'idle', nick:store.get('nick') || 'turbo-lince',
+const S = { page:'code', file:'map_inputs', files:{ ...STARTER, ...(store.get('files') || {}) }, tracks:store.get('tracks') || ['circle'], watch:'circle', me:true, sure:false, grades:store.get('grades'), speed:1, mode:'idle', nick:store.get('nick') || 'turbo-lince',
   error:null, notice:'', info:null, hand:null, thinking:false, racers:[], guests:[], raceOn:'curvy', results:null, raceT:0 };
 const inOrder = ids => LEVELS.map(l => l.id).filter(id => ids.includes(id));
 S.tracks = inOrder(S.tracks); if (!S.tracks.length) S.tracks = ['circle']; S.watch = S.tracks[0]; // watch = the track the white car is on
@@ -118,9 +118,10 @@ function setMode(m) { if (S.mode === 'train' && m !== 'train') worker.postMessag
   if (m === 'drive' && S.mode !== 'drive') { S.followed = cam.follow; cam.follow = true; } else if (S.mode === 'drive' && m !== 'drive') { if (!S.followed && cam.follow) Object.assign(cam, home()); cam.follow = S.followed; } // starting to drive follows the car, stopping gives back what the player had chosen. Changing track never touches it
   S.mode = m; S.results = null; prev = next = null; trails.clear(); if (m !== 'drive') S.hand = null; if (S.tracks.length && !S.tracks.includes(S.watch)) S.watch = S.tracks[0]; arrange(); worker.postMessage({ t:'mode', mode:m, watch:S.watch }); if (cam.follow && m !== 'drive') Object.assign(cam, home()); keyState = {}; render(); }
 setInterval(() => { const busy = waiting || S.mode === 'train' || S.mode === 'drive'; quiet = busy ? quiet + 1 : 0; if (quiet > 5) { worker.terminate(); boot(); S.mode = 'idle'; S.error = { file:S.file, line:0, message:'Una delle tue funzioni non finisce mai. Cerca un ciclo che non si ferma.' }; render(); } }, 1000);
+const noGrades = () => { S.grades = null; store.set('grades', null); }; // another brain: the old results are not its own
 function hear({ data:d }) {
-  quiet = 0; if (d.info) S.info = d.info; if ('grades' in d) { S.grades = d.grades; if (S.page === 'levels') levelCards(); } if ('thinking' in d) S.thinking = d.thinking;
-  if (d.t === 'loaded') { waiting--; S.notice = d.kept ? (d.info.updates ? 'Codice accettato. Il cervello ricorda quello che ha imparato.' : 'Codice accettato.') : 'Codice accettato, con un cervello nuovo di zecca.'; if (!d.kept) { brain = null; S.grades = null; } const m = after; after = null; if (m) setMode(m); else render(); }
+  quiet = 0; if (d.info) S.info = d.info; if (d.grades) { S.grades = { ...S.grades, ...Object.fromEntries(Object.entries(d.grades).filter(([id]) => S.tracks.includes(id))) }; store.set('grades', S.grades); /* a track that is not ticked keeps its last result */ if (S.page === 'levels') levelCards(); } if ('thinking' in d) S.thinking = d.thinking;
+  if (d.t === 'loaded') { waiting--; S.notice = d.kept ? (d.info.updates ? 'Codice accettato. Il cervello ricorda quello che ha imparato.' : 'Codice accettato.') : 'Codice accettato, con un cervello nuovo di zecca.'; if (!d.kept) { brain = null; noGrades(); } const m = after; after = null; if (m) setMode(m); else render(); }
   if (d.t === 'error') { waiting = 0; after = null; S.mode = 'idle'; S.error = d; for (const id in asks) asks[id](null); asks = {}; if (FILES.includes(d.file)) S.file = d.file; S.page = 'code'; render(); }
   if (d.t === 'saved') { brain = d.brain; store.set('brain', brain); if (asks[d.id]) { asks[d.id](brain); delete asks[d.id]; } }
   if (d.t === 'frame' && onScene(d.cars)) { prev = next; next = { ...d, at:performance.now() }; if (d.hand) S.hand = d.hand; if (S.mode === 'train') S.watch = LEVELS[d.cars[11]].id; for (let k = 0; k < d.crashes.length; k += 4) { const o = scene.at[d.crashes[k + 3]]; if (o) boom(d.crashes[k] + o[0], d.crashes[k + 1] + o[1], d.crashes[k + 2]); } track(d.cars); }
@@ -152,7 +153,7 @@ async function exportBrain() { // race it once first, so nobody shares a brain t
   const b = await askSave(); if (!b) return; const text = core.toBrain(S.nick, S.files, b), t = await recordCar(core.fromBrain(text), 'circle');
   if (t.fault) { S.fileError = `Il tuo cervello non può ancora uscire di casa: ${t.fault}. map_inputs, drive e activation possono usare solo cose scritte in quelle tre funzioni.`; S.shared = ''; } else { S.fileError = ''; S.shared = `Ho salvato ${slug(S.nick)}.brain tra i tuoi download. Dai quel file ai tuoi amici.`; give(slug(S.nick) + '.brain', text); } render();
 }
-async function openCar(f) { try { const r = core.fromFile(await f.text()); store.set('undo', { files:S.files, brain }); S.canUndo = true; S.files = r.files; S.nick = r.name; brain = r.brain; worker.terminate(); boot(); S.mode = 'idle'; store.set('files', S.files); S.page = 'code'; S.openError = ''; run(null); } catch (e) { S.openError = `${f.name}: ${e.message}`; render(); } }
+async function openCar(f) { try { const r = core.fromFile(await f.text()); store.set('undo', { files:S.files, brain }); S.canUndo = true; S.files = r.files; S.nick = r.name; brain = r.brain; noGrades(); worker.terminate(); boot(); S.mode = 'idle'; store.set('files', S.files); S.page = 'code'; S.openError = ''; run(null); } catch (e) { S.openError = `${f.name}: ${e.message}`; render(); } }
 
 // ---------- the scene: every ticked track, laid out next to each other in rows
 let scene = { key:'', ids:[], at:{}, reach:1, solid3d:false };
@@ -306,7 +307,7 @@ const thumb = lazy(l => { const B = BOX[LEVELS.indexOf(l)], r = isCity(l) ? Math
 function levelCards() { // redrawn on its own while training, so the page does not jump
   const box = $('#cards'); if (!box) return; const i = S.info;
   $('#all').indeterminate = S.tracks.length > 0 && S.tracks.length < LEVELS.length;
-  patch(box, LEVELS.map(l => { const t = S.grades ? S.grades[l.id] : undefined, n = i ? i.school[l.id] : 0, on = S.tracks.includes(l.id), here = on && S.mode === 'train'; return `<div class="card"><label><input type="checkbox" data-track="${l.id}" ${on ? 'checked' : ''} aria-label="Aggiungi ${l.name}"></label><button data-only="${l.id}" title="Solo questa pista">${thumb(l.id)}<span class="grow"><b>${l.name}</b><small>${l.hint}</small></span><span class="mark">${n && t ? `<b class="good">Giro in ${t.toFixed(1)} s</b>` : n && t === null ? '<b class="warn">Non arriva ancora</b>' : ''}<small>${here ? 'Si allena qui. ' : ''}${n ? `${n} aggiorn.` : here ? '' : 'Mai allenato'}</small></span></button></div>`; }).join(''));
+  patch(box, LEVELS.map(l => { const t = S.grades ? S.grades[l.id] : undefined, n = i ? i.school[l.id] : 0, on = S.tracks.includes(l.id), here = on && S.mode === 'train'; return `<div class="card"><label><input type="checkbox" data-track="${l.id}" ${on ? 'checked' : ''} aria-label="Aggiungi ${l.name}"></label><button data-only="${l.id}" title="Solo questa pista">${thumb(l.id)}<span class="grow"><b>${l.name}</b><small>${l.hint}</small></span><span class="mark">${n && t ? `<b class="good">Giro in ${t.toFixed(1)} s</b>` : n && t === null ? '<b class="warn">Non arriva ancora</b>' : ''}<small>${here ? 'Si allena qui. ' : ''}${n ? `${S.mode === 'train' && !on ? 'Fermo a ' : ''}${n} aggiorn.` : here ? '' : 'Mai allenato'}</small></span></button></div>`; }).join(''));
 }
 function drawNet() {
   const c = $('#net'), I = S.info; if (!c || !I) return; const x = c.getContext('2d'), sizes = [I.inputs, ...I.layers, 3], A = next && next.brain && next.brain.length === sizes.length ? next.brain : sizes.map(n => Array(n).fill(0)); x.clearRect(0, 0, 466, 330);
@@ -345,7 +346,7 @@ function render() {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.do !== 'reset') S.sure = false;
-  if (d.do === 'reset') { if (!S.sure) { S.sure = true; return render(); } S.sure = false; brain = null; store.set('brain', null); S.grades = null; dirty = false; return run(S.mode === 'train' ? 'train' : null, true); }
+  if (d.do === 'reset') { if (!S.sure) { S.sure = true; return render(); } S.sure = false; brain = null; store.set('brain', null); noGrades(); dirty = false; return run(S.mode === 'train' ? 'train' : null, true); }
   if (d.page) { S.page = d.page; $('#body').scrollTop = 0; return render(); } if (d.file) { S.file = d.file; return render(); }
   if (d.only) return setTracks([d.only]);
   if (d.insert) return insert(d.insert); if (d.ready) { const t = $('#src'); t.focus(); t.select(); return insert(READY[S.file][d.ready]); }
@@ -355,7 +356,7 @@ document.addEventListener('click', e => {
   if (b.id === 'drive') { b.blur(); if (S.mode === 'drive') return setMode('idle'); dirty = false; return run('drive'); }
   if (b.id === 'follow') { cam.follow = !cam.follow; if (!cam.follow) Object.assign(cam, home()); return camButtons(); } if (b.id === 'orbit') { cam.orbit = !cam.orbit; cam.rest = 0; return camButtons(); } if (b.id === 'reset') { Object.assign(cam, home(), { yaw:0, follow:false, away:1, rest:0 }); return camButtons(); }
   if (d.do === 'export') exportBrain(); if (d.do === 'project') saveProject(); if (d.do === 'race') race(); if (d.do === 'kick') { S.racers.splice(+d.i, 1); render(); }
-  if (d.do === 'undo') { const u = store.get('undo'); if (u) { S.files = u.files; brain = u.brain; S.canUndo = false; store.set('files', S.files); worker.terminate(); boot(); S.mode = 'idle'; S.page = 'code'; run(null); } }
+  if (d.do === 'undo') { const u = store.get('undo'); if (u) { S.files = u.files; brain = u.brain; noGrades(); S.canUndo = false; store.set('files', S.files); worker.terminate(); boot(); S.mode = 'idle'; S.page = 'code'; run(null); } }
 });
 let leaving = false, keyState = {};
 document.addEventListener('input', e => { if (e.target.id === 'src') edited(); if (e.target.id === 'nick') { S.nick = e.target.value; store.set('nick', S.nick); } });
