@@ -1,4 +1,6 @@
-# Publishes the game at https://fablab-ivrea-dit.github.io/carmind/ after every merge.name: Pubblica il gioco
+# Publishes the game at https://fablab-ivrea-dit.github.io/carmind/ after every merge,
+# with a fresh catalogue of the tracks and brains.
+name: Pubblica il gioco
 on:
   push:
     branches: [main]
