@@ -45,3 +45,12 @@ sotto l'editor.
 
 L'ultimo è lento. `check.mjs google-chrome speed` e `check.mjs google-chrome play` sono le sue due metà, e possono
 girare insieme.
+
+## Licenza
+
+[GPL 3](LICENSE): puoi usare, cambiare e condividere CarMind. Se distribuisci una tua versione, condividi anche il suo
+codice, con la stessa licenza.
+
+I dati delle mappe hanno le loro: Ivrea è © OpenStreetMap contributors
+([ODbL](https://www.openstreetmap.org/copyright)), Monza, Spa e Interlagos vengono da f1-circuits
+([MIT](spikes/tracks/LICENSE-f1-circuits.md)).

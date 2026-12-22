@@ -35,6 +35,4 @@ Prossimi passi:
 2. Una classifica per i cervelli in `brains/` (vedi PROJECT.md).
 3. Un editor di piste. [tracks/README.md](tracks/README.md) spiega come sono fatte.
 
-Il repo è pubblico, e ogni merge su `main` aggiorna <https://fablab-ivrea-dit.github.io/carmind/>.
-
-Da decidere: la licenza.
+Il repo è pubblico, e ogni merge su `main` aggiorna <https://fablab-ivrea-dit.github.io/carmind/>. La licenza è la GPL 3.
