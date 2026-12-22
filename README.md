@@ -3,7 +3,9 @@
 Scrivi il cervello di una macchina in poche piccole funzioni, premi Allena e guarda 64 macchine che imparano a guidare.
 Poi sfida i tuoi amici. Un progetto del [Fablab Ivrea](https://www.fablabivrea.com).
 
-**Gioca:** apri `prototype/index.html` con un browser. Niente da installare, nessun server. Provato solo con Chrome.
+**Gioca: <https://fablab-ivrea-dit.github.io/carmind/>**. Niente da installare. Provato solo con Chrome.
+
+Funziona anche senza internet: scarica il progetto e apri `prototype/index.html`.
 
 ## Che cosa scrivi
 
