@@ -1,38 +1,38 @@
-# Working on CarMind
+# Lavorare su CarMind
 
-Read [PROJECT.md](PROJECT.md) before changing anything. The rules there win over convenience.
+Leggi [PROJECT.md](PROJECT.md) prima di cambiare qualcosa. Le sue regole valgono più della comodità.
 
-## Guidelines
+## Linee guida
 
-- **Players write code.** Don't replace a function with a menu. The samples must
-  work but stay slow, with obvious things to improve: measure them with `train-check.mjs starter` after any change.
-- **Never fake or hide the training.** The cars on screen are the cars that are learning, and they all start from the start line.
-- **Make it look great**, then make it fast. Colours come from the Fablab logo and site: `#71c913 #14d4ff #3215c9 #ff8214 #ff14c9`.
-- **Write for beginners.** Every mistake a player can make needs a message with the function and, if possible, the line.
-- **No build step, no dependencies.** Opening `index.html` from disk must keep working.
-- `engine.js` never touches the page, so it also runs in Node. Everything must stay inside the `CarMind` function.
-- **Player code is untrusted**, even in a race between friends: only run it in a Worker, with a time limit, and keep the
-  Content-Security-Policy that blocks the network.
-- Measure before claiming that something learns, and write the result in NOTES.md.
+- **I giocatori scrivono codice.** Non sostituire una funzione con un menu. Gli esempi devono funzionare ma restare
+  lenti, con cose evidenti da migliorare.
+- **Mai fingere o nascondere l'allenamento.** Le macchine sullo schermo sono quelle che imparano, e partono tutte dalla
+  linea di partenza.
+- **Fallo bello**, poi fallo veloce. I colori vengono dal logo e dal sito del Fablab: `#71c913 #14d4ff #3215c9 #ff8214 #ff14c9`.
+- **Scrivi per chi comincia, in italiano.** Ogni errore che un giocatore può fare merita un messaggio con la funzione e,
+  se possibile, la riga. I nomi delle funzioni restano in inglese.
+- **Nessuna compilazione, nessuna dipendenza.** Aprire `index.html` dal disco deve continuare a funzionare.
+- `engine.js` non tocca mai la pagina, quindi gira anche in Node. Tutto deve stare dentro la funzione `CarMind`.
+- **Il codice dei giocatori non è fidato**, neanche in una gara tra amici: eseguilo solo in un Worker, con un limite di
+  tempo, e tieni la Content-Security-Policy che blocca la rete.
+- Se una pista si può imparare lo scoprono i giocatori: controlla che le funzioni vadano, non fare studi di
+  allenamento. Se però affermi che qualcosa impara, misuralo e scrivilo in NOTES.md.
 
 ## Git
 
-- Work on a branch and open a pull request. Never force-push, and never rewrite commits that are already pushed.
-- This is a personal Fablab project: it belongs to the `Fablab-Ivrea-DIT` organisation, never a company one.
-- No secrets, private machine names or personal details in the repo. Players use nicknames.
+- Lavora su un ramo e apri una pull request. Mai force-push, e mai riscrivere commit già pubblicati.
+- È un progetto personale del Fablab: sta nell'organizzazione `Fablab-Ivrea-DIT`, mai in quella di un'azienda.
+- Niente segreti, nomi di macchine private o dettagli personali nel repo. I giocatori usano soprannomi.
 
-## Where we left off (2026-12-22)
+## A che punto siamo (2026-12-22)
 
-Works: writing all six functions, real PPO training live on screen, thirteen tracks sharing one brain (six in 3D, with
-thrusters), training on several tracks side by side, reset, hand driving through your own code, saving projects, sharing
-brains without the code, races, rotating camera.
+Funziona: scrivere le sei funzioni, allenamento PPO vero dal vivo, tredici piste con un solo cervello (sei in 3D, con i
+propulsori), allenarsi su più piste affiancate, azzerare, guidare a mano attraverso il proprio codice, salvare progetti,
+condividere cervelli senza il codice, gare, telecamera che ruota, tutto in italiano.
 
-Whether a level can be learned is for the players to find out: check that features work, don't run training studies.
+Prossimi passi:
+1. Provarlo su un vero portatile del fablab, con qualcuno che non l'ha mai visto.
+2. Campionato su GitHub (vedi PROJECT.md).
+3. Un editor di piste. [3D.md](3D.md) spiega come sono fatte.
 
-Next:
-1. Try it on a real fablab laptop, with somebody who has never seen it.
-2. Decide the on-screen language (it is in English now).
-3. Championship on GitHub (see PROJECT.md).
-4. A track editor. [3D.md](3D.md) explains how tracks are made.
-
-Open decisions: licence, on-screen language, when to make the repo public.
+Da decidere: licenza, quando rendere pubblico il repo.

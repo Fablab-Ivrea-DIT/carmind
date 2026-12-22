@@ -1,10 +1,10 @@
-// The code players start from, ready-made versions of the harder functions, and the list of car functions.
+// Il codice da cui partono i giocatori, le versioni pronte delle funzioni più difficili e l'elenco delle domande per la macchina.
 const STARTER = {
-  map_inputs: `// What does your car know?
-// Return a list of numbers for the brain.
-// This car is almost blind: it only feels
-// its speed and two walls.
-// What else would help? See the list below.
+  map_inputs: `// Che cosa sa la tua macchina?
+// Restituisci una lista di numeri per il
+// cervello. Questa è quasi cieca: sente solo
+// la sua velocità e due muri.
+// Che altro servirebbe? Guarda l'elenco sotto.
 function map_inputs(car) {
   return [
     car.speed(),
@@ -12,34 +12,35 @@ function map_inputs(car) {
     car.distance(45),
   ];
 }`,
-  reward: `// What is a good driver? You decide!
-// This runs 20 times a second. Return points:
-// positive = "do that again"
-// negative = "don't"
-// This teacher hates crashes and never
-// asks for speed.
+  reward: `// Chi guida bene? Lo decidi tu!
+// Gira 20 volte al secondo e dà dei punti:
+// positivi = "fallo ancora"
+// negativi = "non farlo"
+// Questo maestro odia gli incidenti e non
+// chiede mai di andare veloce.
 function reward(car) {
   let points = 0;
   points += car.progress();
   if (car.crashed()) points -= 100;
   return points;
 }`,
-  build_brain: `// How big is the brain?
-// One number per layer: its neurons.
-// 1 to 4 layers, up to 64 neurons each.
-// Bigger is smarter, but slower to teach.
+  build_brain: `// Quanto è grande il cervello?
+// Un numero per strato: i suoi neuroni.
+// Da 1 a 4 strati, fino a 64 neuroni l'uno.
+// Più grande è più furbo, ma impara più piano.
 function build_brain() {
   return [6];
 }`,
-  drive: `// Turn the three brain outputs into commands.
-// steer:    -1 = full left,  1 = full right
-// throttle: -1 = full brake, 1 = full gas
-// boost:    0 to 1 fires the thrusters. They
-// push up and forward, and burn fuel. This
-// car never does. Try boost: outputs[2]
+  drive: `// Trasforma le tre uscite del cervello in comandi.
+// steer:    -1 = tutto a sinistra, 1 = a destra
+// throttle: -1 = freno, 1 = acceleratore
+// boost:    da 0 a 1 accende i propulsori:
+// spingono in su e in avanti, e consumano
+// carburante. Questa macchina non li usa mai.
+// Prova con boost: outputs[2]
 function drive(outputs, car) {
   let throttle = outputs[1];
-  // Grandma mode: no gas above this speed.
+  // Modalità nonna: oltre questa velocità niente gas.
   if (car.speed() > 12) throttle = Math.min(throttle, 0);
   return {
     steer: outputs[0],
@@ -47,25 +48,25 @@ function drive(outputs, car) {
     boost: 0,
   };
 }`,
-  activation: `// How strongly does a neuron fire?
-// x: all the neuron received, added up.
+  activation: `// Quanto si accende un neurone?
+// x: tutto quello che ha ricevuto, sommato.
 function activation(x) {
   return Math.tanh(x);
 }`,
-  update_weight: `// How does each connection learn?
-// slope: which way makes the mistake bigger.
-// We take a small step the other way (SGD).
-// memory: a notebook for this connection.
-// Not used here, but better formulas do.
+  update_weight: `// Come impara ogni collegamento?
+// slope: da che parte l'errore cresce.
+// Facciamo un passetto dall'altra (SGD).
+// memory: un quaderno per questo collegamento.
+// Qui non serve, ma le formule migliori lo usano.
 function update_weight(weight, slope, memory) {
   const rate = 0.02;
   return weight - rate * slope;
 }`,
 };
 const READY = {
-  map_inputs: { Sample: STARTER.map_inputs, 'Sample 3D': `// A first look at the world in 3D.
-// It sees one gate, one hole and one rock.
-// Is that enough? See the list below.
+  map_inputs: { Esempio: STARTER.map_inputs, 'Esempio 3D': `// Un primo sguardo al mondo in 3D.
+// Vede una porta, un buco e un masso.
+// Basterà? Guarda l'elenco sotto.
 function map_inputs(car) {
   return [
     car.speed(),
@@ -80,10 +81,10 @@ function map_inputs(car) {
     car.height(),
     car.fuel(),
   ];
-}` }, reward: { Sample: STARTER.reward }, build_brain: { Sample: STARTER.build_brain },
-  drive: { Sample: STARTER.drive, 'With boost': `// The brain also fires the thrusters.
-// It wastes a lot of fuel: when is boost
-// really worth it?
+}` }, reward: { Esempio: STARTER.reward }, build_brain: { Esempio: STARTER.build_brain },
+  drive: { Esempio: STARTER.drive, 'Con propulsori': `// Il cervello accende anche i propulsori.
+// Spreca molto carburante: quando vale
+// davvero la pena di usarli?
 function drive(outputs, car) {
   return {
     steer: outputs[0],
@@ -93,19 +94,19 @@ function drive(outputs, car) {
 }` },
   activation: {
     tanh: STARTER.activation,
-    ReLU: `// ReLU: silent below zero, louder above it.
+    ReLU: `// ReLU: muta sotto lo zero, sempre più forte sopra.
 function activation(x) {
   return Math.max(0, x);
 }`,
-    Sine: `// Sine: goes up and down. Strange, but legal.
+    Seno: `// Seno: va su e giù. Strano, ma permesso.
 function activation(x) {
   return Math.sin(x);
 }`,
   },
   update_weight: {
-    Adam: `// Adam: every connection finds its own step.
-// slope: which way makes the mistake bigger.
-// memory: a notebook for this connection.
+    Adam: `// Adam: ogni collegamento trova il suo passo.
+// slope: da che parte l'errore cresce.
+// memory: un quaderno per questo collegamento.
 function update_weight(weight, slope, memory) {
   const rate = 0.0005;
   memory.t = (memory.t || 0) + 1;
@@ -115,7 +116,7 @@ function update_weight(weight, slope, memory) {
   const size = memory.size / (1 - 0.999 ** memory.t);
   return weight - rate * mean / (Math.sqrt(size) + 0.00001);
 }`,
-    Momentum: `// Momentum: a heavy ball rolling downhill.
+    Momentum: `// Momentum: una palla pesante che rotola in discesa.
 function update_weight(weight, slope, memory) {
   const rate = 0.01;
   memory.speed = 0.9 * (memory.speed || 0) + slope;
@@ -125,35 +126,35 @@ function update_weight(weight, slope, memory) {
   },
 };
 const HELP = [
-  ['Laser: point it anywhere'],
-  ['car.distance(30, 0)', 'Metres to a wall, a rock or the road, up to 40. First angle: -90 left, 0 ahead, 90 right. Second: up (+) or down (-)'],
-  ['What is coming. Add (1) for the one after, (2)...'],
-  ['car.goal_distance()', 'Metres to the next gate'],
-  ['car.goal_angle()', 'Degrees left (-) or right (+) to the gate'],
-  ['car.goal_pitch()', 'Degrees up (+) or down (-) to the gate'],
-  ['car.goal_visible()', 'true if no wall or rock is in the way'],
-  ['car.hole_distance()', 'Metres to the next hole. 0 while over it, 100 if there is none'],
-  ['car.hole_size()', 'Metres you must jump. While over it: metres still to go'],
-  ['car.rock_distance()', 'Metres to the next rock. 100 if there is none'],
-  ['car.rock_side()', 'How far the rock is to your left (-) or right (+), in metres'],
-  ['How the car is moving'],
-  ['car.speed()', 'Metres per second. 30 by engine, more with thrusters'],
-  ['car.rising()', 'Metres per second up (+) or down (-)'],
-  ['car.slope()', 'Degrees uphill (+) or downhill (-). slope(20) is the road 20 metres ahead'],
-  ['car.upright()', '1 is normal, 0 is on a side, -1 is upside down'],
-  ['car.on_ground()', 'false while flying'],
-  ['car.height()', 'Metres above the road'],
-  ['car.fuel()', 'Thruster fuel, 0 to 1. It refills on the road'],
-  ['Your last commands'],
-  ['car.steering()', '-1 to 1'],
-  ['car.throttle()', '-1 to 1'],
-  ['car.boost()', '0 to 1'],
-  ['What just happened. Good for rewards'],
-  ['car.progress()', 'Metres gained along the track in this step. Negative if going back'],
-  ['car.passed_gate()', 'true at the moment you cross a gate'],
-  ['car.finished_lap()', 'true at the moment you complete a lap'],
-  ['car.crashed()', 'true at the moment you hit something or fall'],
-  ['car.gates()', 'Gates crossed in this run'],
-  ['car.time()', 'Seconds since this run started'],
+  ['Laser: puntalo dove vuoi'],
+  ['car.distance(30, 0)', 'Metri fino a un muro, un masso o la strada, al massimo 40. Primo angolo: -90 sinistra, 0 avanti, 90 destra. Secondo: in su (+) o in giù (-)'],
+  ['Che cosa arriva. Scrivi (1) per quello dopo, (2)...'],
+  ['car.goal_distance()', 'Metri fino alla prossima porta'],
+  ['car.goal_angle()', 'Gradi a sinistra (-) o a destra (+) verso la porta'],
+  ['car.goal_pitch()', 'Gradi in su (+) o in giù (-) verso la porta'],
+  ['car.goal_visible()', 'true se non ci sono muri o massi in mezzo'],
+  ['car.hole_distance()', 'Metri fino al prossimo buco. 0 se ci sei sopra, 100 se non ce ne sono'],
+  ['car.hole_size()', 'Metri da saltare. Se ci sei sopra: quanti ne mancano'],
+  ['car.rock_distance()', 'Metri fino al prossimo masso. 100 se non ce ne sono'],
+  ['car.rock_side()', 'Quanti metri il masso è alla tua sinistra (-) o destra (+)'],
+  ['Come si muove la macchina'],
+  ['car.speed()', 'Metri al secondo. 30 con il motore, di più con i propulsori'],
+  ['car.rising()', 'Metri al secondo in su (+) o in giù (-)'],
+  ['car.slope()', 'Gradi in salita (+) o in discesa (-). slope(20) è la strada 20 metri più avanti'],
+  ['car.upright()', '1 è dritta, 0 è su un fianco, -1 è a testa in giù'],
+  ['car.on_ground()', 'false mentre vola'],
+  ['car.height()', 'Metri sopra la strada'],
+  ['car.fuel()', 'Carburante dei propulsori, da 0 a 1. Si ricarica sulla strada'],
+  ['I tuoi ultimi comandi'],
+  ['car.steering()', 'Sterzo, da -1 a 1'],
+  ['car.throttle()', 'Gas o freno, da -1 a 1'],
+  ['car.boost()', 'Propulsori, da 0 a 1'],
+  ['Che cosa è appena successo. Utile per i punti'],
+  ['car.progress()', 'Metri fatti lungo la pista in questo istante. Negativi se torna indietro'],
+  ['car.passed_gate()', 'true nel momento in cui attraversi una porta'],
+  ['car.finished_lap()', 'true nel momento in cui completi un giro'],
+  ['car.crashed()', 'true nel momento in cui sbatti o cadi'],
+  ['car.gates()', 'Porte attraversate in questo tentativo'],
+  ['car.time()', 'Secondi dall\'inizio di questo tentativo'],
 ];
 if (typeof module !== 'undefined') module.exports = { STARTER, READY, HELP };

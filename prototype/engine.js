@@ -5,21 +5,21 @@ function CarMind() {
   const CARS = 64, T = 128, B = CARS * T, MB = 512, EPOCHS = 6, GAMMA = 0.99, LAMBDA = 0.95, CLIP = 0.2, ENTROPY = 0.003;
   const FILES = ['map_inputs', 'reward', 'build_brain', 'drive', 'activation', 'update_weight'];
   const LEVELS = [
-    { id: 'circle', name: '1. Circle', hint: 'Learn to steer', r: () => 52 },
-    { id: 'curvy', name: '2. Curvy', hint: 'Learn to brake', r: a => 60 + 14 * Math.sin(3 * a) + 7 * Math.sin(5 * a + 1) },
-    { id: 'clover', name: '3. Clover', hint: 'Left and right turns', r: a => 56 + 15 * Math.cos(4 * a) },
-    { id: 'hourglass', name: '4. Hourglass', hint: 'Four choke points', base: 6.5, width: [[0.13, 2.2, 0.025], [0.38, 2, 0.03], [0.63, 2.2, 0.025], [0.88, 1.8, 0.035]], r: a => 62 + 13 * Math.sin(2 * a + 1) + 6 * Math.sin(5 * a) },
+    { id: 'circle', name: '1. Cerchio', hint: 'Impara a sterzare', r: () => 52 },
+    { id: 'curvy', name: '2. Curve', hint: 'Impara a frenare', r: a => 60 + 14 * Math.sin(3 * a) + 7 * Math.sin(5 * a + 1) },
+    { id: 'clover', name: '3. Quadrifoglio', hint: 'Curve a destra e a sinistra', r: a => 56 + 15 * Math.cos(4 * a) },
+    { id: 'hourglass', name: '4. Clessidra', hint: 'Quattro strettoie', base: 6.5, width: [[0.13, 2.2, 0.025], [0.38, 2, 0.03], [0.63, 2.2, 0.025], [0.88, 1.8, 0.035]], r: a => 62 + 13 * Math.sin(2 * a + 1) + 6 * Math.sin(5 * a) },
     // Real circuits, shrunk and simplified by spikes/tracks/fit.py from github.com/bacinger/f1-circuits (MIT licence)
-    { id: 'monza', name: '5. Monza', hint: 'Flat out, then squeeze into the chicanes', base: 6, chokes: 3, tight: 2.4, path: [-65.1,-6.4,-60.4,-8.5,-55.7,-10.7,-51.0,-13.0,-46.3,-15.2,-41.6,-17.4,-36.9,-19.6,-32.2,-21.8,-27.5,-24.0,-22.7,-26.2,-18.0,-28.4,-13.3,-30.6,-8.6,-32.8,-3.8,-34.8,1.2,-35.1,6.2,-35.3,10.1,-38.7,13.9,-42.2,18.2,-45.2,22.8,-47.6,27.4,-49.9,32.1,-52.1,37.0,-54.0,42.0,-55.3,47.2,-55.7,52.4,-55.4,57.5,-54.2,62.3,-52.4,66.9,-49.9,71.2,-47.0,75.1,-43.5,78.6,-39.7,81.7,-35.5,84.7,-31.3,87.7,-27.0,90.7,-22.8,93.6,-18.5,96.5,-14.1,99.4,-9.8,102.2,-5.5,105.4,-1.3,110.0,0.9,114.4,3.5,118.1,7.2,122.0,10.7,125.9,14.1,129.8,17.6,133.7,21.0,137.3,24.7,139.4,29.4,138.6,34.4,135.3,38.4,131.1,41.5,126.9,44.5,122.7,47.5,118.4,50.5,114.0,53.2,108.9,53.2,104.3,50.8,99.9,48.1,95.4,45.4,91.0,42.7,86.5,40.0,82.0,37.4,77.6,34.7,73.0,32.2,68.2,30.1,63.4,28.3,58.5,26.6,53.6,24.8,48.6,23.2,43.7,21.5,38.7,19.9,33.8,18.3,28.9,16.6,24.0,15.0,19.0,13.3,14.1,11.6,9.2,10.0,4.2,8.3,-0.8,7.2,-5.8,8.4,-10.4,10.8,-15.6,11.4,-20.7,10.6,-25.8,10.7,-30.7,12.5,-35.5,14.5,-40.3,16.6,-45.1,18.7,-49.8,20.8,-54.6,22.9,-59.3,25.0,-64.1,27.2,-68.8,29.3,-73.5,31.4,-78.3,33.5,-83.0,35.6,-87.8,37.8,-92.5,39.9,-97.3,42.0,-102.0,44.1,-106.8,46.3,-111.5,48.4,-116.3,50.5,-121.0,52.6,-125.8,54.6,-131.0,55.3,-135.7,53.4,-138.7,49.2,-139.7,44.2,-138.9,39.0,-136.8,34.3,-133.7,30.2,-129.9,26.6,-125.6,23.6,-121.2,20.9,-116.8,18.2,-112.3,15.5,-107.8,12.9,-103.2,10.6,-98.4,8.4,-93.7,6.2,-89.0,4.1,-84.2,2.0,-79.5,-0.1,-74.7,-2.2,-69.9,-4.3] },
-    { id: 'spa', name: '6. Spa', hint: 'Long, and the width never stays the same', base: 5, chokes: 6, tight: 2.1, path: [111.4,-68.4,117.4,-71.0,123.9,-70.7,127.9,-65.7,127.8,-59.2,125.5,-53.0,122.3,-47.3,118.6,-41.8,114.7,-36.5,110.6,-31.3,106.5,-26.2,102.3,-21.0,98.2,-15.9,94.0,-10.8,89.7,-5.8,85.1,-1.0,80.3,3.5,75.2,7.7,70.0,11.7,64.7,15.6,59.4,19.6,54.2,23.6,49.0,27.7,43.8,31.7,38.4,35.6,33.0,39.3,27.4,42.8,21.7,46.1,15.8,49.2,9.9,52.1,4.0,55.0,-2.0,57.8,-7.9,60.6,-13.9,63.4,-19.9,66.2,-25.9,69.0,-31.8,71.8,-37.8,74.6,-43.9,77.3,-50.0,79.8,-56.2,82.0,-62.5,83.8,-69.0,85.1,-75.5,85.8,-82.1,86.0,-88.7,85.8,-95.3,85.0,-101.7,83.5,-107.8,81.1,-113.5,77.8,-118.4,73.4,-121.8,67.8,-121.2,61.4,-116.1,57.6,-109.6,56.4,-103.0,55.7,-96.5,54.6,-90.2,52.9,-83.9,50.7,-77.8,48.4,-71.6,45.9,-65.6,43.3,-59.7,40.3,-54.2,36.7,-49.4,32.1,-46.0,26.5,-44.6,20.1,-45.4,13.6,-48.3,7.7,-52.8,2.9,-58.2,-0.9,-64.2,-3.7,-70.3,-6.1,-76.6,-8.2,-82.8,-10.4,-88.8,-13.2,-94.3,-16.8,-99.1,-21.3,-103.2,-26.5,-106.8,-32.0,-110.5,-37.5,-114.5,-42.7,-118.9,-47.6,-123.4,-52.5,-127.2,-57.8,-129.6,-63.9,-129.5,-70.5,-126.6,-76.4,-121.6,-80.6,-115.4,-82.7,-108.8,-83.1,-102.3,-81.9,-96.1,-79.7,-90.2,-76.8,-84.7,-73.2,-79.4,-69.2,-74.5,-64.8,-69.8,-60.2,-65.3,-55.3,-60.9,-50.4,-56.5,-45.6,-51.8,-40.9,-46.9,-36.5,-41.6,-32.6,-35.9,-29.3,-29.8,-26.6,-23.6,-24.5,-17.1,-23.2,-10.5,-22.7,-4.0,-23.1,2.5,-24.3,8.8,-26.2,15.0,-28.6,21.0,-31.3,27.0,-34.0,33.1,-36.5,39.3,-38.9,45.6,-40.8,52.0,-42.4,58.5,-43.6,65.0,-44.7,71.4,-46.0,77.8,-47.8,83.9,-50.2,89.7,-53.3,95.3,-56.9,100.6,-60.8,105.9,-64.7] },
-    { id: 'interlagos', name: '7. Interlagos', hint: 'Endless tight bends, nine choke points', base: 4.5, chokes: 9, tight: 1.8, path: [-69.2,-48.0,-76.4,-44.5,-83.6,-40.9,-90.8,-37.3,-98.0,-33.7,-105.1,-30.1,-112.3,-26.4,-119.3,-22.5,-125.7,-17.7,-130.7,-11.4,-132.5,-3.7,-131.0,4.1,-128.2,11.7,-126.1,19.4,-125.2,27.4,-124.7,35.4,-123.7,43.4,-121.2,51.0,-117.2,57.9,-111.7,63.8,-105.1,68.4,-97.8,71.6,-90.0,73.8,-82.1,75.1,-74.1,76.0,-66.1,76.6,-58.1,77.1,-50.1,77.5,-42.1,77.9,-34.0,78.2,-26.0,78.5,-18.0,78.8,-10.0,79.1,-1.9,79.4,6.1,79.7,14.1,80.1,22.2,80.5,30.2,80.8,38.2,81.2,46.2,81.6,54.3,81.7,62.3,81.3,70.1,79.5,76.8,75.2,81.1,68.5,82.9,60.7,82.7,52.7,81.0,44.8,77.8,37.5,73.1,31.0,67.3,25.5,60.6,21.0,53.6,17.1,46.4,13.6,39.1,10.2,31.7,7.0,24.4,3.8,17.0,0.5,9.7,-2.8,2.4,-6.2,-4.7,-10.0,-11.2,-14.6,-16.7,-20.4,-20.3,-27.6,-21.2,-35.5,-19.5,-43.3,-15.3,-50.1,-9.4,-55.5,-2.4,-59.4,5.3,-61.6,13.3,-60.9,19.6,-56.1,23.8,-49.3,28.7,-43.0,36.2,-40.9,43.6,-43.8,49.7,-49.0,55.5,-54.6,61.8,-59.5,69.3,-62.4,76.4,-59.7,77.6,-52.0,75.1,-44.4,72.2,-36.9,70.6,-29.1,71.2,-21.1,74.2,-13.7,79.1,-7.4,85.5,-2.5,92.6,1.3,100.0,4.4,107.6,7.0,115.4,8.7,123.4,8.6,130.6,5.2,135.3,-1.2,137.4,-9.0,137.7,-17.0,136.7,-24.9,134.5,-32.7,131.4,-40.1,127.6,-47.2,123.3,-53.9,118.4,-60.2,112.8,-66.1,106.6,-71.2,99.7,-75.3,92.3,-78.3,84.5,-80.2,76.5,-81.2,68.5,-81.7,60.5,-81.9,52.5,-82.0,44.4,-82.1,36.4,-82.1,28.4,-82.2,20.3,-81.9,12.3,-81.2,4.4,-79.9,-3.4,-77.8,-11.0,-75.2,-18.4,-72.1,-25.7,-68.8,-33.0,-65.4,-40.2,-62.0,-47.5,-58.5,-54.7,-55.0,-62.0,-51.5] },
+    { id: 'monza', name: '5. Monza', hint: 'A tutto gas, poi strettoie', base: 6, chokes: 3, tight: 2.4, path: [-65.1,-6.4,-60.4,-8.5,-55.7,-10.7,-51.0,-13.0,-46.3,-15.2,-41.6,-17.4,-36.9,-19.6,-32.2,-21.8,-27.5,-24.0,-22.7,-26.2,-18.0,-28.4,-13.3,-30.6,-8.6,-32.8,-3.8,-34.8,1.2,-35.1,6.2,-35.3,10.1,-38.7,13.9,-42.2,18.2,-45.2,22.8,-47.6,27.4,-49.9,32.1,-52.1,37.0,-54.0,42.0,-55.3,47.2,-55.7,52.4,-55.4,57.5,-54.2,62.3,-52.4,66.9,-49.9,71.2,-47.0,75.1,-43.5,78.6,-39.7,81.7,-35.5,84.7,-31.3,87.7,-27.0,90.7,-22.8,93.6,-18.5,96.5,-14.1,99.4,-9.8,102.2,-5.5,105.4,-1.3,110.0,0.9,114.4,3.5,118.1,7.2,122.0,10.7,125.9,14.1,129.8,17.6,133.7,21.0,137.3,24.7,139.4,29.4,138.6,34.4,135.3,38.4,131.1,41.5,126.9,44.5,122.7,47.5,118.4,50.5,114.0,53.2,108.9,53.2,104.3,50.8,99.9,48.1,95.4,45.4,91.0,42.7,86.5,40.0,82.0,37.4,77.6,34.7,73.0,32.2,68.2,30.1,63.4,28.3,58.5,26.6,53.6,24.8,48.6,23.2,43.7,21.5,38.7,19.9,33.8,18.3,28.9,16.6,24.0,15.0,19.0,13.3,14.1,11.6,9.2,10.0,4.2,8.3,-0.8,7.2,-5.8,8.4,-10.4,10.8,-15.6,11.4,-20.7,10.6,-25.8,10.7,-30.7,12.5,-35.5,14.5,-40.3,16.6,-45.1,18.7,-49.8,20.8,-54.6,22.9,-59.3,25.0,-64.1,27.2,-68.8,29.3,-73.5,31.4,-78.3,33.5,-83.0,35.6,-87.8,37.8,-92.5,39.9,-97.3,42.0,-102.0,44.1,-106.8,46.3,-111.5,48.4,-116.3,50.5,-121.0,52.6,-125.8,54.6,-131.0,55.3,-135.7,53.4,-138.7,49.2,-139.7,44.2,-138.9,39.0,-136.8,34.3,-133.7,30.2,-129.9,26.6,-125.6,23.6,-121.2,20.9,-116.8,18.2,-112.3,15.5,-107.8,12.9,-103.2,10.6,-98.4,8.4,-93.7,6.2,-89.0,4.1,-84.2,2.0,-79.5,-0.1,-74.7,-2.2,-69.9,-4.3] },
+    { id: 'spa', name: '6. Spa', hint: 'Lunga, e la larghezza cambia sempre', base: 5, chokes: 6, tight: 2.1, path: [111.4,-68.4,117.4,-71.0,123.9,-70.7,127.9,-65.7,127.8,-59.2,125.5,-53.0,122.3,-47.3,118.6,-41.8,114.7,-36.5,110.6,-31.3,106.5,-26.2,102.3,-21.0,98.2,-15.9,94.0,-10.8,89.7,-5.8,85.1,-1.0,80.3,3.5,75.2,7.7,70.0,11.7,64.7,15.6,59.4,19.6,54.2,23.6,49.0,27.7,43.8,31.7,38.4,35.6,33.0,39.3,27.4,42.8,21.7,46.1,15.8,49.2,9.9,52.1,4.0,55.0,-2.0,57.8,-7.9,60.6,-13.9,63.4,-19.9,66.2,-25.9,69.0,-31.8,71.8,-37.8,74.6,-43.9,77.3,-50.0,79.8,-56.2,82.0,-62.5,83.8,-69.0,85.1,-75.5,85.8,-82.1,86.0,-88.7,85.8,-95.3,85.0,-101.7,83.5,-107.8,81.1,-113.5,77.8,-118.4,73.4,-121.8,67.8,-121.2,61.4,-116.1,57.6,-109.6,56.4,-103.0,55.7,-96.5,54.6,-90.2,52.9,-83.9,50.7,-77.8,48.4,-71.6,45.9,-65.6,43.3,-59.7,40.3,-54.2,36.7,-49.4,32.1,-46.0,26.5,-44.6,20.1,-45.4,13.6,-48.3,7.7,-52.8,2.9,-58.2,-0.9,-64.2,-3.7,-70.3,-6.1,-76.6,-8.2,-82.8,-10.4,-88.8,-13.2,-94.3,-16.8,-99.1,-21.3,-103.2,-26.5,-106.8,-32.0,-110.5,-37.5,-114.5,-42.7,-118.9,-47.6,-123.4,-52.5,-127.2,-57.8,-129.6,-63.9,-129.5,-70.5,-126.6,-76.4,-121.6,-80.6,-115.4,-82.7,-108.8,-83.1,-102.3,-81.9,-96.1,-79.7,-90.2,-76.8,-84.7,-73.2,-79.4,-69.2,-74.5,-64.8,-69.8,-60.2,-65.3,-55.3,-60.9,-50.4,-56.5,-45.6,-51.8,-40.9,-46.9,-36.5,-41.6,-32.6,-35.9,-29.3,-29.8,-26.6,-23.6,-24.5,-17.1,-23.2,-10.5,-22.7,-4.0,-23.1,2.5,-24.3,8.8,-26.2,15.0,-28.6,21.0,-31.3,27.0,-34.0,33.1,-36.5,39.3,-38.9,45.6,-40.8,52.0,-42.4,58.5,-43.6,65.0,-44.7,71.4,-46.0,77.8,-47.8,83.9,-50.2,89.7,-53.3,95.3,-56.9,100.6,-60.8,105.9,-64.7] },
+    { id: 'interlagos', name: '7. Interlagos', hint: 'Curve strette e nove strettoie', base: 4.5, chokes: 9, tight: 1.8, path: [-69.2,-48.0,-76.4,-44.5,-83.6,-40.9,-90.8,-37.3,-98.0,-33.7,-105.1,-30.1,-112.3,-26.4,-119.3,-22.5,-125.7,-17.7,-130.7,-11.4,-132.5,-3.7,-131.0,4.1,-128.2,11.7,-126.1,19.4,-125.2,27.4,-124.7,35.4,-123.7,43.4,-121.2,51.0,-117.2,57.9,-111.7,63.8,-105.1,68.4,-97.8,71.6,-90.0,73.8,-82.1,75.1,-74.1,76.0,-66.1,76.6,-58.1,77.1,-50.1,77.5,-42.1,77.9,-34.0,78.2,-26.0,78.5,-18.0,78.8,-10.0,79.1,-1.9,79.4,6.1,79.7,14.1,80.1,22.2,80.5,30.2,80.8,38.2,81.2,46.2,81.6,54.3,81.7,62.3,81.3,70.1,79.5,76.8,75.2,81.1,68.5,82.9,60.7,82.7,52.7,81.0,44.8,77.8,37.5,73.1,31.0,67.3,25.5,60.6,21.0,53.6,17.1,46.4,13.6,39.1,10.2,31.7,7.0,24.4,3.8,17.0,0.5,9.7,-2.8,2.4,-6.2,-4.7,-10.0,-11.2,-14.6,-16.7,-20.4,-20.3,-27.6,-21.2,-35.5,-19.5,-43.3,-15.3,-50.1,-9.4,-55.5,-2.4,-59.4,5.3,-61.6,13.3,-60.9,19.6,-56.1,23.8,-49.3,28.7,-43.0,36.2,-40.9,43.6,-43.8,49.7,-49.0,55.5,-54.6,61.8,-59.5,69.3,-62.4,76.4,-59.7,77.6,-52.0,75.1,-44.4,72.2,-36.9,70.6,-29.1,71.2,-21.1,74.2,-13.7,79.1,-7.4,85.5,-2.5,92.6,1.3,100.0,4.4,107.6,7.0,115.4,8.7,123.4,8.6,130.6,5.2,135.3,-1.2,137.4,-9.0,137.7,-17.0,136.7,-24.9,134.5,-32.7,131.4,-40.1,127.6,-47.2,123.3,-53.9,118.4,-60.2,112.8,-66.1,106.6,-71.2,99.7,-75.3,92.3,-78.3,84.5,-80.2,76.5,-81.2,68.5,-81.7,60.5,-81.9,52.5,-82.0,44.4,-82.1,36.4,-82.1,28.4,-82.2,20.3,-81.9,12.3,-81.2,4.4,-79.9,-3.4,-77.8,-11.0,-75.2,-18.4,-72.1,-25.7,-68.8,-33.0,-65.4,-40.2,-62.0,-47.5,-58.5,-54.7,-55.0,-62.0,-51.5] },
     // 3D tracks. Distances are metres from the start line: z = height profile, holes = [from, to], rocks = [where, side, size], loops = [where, radius]
-    { id: 'hills', name: '8. Hills', hint: 'Too fast over the top and you fly', r: a => 62 + 9 * Math.sin(3 * a), wave: [7, 5, 5] },
-    { id: 'slalom', name: '9. Slalom', hint: 'Rocks on the road', base: 6.5, oval: [70, 32], rocks: [[45, -3, 1.6], [75, 3, 1.6], [105, -2.5, 1.8], [135, 2.5, 1.8], [190, 0, 1.6], [285, 3, 1.6], [310, -3, 1.6], [335, 3, 1.6], [360, -3, 1.6], [430, 0, 2]] },
-    { id: 'gap', name: '10. The Gap', hint: 'A ramp and a hole: speed is enough', oval: [75, 32], z: [[0, 4], [62, 4], [84, 8], [100, 5], [130, 4], [310, 4], [332, 8], [350, 5], [385, 4]], holes: [[84, 97], [332, 347]] },
-    { id: 'leap', name: '11. Leap', hint: 'A hole this wide needs thrusters', oval: [85, 32], z: [[0, 7]], holes: [[85, 121], [365, 403]] },
-    { id: 'loop', name: '12. Loops', hint: 'Slow cars fall off the ceiling', base: 4, oval: [85, 34], z: [[0, 3]], loops: [[90, 13], [365, 16]] },
-    { id: 'chaos', name: '13. Chaos', hint: 'Everything at once', base: 4.2, oval: [120, 36], z: [[0, 5], [30, 5], [50, 9], [75, 4], [285, 5], [400, 5], [425, 11], [470, 5], [530, 5]], loops: [[125, 11], [570, 13]], holes: [[205, 219], [426, 456]], rocks: [[185, 0, 1.3], [275, -2, 1.3], [300, 2, 1.3], [325, -2, 1.3], [500, 1.8, 1.3], [520, -1.8, 1.3], [650, 0, 1.2]] },
+    { id: 'hills', name: '8. Colline', hint: 'Troppo veloce in cima e si vola', r: a => 62 + 9 * Math.sin(3 * a), wave: [7, 5, 5] },
+    { id: 'slalom', name: '9. Slalom', hint: 'Massi sulla strada', base: 6.5, oval: [70, 32], rocks: [[45, -3, 1.6], [75, 3, 1.6], [105, -2.5, 1.8], [135, 2.5, 1.8], [190, 0, 1.6], [285, 3, 1.6], [310, -3, 1.6], [335, 3, 1.6], [360, -3, 1.6], [430, 0, 2]] },
+    { id: 'gap', name: '10. Il buco', hint: 'Rampa e buco: basta la velocità', oval: [75, 32], z: [[0, 4], [62, 4], [84, 8], [100, 5], [130, 4], [310, 4], [332, 8], [350, 5], [385, 4]], holes: [[84, 97], [332, 347]] },
+    { id: 'leap', name: '11. Il grande salto', hint: 'Qui servono i propulsori', oval: [85, 32], z: [[0, 7]], holes: [[85, 121], [365, 403]] },
+    { id: 'loop', name: '12. Giri della morte', hint: 'Chi va piano cade dal soffitto', base: 4, oval: [85, 34], z: [[0, 3]], loops: [[90, 13], [365, 16]] },
+    { id: 'chaos', name: '13. Caos', hint: 'Tutto insieme', base: 4.2, oval: [120, 36], z: [[0, 5], [30, 5], [50, 9], [75, 4], [285, 5], [400, 5], [425, 11], [470, 5], [530, 5]], loops: [[125, 11], [570, 13]], holes: [[205, 219], [426, 456]], rocks: [[185, 0, 1.3], [275, -2, 1.3], [300, 2, 1.3], [325, -2, 1.3], [500, 1.8, 1.3], [520, -1.8, 1.3], [650, 0, 1.2]] },
   ];
   // ---------- a track is a ribbon in space: at each of N points a position, forward (T), right (S), up (U), a width, and how it bends
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], unitv = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -140,25 +140,33 @@ function CarMind() {
   class PlayerError extends Error { constructor(file, message, line) { super(message); this.file = file; this.line = line || 0; } }
   let code = null, starts = null, table = null, inputs = 0, layers = null;
   const join = files => { let n = 1; starts = []; return FILES.map(f => { starts.push(n); n += files[f].split('\n').length; return files[f]; }).join('\n'); };
+  const ITALIAN = [ // the browser's own errors, for people who don't read English. Anything else stays as it is
+    [/^(.+) is not a function$/, '$1 non è una funzione: hai scritto bene il nome?'], [/^(.+) is not defined$/, '$1 non esiste: hai scritto bene il nome?'],
+    [/^Cannot read properties of (undefined|null) \(reading '(.+)'\)$/, 'Stai chiedendo "$2" a qualcosa che non esiste ($1)'], [/^Cannot assign to read only property '(.+?)'.*$/, 'Non puoi cambiare $1: si può solo leggere'],
+    [/^Assignment to constant variable\.?$/, 'Non puoi cambiare una const: usa let'], [/^Identifier '(.+)' has already been declared$/, '$1 esiste già: usa un altro nome'], [/^Cannot access '(.+)' before initialization$/, 'Stai usando $1 prima di averla creata'],
+    [/^Unexpected end of input$/, 'Il codice finisce troppo presto: manca una parentesi?'], [/^missing \) after argument list$/, 'Manca una ) oppure una virgola'], [/^Unexpected identifier '(.+)'$/, 'Non mi aspettavo $1: manca una virgola?'],
+    [/^Unexpected token '(.+)'$/, 'Non mi aspettavo $1: manca qualcosa prima?'], [/^Invalid or unexpected token$/, 'C\'è un simbolo che non capisco: manca un apice?'], [/^Maximum call stack size exceeded$/, 'La funzione chiama se stessa senza fermarsi mai'],
+  ];
+  const italian = m => { for (const [a, b] of ITALIAN) if (a.test(m)) return m.replace(a, b); return m; };
   function blame(file, e) { // turn a crash inside player code into "this file, this line"
     if (e instanceof PlayerError) return e;
     const m = /(?:<anonymous>|Function):(\d+):\d+/.exec(e && e.stack || ''); let line = 0;
     if (m) { const L = +m[1] - 3; for (let k = FILES.length - 1; k >= 0; k--) if (L >= starts[k]) { file = FILES[k]; line = L - starts[k] + 1; break; } }
-    return new PlayerError(file, String(e && e.message || e), line);
+    return new PlayerError(file, italian(String(e && e.message || e)), line);
   }
   const call = (file, ...args) => { try { return code[file](...args); } catch (e) { throw blame(file, e); } };
-  const number = (file, v, what) => { const n = typeof v === 'boolean' ? +v : v; if (typeof n !== 'number' || !Number.isFinite(n)) throw new PlayerError(file, `${what} must be a number, but it is ${Array.isArray(v) ? 'a list' : String(v)}`); return n; };
+  const number = (file, v, what) => { const n = typeof v === 'boolean' ? +v : v; if (typeof n !== 'number' || !Number.isFinite(n)) throw new PlayerError(file, `${what} deve essere un numero, ma è ${Array.isArray(v) ? 'una lista' : String(v)}`); return n; };
   function readInputs(c, o, p) {
     cur = c; const r = call('map_inputs', car);
-    if (!Array.isArray(r)) throw new PlayerError('map_inputs', 'map_inputs() must return a list, like [car.speed()]');
-    if (inputs && r.length !== inputs) throw new PlayerError('map_inputs', `map_inputs() must always return the same number of items: it returned ${inputs}, then ${r.length}`);
-    for (let k = 0; k < r.length; k++) o[p + k] = number('map_inputs', r[k], `Item ${k + 1} of map_inputs()`);
+    if (!Array.isArray(r)) throw new PlayerError('map_inputs', 'map_inputs() deve restituire una lista, per esempio [car.speed()]');
+    if (inputs && r.length !== inputs) throw new PlayerError('map_inputs', `map_inputs() deve restituire sempre la stessa quantità di numeri: prima erano ${inputs}, poi ${r.length}`);
+    for (let k = 0; k < r.length; k++) o[p + k] = number('map_inputs', r[k], `Il valore ${k + 1} di map_inputs()`);
     return r.length;
   }
-  const readReward = c => { cur = c; return number('reward', call('reward', car), 'The result of reward()'); };
+  const readReward = c => { cur = c; return number('reward', call('reward', car), 'Il risultato di reward()'); };
   function steerWith(c, out) {
     cur = c; const r = call('drive', out, car);
-    if (!r || typeof r !== 'object') throw new PlayerError('drive', 'drive() must return { steer, throttle }, and boost if you like');
+    if (!r || typeof r !== 'object') throw new PlayerError('drive', 'drive() deve restituire { steer, throttle }, e se vuoi anche boost');
     move(c, number('drive', r.steer, 'steer'), number('drive', r.throttle, 'throttle'), r.boost === undefined ? 0 : number('drive', r.boost, 'boost'));
   }
   function compile(files) { // all or nothing: a mistake leaves the previous code and brain untouched
@@ -166,16 +174,16 @@ function CarMind() {
     try { return tryCompile(files); } catch (e) { [code, starts, table, inputs, layers] = old; throw e; }
   }
   function tryCompile(files) {
-    for (const f of FILES) { try { new Function('"use strict";\n' + files[f]); } catch (e) { throw new PlayerError(f, e.message); } }
+    for (const f of FILES) { try { new Function('"use strict";\n' + files[f]); } catch (e) { throw new PlayerError(f, italian(e.message)); } }
     const src = '"use strict";\n' + join(files) + `\n;return { ${FILES.map(f => `${f}: typeof ${f} === "function" ? ${f} : null`).join(', ')} };`;
     let next; try { next = new Function(src)(); } catch (e) { throw blame(FILES[0], e); }
-    for (const f of FILES) if (!next[f]) throw new PlayerError(f, `There is no function called ${f}`);
+    for (const f of FILES) if (!next[f]) throw new PlayerError(f, `Non c'è nessuna funzione che si chiama ${f}`);
     code = next; const tmp = [], c = newCar('circle'), was = inputs; inputs = 0;
-    const n = readInputs(c, tmp, 0); if (n < 1 || n > 64) { inputs = was; throw new PlayerError('map_inputs', 'map_inputs() must return between 1 and 64 items'); }
+    const n = readInputs(c, tmp, 0); if (n < 1 || n > 64) { inputs = was; throw new PlayerError('map_inputs', 'map_inputs() deve restituire da 1 a 64 numeri'); }
     const L = call('build_brain');
-    if (!Array.isArray(L) || L.length < 1 || L.length > 4 || L.some(k => !Number.isInteger(k) || k < 1 || k > 64)) throw new PlayerError('build_brain', 'build_brain() must return 1 to 4 whole numbers between 1 and 64, like [16, 16]');
-    steerWith(c, [0, 0, 0]); readReward(c); number('update_weight', call('update_weight', 0.1, 0.1, {}), 'The result of update_weight()');
-    const t = new Float32Array(4001); for (let i = 0; i <= 4000; i++) t[i] = number('activation', call('activation', (i - 2000) / 200), 'The result of activation()');
+    if (!Array.isArray(L) || L.length < 1 || L.length > 4 || L.some(k => !Number.isInteger(k) || k < 1 || k > 64)) throw new PlayerError('build_brain', 'build_brain() deve restituire da 1 a 4 numeri interi tra 1 e 64, per esempio [16, 16]');
+    steerWith(c, [0, 0, 0]); readReward(c); number('update_weight', call('update_weight', 0.1, 0.1, {}), 'Il risultato di update_weight()');
+    const t = new Float32Array(4001); for (let i = 0; i <= 4000; i++) t[i] = number('activation', call('activation', (i - 2000) / 200), 'Il risultato di activation()');
     table = t; const same = !!layers && n === was && L.join() === layers.join(); inputs = n; layers = L.slice(); return same;
   }
 
@@ -211,7 +219,7 @@ function CarMind() {
     update() { // slopes are limited, then the player's formula decides each new weight
       let q = 0; for (const g of this.G) for (let i = 0; i < g.length; i++) q += g[i] * g[i]; const k = Math.min(1, 0.5 / (Math.sqrt(q) + 1e-8)), f = code.update_weight; let sum = 0;
       try { for (let l = 0; l < this.L; l++) { const w = this.W[l], g = this.G[l], mem = this.mem[l]; for (let i = 0; i < w.length; i++) { w[i] = f(w[i], g[i] * k, mem[i]); sum += w[i]; g[i] = 0; } } } catch (e) { throw blame('update_weight', e); }
-      if (!Number.isFinite(sum)) throw new PlayerError('update_weight', 'The brain exploded: a weight became infinite or NaN. Try smaller steps, then reset the brain on the Levels page');
+      if (!Number.isFinite(sum)) throw new PlayerError('update_weight', 'Il cervello è esploso: un peso è diventato infinito o NaN. Prova con passi più piccoli, poi azzera il cervello nella pagina Piste');
     }
   }
 
@@ -289,10 +297,10 @@ function CarMind() {
   const save = () => ({ format: 1, inputs, layers, updates, school, noise: ls, scale: { n: norm.n, mean: [...norm.mean], sq: [...norm.sq] }, spread: { ...spread }, drive: pack(pi), judge: pack(vf) });
   function restore(s) {
     const fail = m => { throw new PlayerError('build_brain', m); }, nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
-    if (!s || s.format !== 1) fail('This is not a CarMind brain file'); if (s.inputs !== inputs || String(s.layers) !== String(layers)) fail(`This brain has ${s.inputs} inputs and layers [${s.layers}], but the code makes ${inputs} inputs and [${layers}]`);
-    const end = Array.isArray(s.drive) && s.drive.at(-1); if (end && end.length === 2 * (layers.at(-1) + 1)) fail('This brain is from before thrusters existed. Train it again');
-    newBrain(); for (const [net, w] of [[pi, s.drive], ...(s.judge ? [[vf, s.judge]] : [])]) if (!Array.isArray(w) || !net.W.every((x, l) => nums(w[l], x.length))) fail('The brain file is damaged');
-    if (!s.scale || !nums(s.scale.mean, inputs) || !nums(s.scale.sq, inputs) || !(s.scale.n >= 0) || !nums(s.noise, OUT) || !s.spread || !nums([s.spread.n, s.spread.mean, s.spread.sq], 3)) fail('The brain file is damaged');
+    if (!s || s.format !== 1) fail('Questo non è un cervello di CarMind'); if (s.inputs !== inputs || String(s.layers) !== String(layers)) fail(`Questo cervello ha ${s.inputs} ingressi e strati [${s.layers}], ma il codice crea ${inputs} ingressi e [${layers}]`);
+    const end = Array.isArray(s.drive) && s.drive.at(-1); if (end && end.length === 2 * (layers.at(-1) + 1)) fail('Questo cervello è nato prima dei propulsori. Allenane uno nuovo');
+    newBrain(); for (const [net, w] of [[pi, s.drive], ...(s.judge ? [[vf, s.judge]] : [])]) if (!Array.isArray(w) || !net.W.every((x, l) => nums(w[l], x.length))) fail('Il file del cervello è rovinato');
+    if (!s.scale || !nums(s.scale.mean, inputs) || !nums(s.scale.sq, inputs) || !(s.scale.n >= 0) || !nums(s.noise, OUT) || !s.spread || !nums([s.spread.n, s.spread.mean, s.spread.sq], 3)) fail('Il file del cervello è rovinato');
     pi.W.forEach((x, l) => x.set(s.drive[l])); if (s.judge) vf.W.forEach((x, l) => x.set(s.judge[l])); for (const l of LEVELS) school[l.id] = +(s.school || {})[l.id] || 0; ls = s.noise.slice(); norm = { n: s.scale.n, mean: Float64Array.from(s.scale.mean), sq: Float64Array.from(s.scale.sq) }; spread = { n: s.spread.n, mean: s.spread.mean, sq: s.spread.sq }; updates = +s.updates || 0;
   }
   function race(id) { // referee: one car, no randomness, from the start line; seconds for a flying lap or null
@@ -313,18 +321,18 @@ function CarMind() {
   const toBrain = (name, files, s) => JSON.stringify({ carmind: 'brain', format: 1, name, inputs: s.inputs, layers: s.layers, network: s.drive, scale: s.scale, senses: scramble(JSON.stringify(NEEDED.map(f => files[f]))) });
   function fromBrain(text) {
     let d, code; try { d = JSON.parse(text); } catch { d = null; }
-    if (!d || d.carmind !== 'brain') throw new Error('This is not a CarMind brain');
-    try { code = JSON.parse(unscramble(d.senses)); if (code.length !== 3 || code.some(c => typeof c !== 'string') || !Array.isArray(d.layers)) throw 0; } catch { throw new Error('This brain file is damaged'); }
+    if (!d || d.carmind !== 'brain') throw new Error('Questo non è un cervello di CarMind');
+    try { code = JSON.parse(unscramble(d.senses)); if (code.length !== 3 || code.some(c => typeof c !== 'string') || !Array.isArray(d.layers)) throw 0; } catch { throw new Error('Il file del cervello è rovinato'); }
     const files = { reward: 'function reward() { return 0; }', update_weight: 'function update_weight(w) { return w; }', build_brain: `function build_brain() { return ${JSON.stringify(d.layers.map(Number))}; }` }; NEEDED.forEach((f, k) => { files[f] = code[k]; });
-    return { name: String(d.name || 'unnamed').slice(0, 24), files, brain: { format: 1, inputs: d.inputs, layers: d.layers, noise: [0, 0, 0], scale: d.scale, spread: { n: 0, mean: 0, sq: 0 }, drive: d.network } };
+    return { name: String(d.name || 'senza nome').slice(0, 24), files, brain: { format: 1, inputs: d.inputs, layers: d.layers, noise: [0, 0, 0], scale: d.scale, spread: { n: 0, mean: 0, sq: 0 }, drive: d.network } };
   }
 
   // ---------- a project to keep: all the player's code, then the trained brain on the last line
   const toFile = (name, files, brain) => [`//# car ${name}`, ...FILES.map(f => `//# ${f}\n${files[f].trim()}\n`), `//# brain ${JSON.stringify(brain)}`, ''].join('\n');
   function fromFile(text) {
-    const files = {}; let name = 'unnamed', brain = null, now = null;
-    for (const line of String(text).split(/\r?\n/)) { const m = /^\/\/# (\w+) ?(.*)$/.exec(line); if (!m) { if (now) files[now].push(line); } else if (m[1] === 'car') name = m[2].slice(0, 24); else if (m[1] === 'brain') { try { brain = JSON.parse(m[2]); } catch { throw new Error('The brain in this file is damaged'); } now = null; } else if (FILES.includes(m[1])) files[now = m[1]] = []; }
-    for (const f of FILES) { if (!files[f]) throw new Error(`This is not a CarMind project: ${f} is missing`); files[f] = files[f].join('\n').trim(); }
+    const files = {}; let name = 'senza nome', brain = null, now = null;
+    for (const line of String(text).split(/\r?\n/)) { const m = /^\/\/# (\w+) ?(.*)$/.exec(line); if (!m) { if (now) files[now].push(line); } else if (m[1] === 'car') name = m[2].slice(0, 24); else if (m[1] === 'brain') { try { brain = JSON.parse(m[2]); } catch { throw new Error('Il cervello in questo file è rovinato'); } now = null; } else if (FILES.includes(m[1])) files[now = m[1]] = []; }
+    for (const f of FILES) { if (!files[f]) throw new Error(`Questo non è un progetto di CarMind: manca ${f}`); files[f] = files[f].join('\n').trim(); }
     return { name, files, brain };
   }
   return { trace, grades, toBrain, fromBrain, toFile, fromFile, LEVELS, FILES, N, compile, newBrain, setLevels, step, learn, handStart, handStep, frame, info, save, restore, race, hasBrain: () => !!pi, PlayerError };

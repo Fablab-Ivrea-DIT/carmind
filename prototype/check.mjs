@@ -39,7 +39,7 @@ try {
   ok('Normal can be clicked while at Max', works === 4, `${works} of 4`); ok('and training really slows down again', slow === 4, JSON.stringify(seen)); ok('the page stays smooth at Max', seen.every(x => x[0] > 30), 'frames per second: ' + seen.map(x => x[0]).join(' '));
   await press('[data-page=levels]'); await press('[data-track=curvy]'); await press('[data-track=circle]'); await wait(1500); await press('[data-set=speed][data-val="1000"]'); await wait(6000);
   const cards = await js(`[...document.querySelectorAll('.card .mark')].map(e => e.textContent)`), where = await js('S.info.school'); await shot('4-levels');
-  ok('only the chosen track is trained and scored', /Training here/.test(cards[1]) && cards[2] === 'Not trained yet' && !/Training here/.test(cards[0]) && where.clover === 0 && where.curvy > 0, JSON.stringify([cards, where])); await press('[data-set=speed][data-val="1"]');
+  ok('only the chosen track is trained and scored', /Si allena qui/.test(cards[1]) && cards[2] === 'Mai allenato' && !/Si allena qui/.test(cards[0]) && where.clover === 0 && where.curvy > 0, JSON.stringify([cards, where])); await press('[data-set=speed][data-val="1"]');
   }
   if (process.argv.includes('speed')) { ws.close(); process.exitCode = failed ? 1 : 0; throw 'done'; }
   await press('[data-page=levels]'); await js(`setTracks(['circle'])`); await press('#go'); await press('[data-do=reset]'); await press('[data-do=reset]'); await wait(400); await press('[data-page=code]');
@@ -71,15 +71,15 @@ try {
   await js(`setTracks(['loop'])`); await click('#drive'); await until('3D track can be driven by hand', `S.mode === 'drive' && !!S.hand`, 4000); await key('keyDown', ' '); await wait(900); ok('space fires the thrusters and lifts the car', await js('S.hand.height > 0.3 && S.hand.fuel < 0.7')); await shot('10-thrusters'); await key('keyUp', ' '); await click('#drive'); await js(`setTracks(['curvy'])`);
   const rival = await js('core.toBrain("rival", S.files, brain)');
   await js(`addFiles([new File([${JSON.stringify(rival)}], 'rival.brain'), new File([core.toBrain('cheat', { ...S.files, drive: 'function drive() { while (true); }' }, brain)], 'cheat.brain'), new File(['hello'], 'bad.js')])`); await wait(300);
-  ok('a wrong file is refused with a reason', await js('S.racers.length === 2 && /bad.js: This is not/.test(S.fileError)')); await js(`S.raceOn = 'curvy'; race()`);
-  await until('a race starts even if one car hangs', `S.mode === 'race' && S.results.length === 3`, 15000); ok('two cars finish, the hanging one is out', await js('S.results.filter(r => r.time).length === 2 && S.results[2].fault === "took too long"'), JSON.stringify(await js('S.results.map(r => [r.name, r.time, r.gates, r.crashed, r.fault])')));
+  ok('a wrong file is refused with a reason', await js('S.racers.length === 2 && /bad.js: Questo non è/.test(S.fileError)')); await js(`S.raceOn = 'curvy'; race()`);
+  await until('a race starts even if one car hangs', `S.mode === 'race' && S.results.length === 3`, 15000); ok('two cars finish, the hanging one is out', await js('S.results.filter(r => r.time).length === 2 && S.results[2].fault === "ci ha messo troppo"'), JSON.stringify(await js('S.results.map(r => [r.name, r.time, r.gates, r.crashed, r.fault])')));
   await wait(6000); await shot('9-race');
   for (const id of ['interlagos', 'hills', 'slalom', 'gap', 'leap', 'loop', 'chaos']) { await js(`setTracks(['${id}'])`); await wait(150); await shot('track-' + id); }
-  await click('[data-do=export]'); await until('exporting a brain works', `/Saved turbo-lince.brain/.test(S.shared || '')`, 12000);
+  await click('[data-do=export]'); await until('exporting a brain works', `/salvato turbo-lince.brain/.test(S.shared || '')`, 12000);
   await js(`document.querySelector('#me').click()`); await js('race()'); await until('a projector can race without its own car', `S.results && S.results.length === 2`, 15000);
   await click('[data-page=code]'); await write('map_inputs', `function map_inputs(car) { fetch('https://example.com/?x=1').catch(() => {}); return [1]; }`); await click('#drive'); await wait(1500);
   ok('player code cannot reach the network', requests.filter(u => u.includes('example.com')).length === 0 && blocked.length > 0, `${blocked.length} blocked`);
-  await write('map_inputs', 'function map_inputs(car) { while (true) {} }'); await click('#go'); await until('an endless loop is caught', `S.error && /never finishes/.test(S.error.message)`, 12000);
+  await write('map_inputs', 'function map_inputs(car) { while (true) {} }'); await click('#go'); await until('an endless loop is caught', `S.error && /non finisce mai/.test(S.error.message)`, 12000);
   await write('map_inputs', SENSES); await click('#go'); await until('and the page recovers', `S.mode === 'train' && !!next`, 5000);
   ok('no page errors', errors.length === 0, errors.join('\n'));
   ws.close();

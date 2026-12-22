@@ -7,7 +7,7 @@ const { STARTER, READY } = starter;
 const [, , recipe = 'good', levels = 'curvy', seconds = '40', out = ''] = process.argv;
 const senses = `function map_inputs(car) { return [car.speed(), car.goal_distance(), car.goal_angle(), car.goal_angle(1), car.distance(-60), car.distance(-20), car.distance(0), car.distance(20), car.distance(60)]; }`;
 const reward = body => `function reward(car) { let points = 0; ${body} return points; }`;
-const tuned = { ...STARTER, build_brain: 'function build_brain() { return [16, 16]; }', drive: STARTER.drive.replace(/  \/\/ Grandma[^]*?0\);\n/, ''), update_weight: READY.update_weight.Adam };
+const tuned = { ...STARTER, build_brain: 'function build_brain() { return [16, 16]; }', drive: STARTER.drive.replace(/  \/\/ Modalità nonna[^]*?0\);\n/, ''), update_weight: READY.update_weight.Adam };
 const good = { ...tuned, map_inputs: senses, reward: reward('points += car.progress(); if (car.passed_gate()) points += 10; if (car.crashed()) points -= 50;') };
 const RECIPES = {
   good,
@@ -17,7 +17,7 @@ const RECIPES = {
   speed: { ...good, reward: reward('points += car.speed();') },
   punish: { ...good, reward: reward('if (car.crashed()) points -= 50;') },
   starter: STARTER, careful: { ...good, drive: STARTER.drive },
-  relu: { ...good, activation: READY.activation.ReLU }, sine: { ...good, activation: READY.activation.Sine },
+  relu: { ...good, activation: READY.activation.ReLU }, sine: { ...good, activation: READY.activation.Seno },
   momentum: { ...good, update_weight: READY.update_weight.Momentum }, sgd: { ...good, update_weight: READY.update_weight.SGD },
 };
 const e = CarMind();
@@ -27,12 +27,12 @@ if (recipe === 'errors') {
   expect('typo in a function name', { reward: 'function reward(car) {\n  return car.sped();\n}' }, 'reward', /sped/, 2);
   expect('typo on line 3 of the first file', { map_inputs: 'function map_inputs(car) {\n  const a = 1;\n  return [oops];\n}' }, 'map_inputs', /oops/, 3);
   expect('syntax error', { drive: 'function drive(outputs, car) { return {' }, 'drive', /./);
-  expect('missing function', { activation: 'function activate(x) { return x; }' }, 'activation', /no function called activation/);
-  expect('not a list', { map_inputs: 'function map_inputs(car) { return 3; }' }, 'map_inputs', /must return a list/);
+  expect('missing function', { activation: 'function activate(x) { return x; }' }, 'activation', /nessuna funzione che si chiama activation/);
+  expect('not a list', { map_inputs: 'function map_inputs(car) { return 3; }' }, 'map_inputs', /deve restituire una lista/);
   expect('forgot to return', { reward: 'function reward(car) { }' }, 'reward', /undefined/);
-  expect('list changes length', { map_inputs: 'function map_inputs(car) { return car.speed() > 1 ? [1] : [1, 2]; }' }, 'map_inputs', /same number/);
-  expect('silly brain', { build_brain: 'function build_brain() { return [5000]; }' }, 'build_brain', /1 to 4/);
-  expect('cheating', { map_inputs: 'function map_inputs(car) { car.speed = () => 99; return [1]; }' }, 'map_inputs', /read only/);
+  expect('list changes length', { map_inputs: 'function map_inputs(car) { return car.speed() > 1 ? [1] : [1, 2]; }' }, 'map_inputs', /stessa quantità/);
+  expect('silly brain', { build_brain: 'function build_brain() { return [5000]; }' }, 'build_brain', /da 1 a 4/);
+  expect('cheating', { map_inputs: 'function map_inputs(car) { car.speed = () => 99; return [1]; }' }, 'map_inputs', /si può solo leggere/);
   e.compile(good); e.newBrain(); const s = JSON.parse(JSON.stringify(e.save())); e.restore(s); const same = JSON.stringify(e.save().drive) === JSON.stringify(s.drive); if (!same) bad++; console.log(same ? 'ok  ' : 'FAIL', 'save and restore gives the same brain');
   const text = e.toBrain('x', good, s), b = e.fromBrain(text), f = CarMind(); f.compile(b.files); f.restore(b.brain);
   const alike = f.race('circle') === e.race('circle') && JSON.stringify(f.trace('circle', 1)) === JSON.stringify(e.trace('circle', 1)); if (!alike) bad++; console.log(alike ? 'ok  ' : 'FAIL', 'a shared brain drives exactly like the original');

@@ -1,38 +1,40 @@
 # CarMind
 
-Write the brain of a car in a few small functions, press Train, and watch 64 cars learn to drive. Then race your friends.
-A [Fablab Ivrea](https://www.fablabivrea.com) project.
+Scrivi il cervello di una macchina in poche piccole funzioni, premi Allena e guarda 64 macchine che imparano a guidare.
+Poi sfida i tuoi amici. Un progetto del [Fablab Ivrea](https://www.fablabivrea.com).
 
-**Play:** open `prototype/index.html` in a browser. No install and no server. It has only been tested in Chrome.
+**Gioca:** apri `prototype/index.html` con un browser. Niente da installare, nessun server. Provato solo con Chrome.
 
-## What you write
+## Che cosa scrivi
 
-| Function | You decide |
+| Funzione | Decidi tu |
 |---|---|
-| `map_inputs(car)` | What the car knows: a list of numbers for the brain |
-| `reward(car)` | What a good driver is: points, 20 times a second |
-| `build_brain()` | How big the brain is: `[16, 16]` is two layers of 16 neurons |
-| `drive(outputs, car)` | How the brain's three outputs become steering, throttle and thrusters |
-| `activation(x)` | How a neuron fires |
-| `update_weight(weight, slope, memory)` | How each connection learns (Adam, Momentum and SGD are ready to use) |
+| `map_inputs(car)` | Che cosa sa la macchina: una lista di numeri per il cervello |
+| `reward(car)` | Chi guida bene: punti, 20 volte al secondo |
+| `build_brain()` | Quanto è grande il cervello: `[16, 16]` sono due strati da 16 neuroni |
+| `drive(outputs, car)` | Come le tre uscite del cervello diventano sterzo, gas e propulsori |
+| `activation(x)` | Come si accende un neurone |
+| `update_weight(weight, slope, memory)` | Come impara ogni collegamento (Adam, Momentum e SGD sono già pronti) |
 
-Ask the car things like `car.distance(30)`, `car.goal_angle()` or `car.hole_size()`. The full list is under the editor.
+Alla macchina puoi chiedere cose come `car.distance(30)`, `car.goal_angle()` o `car.hole_size()`. L'elenco completo è
+sotto l'editor.
 
-## Where things are
+## Dove sono le cose
 
-- [PROJECT.md](PROJECT.md): goals, rules, decisions, roadmap
-- [NOTES.md](NOTES.md): why we chose this, and what we measured
-- [3D.md](3D.md): how loops, jumps, holes, rocks and thrusters work, and how to make a track
-- [CLAUDE.md](CLAUDE.md): how to work on it, for people and AI assistants, and where we left off
-- `prototype/engine.js`: tracks, cars, player code and training. `starter.js`: starting code. `index.html`: everything you see
+- [PROJECT.md](PROJECT.md): obiettivi, regole, decisioni, tappe
+- [NOTES.md](NOTES.md): perché abbiamo scelto così, e che cosa abbiamo misurato
+- [3D.md](3D.md): come funzionano giri della morte, salti, buchi, massi e propulsori, e come si crea una pista
+- [CLAUDE.md](CLAUDE.md): come lavorarci, per persone e assistenti AI, e a che punto siamo
+- `prototype/engine.js`: piste, macchine, codice dei giocatori e allenamento. `starter.js`: il codice di partenza.
+  `index.html`: tutto quello che si vede
 
-## Checks (Node 22 or newer)
+## Controlli (Node 22 o più recente)
 
-    node prototype/train-check.mjs errors        # player mistakes give useful messages
-    node prototype/train-check.mjs tracks        # widths and bends of every track
-    node prototype/physics-check.mjs             # hills, holes, loops, thrusters and what the car senses
-    node prototype/train-check.mjs good curvy    # 40 s of real training
-    node prototype/check.mjs                     # plays the whole page in Chrome, saves screenshots in prototype/shots/
+    node prototype/train-check.mjs errors        # gli errori dei giocatori danno messaggi utili
+    node prototype/train-check.mjs tracks        # larghezze e curve di ogni pista
+    node prototype/physics-check.mjs             # colline, buchi, giri della morte, propulsori e sensi
+    node prototype/train-check.mjs good curvy    # 40 s di allenamento vero
+    node prototype/check.mjs                     # usa tutta la pagina in Chrome, salva le immagini in prototype/shots/
 
-The last one is slow. `check.mjs google-chrome speed` and `check.mjs google-chrome play` are its two halves, and can
-run at the same time.
+L'ultimo è lento. `check.mjs google-chrome speed` e `check.mjs google-chrome play` sono le sue due metà, e possono
+girare insieme.
