@@ -63,7 +63,7 @@ jobs:
         include:
           - { nome: firefox, computer: ubuntu-latest, driver: geckodriver }
           - { nome: MicrosoftEdge, computer: windows-latest, driver: msedgedriver }
-          - { nome: safari, computer: macos-latest, driver: safaridriver }
+          - { nome: safari, computer: macos-15-intel, driver: safaridriver }
     name: browser (${{ matrix.nome }})
     steps:
       - uses: actions/checkout@v4
