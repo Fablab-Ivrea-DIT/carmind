@@ -4,7 +4,7 @@
 # usage: python3 -I spikes/tracks/ivrea.py [folder for a picture of each track]
 import heapq, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); TRACKS = os.path.join(HERE, '..', '..', 'tracks')
-LAT, LON, WIDTH, TALL, STEP, DIG, RAMP = 45.4665, 7.8740, 34, 2, 20, 3, 28
+LAT, LON, WIDTH, TALL, STEP, DIG, RAMP = 45.4665, 7.8740, 34, 2, 20, 3, 40
 data = json.load(open(os.path.join(HERE, 'ivrea-osm.json')))['elements']
 def xy(p): return ((p['lon'] - LON) * 111320 * math.cos(math.radians(LAT)), (LAT - p['lat']) * 110574)  # metres; y grows to the south, like on the screen
 tag = lambda e: e.get('tags', {})
@@ -225,6 +225,9 @@ def make(file, name, hint, order, stops, legal, main, landmarks, start=None):
     for w in passages:  # the ground data does not know the underpasses. The map says the street goes down into them, not how much: DIG is a guess
         far = [near_line(q, [tuple(v) for v in w['path']])[0] for q in P]
         if min(far) < 6: on = [v - DIG * (.5 + .5 * math.cos(math.pi * min(1, max(0, d - 4) / RAMP))) for v, d in zip(on, far)]; print(f'  underpass dug {DIG} m deep')
+    # the start is level: a car that has learned nothing yet cannot leave a hill
+    hold = lambda m: 1 if -16 <= m <= 24 else .5 + .5 * math.cos(math.pi * min(1, (m - 24 if m > 0 else -16 - m) / 30))
+    on = [v + (on[0] - v) * hold(m) for i, v in enumerate(on) for m in [(i if i < n / 2 else i - n) * long / n]]
     steep = max(abs(on[(i + 5) % n] - on[i]) / 20 for i in range(n)); track['height'] = [[round(i * long / n, 1), round((on[i] - low) * TALL, 2)] for i in range(0, n, 4)]; print(f'  steepest {steep * 100:.0f}% in reality, {steep * TALL * 100:.0f}% here')
     print(f'  ground {low:.0f} to {up:.0f} m above the sea, the road {min(on):.0f} to {max(on):.0f}')
     rows = [f'  {json.dumps(k)}: ' + ('[\n' + ',\n'.join('    ' + json.dumps(b, ensure_ascii=False) for b in v) + '\n  ]' if k in ('buildings', 'streets', 'landmarks', 'water') else json.dumps(v, ensure_ascii=False)) for k, v in track.items()]
@@ -269,4 +272,4 @@ STATION = [{'id': 178547163, 'name': 'Stazione', 'height': 9}, {'id': 64733710, 
 RING = [(60, -107), (400, -122), (512, -50), (440, 315), (240, 405), (-60, 220), (-190, 60), (-278, -90)]  # anticlockwise: the one-way streets allow nothing else
 make('ivrea', 'Ivrea', 'La circonvallazione, con i palazzi veri in mezzo', 14, RING + [(-138, -186), (-29, -104)], True, True, [CASTLE])
 make('ivrea-officine', 'Ivrea, Officine H', 'Dal Fablab al castello e ritorno, tra i palazzi Olivetti', 15, [(-36, -922), (58, -870), (110, -812), (185, -812), (210, -895), (322, -870), (190, -629), (80, -510), (-45, -372), (-138, -186), (-29, -104)] + RING
-     + [(-250, -188), (-225, -205), (-235, -240), (-160, -312), (-126, -345), (-97, -420), (-60, -500), (0, -589), (-60, -650), (-95, -690), (-20, -805), (-80, -843), (-52, -894)], False, False, [CASTLE, *UNESCO, *STATION], ('FABLAB IVREA', -46, -904))  # some of these streets are one-way: closed to traffic for the race
+     + [(-250, -188), (-225, -205), (-235, -240), (-160, -312), (-126, -345), (-97, -420), (-60, -500), (0, -589), (-60, -650), (-95, -690), (-20, -805), (-80, -843), (-52, -894)], False, False, [CASTLE, *UNESCO, *STATION], ('FABLAB IVREA', -24, -934.5))  # some of these streets are one-way: closed to traffic for the race

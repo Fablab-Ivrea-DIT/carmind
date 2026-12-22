@@ -40,7 +40,7 @@ La più piccola possibile:
 | `loops: [[90, 13]]` | Giri della morte: dove, raggio |
 | `bumps: [120]` | Dossi: sopra i 12 metri al secondo si salta |
 
-Lascia liberi i primi 15 metri: da lì partono tutti. Una pista va da 150 a 6000 metri.
+Lascia i primi 15 metri liberi e non in salita: da lì partono tutti, e chi non ha ancora imparato niente non sale. Una pista va da 150 a 6000 metri.
 
 ## Una città
 

@@ -6,7 +6,7 @@ Un gioco da fablab che gira in una pagina web. I giocatori scrivono poche piccol
 per che cosa prende punti, come è fatta e come impara la sua rete neurale. Premono Allena e guardano lo sciame imparare
 dal vivo. Poi fanno le gare.
 
-Stato: prototipo giocabile in `prototype/`. Motivi e misure sono in [NOTES.md](NOTES.md).
+Il gioco è in `prototype/`. Motivi e misure sono in [NOTES.md](NOTES.md).
 
 ## Regole che non si rompono
 
@@ -35,17 +35,16 @@ con i palazzi come ostacoli: la circonvallazione, e il giro che parte dal Fablab
 [tracks/](tracks/README.md), e chiunque può aggiungerne una con una pull request. Ne spunti una o più
 e ti alleni lì. Puoi cambiarle quando vuoi, anche durante l'allenamento: il cervello è lo stesso e va avanti. Le piste
 spuntate si vedono una accanto all'altra e le macchine si dividono. Quella bianca passa alla pista dopo ogni volta che
-finisce un giro, e "Segui la macchina" va con lei. Ogni pista dice se il cervello di oggi riesce a finirla. "Azzera il
-cervello" dimentica tutto e tiene il codice. Ogni macchina parte dalla linea di partenza.
+finisce un giro, e la telecamera che la segue va con lei. Ogni pista spuntata dice se il cervello riesce a finirla, le
+altre tengono l'ultimo risultato. "Azzera il cervello" dimentica tutto e tiene il codice. Ogni macchina parte dalla linea di partenza.
 
 ## Che cosa lo rende spettacolare
 
-- Aspetto al neon in 3D dal primo giorno: bagliori, scie, porte che lampeggiano quando le attraversi.
-- 64 macchine insieme; gli incidenti esplodono in scintille; la prima è in evidenza.
-- Telecamere: lo sciame dall'alto, dietro alla prima, stile TV.
-- **Il cervello della prima disegnato dal vivo**, con i neuroni che si accendono mentre sterza, accanto a quello che
-  la macchina "vede".
-- Fantasmi delle generazioni: tentativo 1, 10 e 50 in pista insieme.
+- Aspetto al neon in 3D, con bagliori e scie.
+- 64 macchine insieme; gli incidenti esplodono in scintille; quella bianca è in evidenza.
+- Tre telecamere: dall'alto, dietro alla macchina bianca, e in prima persona.
+- **Il cervello della macchina bianca disegnato dal vivo**, con i neuroni che si accendono mentre sterza, accanto a
+  quello che la macchina "vede".
 - Velocità da 1x fino al massimo del portatile, disegnando sempre le macchine.
 - Modalità gara: i cervelli di tutti su una griglia, sul proiettore.
 
@@ -66,28 +65,20 @@ La lingua è l'italiano, sullo schermo e nei documenti. I nomi delle funzioni e 
   `update_weight` non ci sono mai.
 - `nome.project.js`, da tenere: tutto il codice e il cervello, per continuare dopo o su un altro computer.
 
-1. **Serata al fablab (funziona già).** Ognuno si allena sul suo portatile ed esporta un cervello. Tutti i cervelli
+1. **Serata al fablab.** Ognuno si allena sul suo portatile ed esporta un cervello. Tutti i cervelli
    finiscono nella pagina Gara di un solo computer, sul proiettore. Niente GitHub, account o server. Ogni macchina gira
    nel suo Worker, quindi una rotta perde solo la sua gara. Le macchine sono fantasmi: non si toccano.
 2. **Con una pull request.** Si aggiunge lo stesso file `.brain` in [brains/](brains/README.md), e tutti possono
    sfidarlo dalla pagina Gara. GitHub Actions lo fa guidare su ogni pista e scrive i tempi. Lì non ci si allena mai. Il
    file contiene codice che chi controlla non può leggere a colpo d'occhio, quindi l'arbitro ha un token di sola
-   lettura, nessun segreto e un limite di tempo. Manca ancora una classifica.
+   lettura, nessun segreto e un limite di tempo.
 
-## Tappe
+## Che cosa manca
 
-Ogni tappa è qualcosa che si può mostrare alla gente.
+1. Provarlo su un portatile del fablab, con qualcuno che non l'ha mai visto.
+2. Una classifica per i cervelli in `brains/`.
+3. Un editor di piste.
 
-| | Tappa | Stato |
-|---|---|---|
-| M0 | Uno sciame impara dal vivo ed è bello da vedere | Funziona sul portatile di sviluppo; da provare su uno del fablab |
-| M1 | **Livello 1**: i giocatori scrivono tutte le funzioni | Funziona; da provare con qualcuno di nuovo |
-| M2 | Condividere i cervelli e farli gareggiare | Funziona |
-| M3 | Campionato con le pull request | Cervelli e arbitro pronti; la classifica è da fare |
-| M4 | Più piste, ostacoli; un editor di piste | Piste come file, massi e palazzi funzionano; l'editor è da fare |
-| M5 | Propulsori e salti, fisica 3D | Funziona; imparare le piste 3D tocca ai giocatori |
-| Dopo | Telecamera a colori, altri metodi di allenamento, macchine volanti | |
-
-## Che cosa non facciamo, per ora
+## Che cosa non facciamo
 
 Account, server, partite online, fisica realistica, scontri tra macchine, allenamento sul telefono.

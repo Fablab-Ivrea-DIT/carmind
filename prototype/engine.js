@@ -326,7 +326,7 @@ function CarMind(TRACKS) {
   function race(id) { // referee: one car, no randomness, from the start line; seconds for a flying lap or null
     const c = newCar(id); while (c.t < c.L.limit) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); if (c.crashed) return null; if (c.didLap) return +c.lap.toFixed(2); } return null;
   }
-  const grades = () => Object.fromEntries(LEVELS.filter(l => school[l.id]).map(l => [l.id, race(l.id)])); // how today's brain does where it has trained
+  const grades = () => Object.fromEntries(train.filter(id => school[id]).map(id => [id, race(id)])); // how today's brain does on the tracks it is training on, and only there
   function trace(id, laps) { // the whole race of one car, recorded so that many cars can be replayed together
     const c = newCar(id), path = [c.x, c.y, c.z, ...c.F, ...c.U, 0, 0, where(c)]; let time = null;
     const limit = Math.max(6000, c.L.limit * laps); while (c.t < limit && !c.crashed && time === null) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); path.push(c.x, c.y, c.z, ...c.F, ...c.U, c.boost, 0, where(c)); if (c.passed >= c.L.gates * laps) time = +(c.t * DT).toFixed(2); }
