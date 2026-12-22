@@ -1,163 +1,172 @@
-# CarMind: notes and challenged choices
+# CarMind: appunti e scelte messe in discussione
 
-2026-12-22. Companion to [PROJECT.md](PROJECT.md).
+2026-12-22. Accompagna [PROJECT.md](PROJECT.md).
 
-## The speed test
+## La prova di velocità
 
-The plan depends on one assumption: plain JavaScript can train a car fast enough to be fun. So it was measured.
-`spikes/ppo-speed/ppo.mjs` is PPO with no libraries, one thread, 64 cars, two hidden layers. The car sees its speed,
-the next two gates and 7 depth rays, and controls steering and acceleration. It must brake for tight corners.
-The learning maths was checked against numerical gradients. Each run lasted 40 seconds.
+Il piano si regge su un'ipotesi: JavaScript semplice riesce ad allenare una macchina abbastanza in fretta da essere
+divertente. Quindi l'abbiamo misurato. `spikes/ppo-speed/ppo.mjs` è PPO senza librerie, un solo thread, 64 macchine, due
+strati nascosti. La macchina vede la sua velocità, le prossime due porte e 7 raggi di distanza, e controlla sterzo e
+gas. Nelle curve strette deve frenare. La matematica è stata confrontata con gradienti numerici. Ogni prova è durata 40
+secondi.
 
-| Track | Neurons per layer | Learning rate | Seed | First full lap after | Car-steps | Same, watched at 1x | Best lap |
+| Pista | Neuroni per strato | Passo di apprendimento | Seme | Primo giro intero dopo | Passi-macchina | Lo stesso, visto a 1x | Giro migliore |
 |---|---|---|---|---|---|---|---|
-| Circle | 32 | 0.0003 | 1 | 6 s | 74k | 58 s | 12.9 s |
-| Circle | 32 | 0.0003 | 2 | 8 s | 90k | 70 s | 12.9 s |
-| Circle | 32 | 0.0003 | 3 | 8 s | 90k | 70 s | 12.9 s |
-| Curvy | 32 | 0.0003 | 1 | 14 s | 147k | 115 s | 17.8 s |
-| Curvy | 32 | 0.0003 | 2 | 12 s | 131k | 102 s | 17.9 s |
-| Curvy | 32 | 0.0003 | 3 | 13 s | 139k | 109 s | 18.0 s |
-| Curvy | 64 | 0.0003 | 1 | 35 s | 123k | 96 s | 21.9 s |
-| Curvy | 32 | 0.03 (too high) | 1 | 8 s | 82k | 64 s | 19.3 s, unstable |
+| Cerchio | 32 | 0,0003 | 1 | 6 s | 74k | 58 s | 12,9 s |
+| Cerchio | 32 | 0,0003 | 2 | 8 s | 90k | 70 s | 12,9 s |
+| Cerchio | 32 | 0,0003 | 3 | 8 s | 90k | 70 s | 12,9 s |
+| Curve | 32 | 0,0003 | 1 | 14 s | 147k | 115 s | 17,8 s |
+| Curve | 32 | 0,0003 | 2 | 12 s | 131k | 102 s | 17,9 s |
+| Curve | 32 | 0,0003 | 3 | 13 s | 139k | 109 s | 18,0 s |
+| Curve | 64 | 0,0003 | 1 | 35 s | 123k | 96 s | 21,9 s |
+| Curve | 32 | 0,03 (troppo) | 1 | 8 s | 82k | 64 s | 19,3 s, instabile |
 
-"Watched at 1x" is calculated: 64 cars x 20 steps per second = 1,280 car-steps per second. It leaves out the learning
-pauses, which are about 0.7 s for every 6.4 s of driving with 32 neurons.
+"Visto a 1x" è calcolato: 64 macchine x 20 passi al secondo = 1.280 passi-macchina al secondo. Non conta le pause per
+imparare, circa 0,7 s ogni 6,4 s di guida con 32 neuroni.
 
-What it tells us:
+Che cosa ci dice:
 
-- **It can all be live.** At normal speed a swarm learns the curvy track in about two minutes. No hidden training.
-- **Choices matter.** The 64-neuron brain ran about 3x slower and was behind after 40 s. The high learning rate got
-  round early, then kept forgetting: 22 of 49 checks completed a lap, against 36 to 38 with the normal rate.
-- **Learning is the slow part**, over 90% of the time. Richer tracks are cheap; bigger brains are not.
+- **Può essere tutto dal vivo.** A velocità normale uno sciame impara la pista Curve in circa due minuti. Nessun
+  allenamento nascosto.
+- **Le scelte contano.** Il cervello da 64 neuroni andava circa 3 volte più piano ed era indietro dopo 40 s. Il passo
+  troppo grande ha fatto il giro presto, poi continuava a dimenticare: 22 controlli su 49 con un giro completo, contro
+  36-38 con il passo normale.
+- **La parte lenta è imparare**, più del 90% del tempo. Piste più ricche costano poco; cervelli più grandi no.
 
-What it does not tell us:
+Che cosa non ci dice:
 
-- It ran in Node on a fast laptop, with no graphics. **Fablab laptops are untested**, so M0 has to run on one.
-- Nothing here covers camera images, obstacles or jumping.
-- The two single-seed rows are hints, not results.
+- Girava in Node su un portatile veloce, senza grafica. **I portatili del fablab non sono stati provati**, quindi M0 deve
+  girare su uno di quelli.
+- Qui non c'è niente su immagini da telecamera, ostacoli o salti.
+- Le due righe con un solo seme sono indizi, non risultati.
 
-## Do player-made rewards work?
+## I punti inventati dai giocatori funzionano?
 
-`prototype/train-check.mjs` trains the real engine without graphics: 64 cars, `[16, 16]`, 40 seconds on the curvy track.
-Points are rescaled inside the engine, so players can use any numbers.
+`prototype/train-check.mjs` allena il motore vero senza grafica: 64 macchine, `[16, 16]`, 40 secondi sulla pista Curve.
+I punti vengono riscalati nel motore, quindi i giocatori possono usare i numeri che vogliono.
 
-Cars leaving from the start line, as in the game:
+Macchine che partono dalla linea di partenza, come nel gioco:
 
-| Rewards | Levels | First lap | Watched at 1x | Race lap |
+| Punti | Piste | Primo giro | Visto a 1x | Giro in gara |
 |---|---|---|---|---|
-| Progress, gates, crash penalty | Curvy, 2 runs | 5 and 9 s | 134 and 211 s | 18.7 and 17.5 s |
-| Only gates | Curvy | 9 s | 237 s | 18.3 s |
-| Progress, gates, crash penalty | Circle | 2 s | 64 s | 12.5 s |
-| Progress, gates, crash penalty | All three together | 9 s | 250 s | 12.6, 19.5 and 18.7 s |
+| Strada fatta, porte, penalità per gli incidenti | Curve, 2 prove | 5 e 9 s | 134 e 211 s | 18,7 e 17,5 s |
+| Solo porte | Curve | 9 s | 237 s | 18,3 s |
+| Strada fatta, porte, penalità per gli incidenti | Cerchio | 2 s | 64 s | 12,5 s |
+| Strada fatta, porte, penalità per gli incidenti | Le prime tre insieme | 9 s | 250 s | 12,6, 19,5 e 18,7 s |
 
-An earlier version scattered the cars around the track. Single runs there, not repeated from the start line:
+Una versione precedente spargeva le macchine lungo la pista. Prove singole fatte così, non ripetute dalla partenza:
 
-- Learned to lap: huge point values (100,000 per metre), only speed, Momentum, SGD, ReLU, sine.
-- Never lapped the curvy track in 40 s: only a prize per finished lap (too rare), and only a crash penalty.
+- Hanno imparato a fare il giro: punti enormi (100.000 al metro), solo velocità, Momentum, SGD, ReLU, seno.
+- Mai un giro sulla pista Curve in 40 s: solo un premio a giro finito (troppo raro), e solo una penalità per gli incidenti.
 
-So: **one brain can drive several levels**, and most reasonable rewards work. A fast brain trained only on the circle
-could not lap the others; the slow sample often can. Starting from one line looks right but is slower to learn than scattered starts (3 to 6 s before).
+Quindi: **un solo cervello può guidare su più piste**, e quasi tutti i punti ragionevoli funzionano. Un cervello veloce
+allenato solo sul Cerchio non finiva le altre; l'esempio lento spesso sì. Partire tutti da una linea è giusto da vedere,
+ma si impara più piano che partendo sparsi (prima erano 3-6 s).
 
-### The sample code
+### Il codice di esempio
 
-Slow on purpose: two walls and speed as inputs, 6 neurons, plain SGD, and a speed limit hidden in `drive()`.
-Two runs per track, 20 s each, watched at 1x. "Tuned" is the good recipe in `train-check.mjs`.
+Lento apposta: come ingressi due muri e la velocità, 6 neuroni, SGD semplice e un limite di velocità nascosto in
+`drive()`. Due prove per pista, 20 s l'una, viste a 1x. "Regolato" è la ricetta `good` in `train-check.mjs`.
 
-| Track | Sample: first lap after | Sample: race lap | Tuned: race lap |
+| Pista | Esempio: primo giro dopo | Esempio: giro in gara | Regolato: giro in gara |
 |---|---|---|---|
-| Circle | 26 and 38 s | 25 to 27 s | about 12 s |
-| Curvy | 166 s, twice | 32 to 36 s | about 18 s |
-| Clover | 205 and 307 s | 34 s; in one run the last brain crashed | 19 s |
+| Cerchio | 26 e 38 s | da 25 a 27 s | circa 12 s |
+| Curve | 166 s, due volte | da 32 a 36 s | circa 18 s |
+| Quadrifoglio | 205 e 307 s | 34 s; in una prova l'ultimo cervello è uscito di pista | 19 s |
 
-## Seven tracks
+## Le sette piste piatte
 
-Monza, Spa and Interlagos are real circuits, shrunk by `spikes/tracks/fit.py` from
-[f1-circuits](https://github.com/bacinger/f1-circuits) (MIT). Tight corners are rounded and the width is ours: every
-track from Hourglass on has choke points. Monaco was tried and folds onto itself at this size.
+Monza, Spa e Interlagos sono circuiti veri, rimpiccioliti da `spikes/tracks/fit.py` a partire da
+[f1-circuits](https://github.com/bacinger/f1-circuits) (MIT). Le curve strette sono arrotondate e la larghezza è nostra:
+da Clessidra in poi ci sono strettoie. Abbiamo provato Monaco, ma a questa misura si accavalla.
 
-One run per cell, 45 to 58 s of training from zero, with the recipes in `train-check.mjs`. Race lap at the end:
+Una prova per casella, da 45 a 58 s di allenamento da zero, con le ricette di `train-check.mjs`. Giro in gara alla fine:
 
-| Track | Narrowest point | Tuned, fast | Tuned, with the speed limit | Sample code |
+| Pista | Punto più stretto | Regolato, veloce | Regolato, con limite di velocità | Codice di esempio |
 |---|---|---|---|---|
-| Hourglass | 3.6 m | 16.4 s | not trained there | 33.6 s |
-| Monza | 4.8 m | 24.9 s | not trained there | 52.1 s |
-| Spa | 4.2 m | never finished | not trained there | not trained there |
-| Interlagos | 3.6 m | never finished | 80.6 s | not trained there |
+| Clessidra | 3,6 m | 16,4 s | non allenato lì | 33,6 s |
+| Monza | 4,8 m | 24,9 s | non allenato lì | 52,1 s |
+| Spa | 4,2 m | mai finita | non allenato lì | non allenato lì |
+| Interlagos | 3,6 m | mai finita | 80,6 s | non allenato lì |
 
-The brain trained on Interlagos with the speed limit then lapped all seven tracks. So the hard ones are possible, but
-going fast there needs something better than our tuned recipe. That is the challenge for players.
+Il cervello allenato su Interlagos con il limite di velocità ha poi finito tutte e sette le piste. Quindi quelle
+difficili sono possibili, ma per andarci veloci serve qualcosa di meglio della nostra ricetta. È la sfida per i giocatori.
 
-## Challenged choices
+## Scelte messe in discussione
 
-**Menus → code** (decided after the first prototype). Writing functions is the fun part. JavaScript, because it runs in
-the page at full speed with no download: `update_weight()` is called hundreds of thousands of times per brain update.
+**Menu → codice** (deciso dopo il primo prototipo). Scrivere funzioni è la parte divertente. JavaScript, perché gira
+nella pagina a piena velocità senza scaricare niente: `update_weight()` viene chiamata centinaia di migliaia di volte per
+ogni aggiornamento del cervello.
 
-**Pull requests → brain files first.** A race needs files, not GitHub. This replaces the two answers below about Actions
-and pull requests where they differ: a car now contains code, so the referee does run code written by strangers.
+**Pull request → prima i file dei cervelli.** Per una gara servono file, non GitHub. Dove sono diverse, questa risposta
+sostituisce le due qui sotto su Actions e pull request: ora una macchina contiene codice, quindi l'arbitro esegue davvero
+codice scritto da sconosciuti.
 
-**Unity or Godot → neither. A web page.**
-Unity isn't open source, which breaks a requirement. Godot is, and would look great, but we would still write the
-learning code ourselves, and people would be editing a Godot project instead of opening a link. Three.js gives us
-the neon look inside the page. Godot becomes interesting again only if M5 needs serious 3D physics.
+**Unity o Godot → nessuno dei due. Una pagina web.**
+Unity non è open source, e rompe un requisito. Godot lo è, e sarebbe bellissimo, ma dovremmo comunque scrivere noi la
+parte che impara, e la gente modificherebbe un progetto Godot invece di aprire un link. L'aspetto al neon e il 3D si
+fanno dentro la pagina.
 
-**Train in GitHub Actions → no. Train in the browser.**
-Actions training means push, wait, read a log. That kills the fun and breaks "guys have to see the simulation".
-Actions is still useful as the **referee**: it reruns a finished brain and publishes the official time.
+**Allenare in GitHub Actions → no. Allenare nel browser.**
+Con Actions fai push, aspetti e leggi un log. Uccide il divertimento e rompe "devono vedere la simulazione". Actions
+resta utile come **arbitro**: fa rigirare un cervello finito e pubblica il tempo ufficiale.
 
-**Fork or pull request → neither to play, a pull request to compete.**
-Asking for a GitHub account before the first car moves would lose people. A brain is a data file, so the referee never
-runs code written by a stranger. It must still check file size and shape before loading one.
+**Fork o pull request → nessuna delle due per giocare, una pull request per gareggiare.**
+Chiedere un account GitHub prima che la prima macchina si muova farebbe scappare la gente. Un cervello è un file di dati,
+quindi l'arbitro non esegue mai codice di uno sconosciuto. Deve comunque controllare dimensione e forma del file.
 
-**"Pick between back propagation formulas" → two separate choices.**
-Backpropagation is one method: it works out which way to nudge each connection. What people can really choose is:
-- the **optimiser**, meaning how to nudge: SGD, Momentum, Adam;
-- the **training method**, meaning what to learn from: PPO, plain policy gradient, evolution.
-Start with PPO and the three optimisers. Evolution is a good second method: easy to explain and fun to watch.
+**"Scegliere tra formule di retropropagazione" → due scelte separate.**
+La retropropagazione è un solo metodo: calcola da che parte spingere ogni collegamento. Quello che si può scegliere è:
+- l'**ottimizzatore**, cioè come spingere: SGD, Momentum, Adam;
+- il **metodo di allenamento**, cioè da che cosa imparare: PPO, policy gradient semplice, evoluzione.
+Si parte con PPO e i tre ottimizzatori. L'evoluzione è un buon secondo metodo: facile da spiegare e bella da guardare.
 
-**Missing from the list: rewards.**
-Reward sliders are probably the most fun knob. Reward speed too much and the cars dive into walls; forget the crash
-penalty and they stop caring. Players will see the car do what they asked for, not what they meant.
+**Mancava nell'elenco: i punti.**
+Sono probabilmente la manopola più divertente. Premia troppo la velocità e le macchine si tuffano nei muri; dimentica la
+penalità per gli incidenti e smettono di preoccuparsene. I giocatori vedranno la macchina fare quello che hanno chiesto,
+non quello che intendevano.
 
-**Camera view → later. Depth camera → now, as a strip.**
-On a flat track, a depth camera is a row of distances: cheap, and easy to draw as laser beams. A colour image needs a
-much bigger network, and learning is already the slow part. It should be an advanced level, after its own speed test.
+**Telecamera → dopo. Telecamera di profondità → subito, come laser.**
+Una telecamera di profondità è un insieme di distanze: costa poco ed è facile da disegnare come raggi laser. Un'immagine
+a colori ha bisogno di una rete molto più grande, e imparare è già la parte lenta. Dovrebbe essere un livello avanzato,
+dopo una sua prova di velocità.
 
-**"Clear or obstructed" → keep it, but it does nothing on level 1.**
-With no obstacles the answer is nearly always "clear". Show it from M4, when it starts to matter.
+**"Libero o ostruito" → teniamolo, ma sulle prime piste non serve.**
+Senza ostacoli la risposta è quasi sempre "libero". Comincia a contare con i massi.
 
-**"Infrastructure first" → a thin slice first.**
-A generic simulator built before any car drives tends to grow in the wrong direction. M0 is one track, one brain and
-one good-looking screen. The panels come after it works.
+**"Prima l'infrastruttura" → prima una fetta sottile.**
+Un simulatore generico costruito prima che una macchina guidi tende a crescere nella direzione sbagliata. M0 è una pista,
+un cervello e una bella schermata. I pannelli vengono dopo.
 
-**2D first → flat physics, 3D picture.**
-Flat physics keeps learning fast. Drawing it in 3D costs little and avoids redoing the visuals for jumps.
+**Prima in 2D → fisica piatta, immagine 3D.**
+La fisica piatta tiene veloce l'apprendimento. Disegnarla in 3D costa poco ed evita di rifare la grafica per i salti.
 
-**Plain JavaScript, not TypeScript or Python.**
-TypeScript is safer, but needs a build step. Python is friendlier, but needs an install or a heavy page.
-With plain JavaScript you edit a file, refresh and see the change. We can revisit this if the code gets large.
+**JavaScript semplice, non TypeScript o Python.**
+TypeScript è più sicuro, ma va compilato. Python è più amichevole, ma va installato o rende pesante la pagina. Con
+JavaScript semplice modifichi un file, ricarichi e vedi il cambiamento. Se il codice cresce molto possiamo ripensarci.
 
-## Main risks
+## Rischi principali
 
-| Risk | Plan |
+| Rischio | Piano |
 |---|---|
-| Fablab laptops are too slow for the graphics or the learning | Test at M0. Fewer cars, fewer effects, "low" preset |
-| Players pick settings that never learn, and give up | Good presets, plus hints such as "they all crash at gate 3" |
-| Scores differ slightly between browsers | Only the referee's time counts |
-| The scope grows towards flying cars too early | Each milestone must be shown to people before the next starts |
+| I portatili del fablab sono troppo lenti per la grafica o l'apprendimento | Provare a M0. Meno macchine, meno effetti, modalità "leggera" |
+| I giocatori scelgono valori che non imparano mai, e lasciano perdere | Buoni esempi, più suggerimenti come "si schiantano tutte alla porta 3" |
+| I punteggi cambiano un po' da un browser all'altro | Conta solo il tempo dell'arbitro |
+| Il progetto cresce troppo presto verso le macchine volanti | Ogni tappa va mostrata alla gente prima di iniziare la successiva |
 
-## Working on it together
+## Lavorarci insieme
 
-The GitHub repo is the shared place: each person clones it on their own machine and changes go through pull requests.
-Nobody needs a login on anybody else's computer, and the live page updates when `main` changes.
+Il posto comune è il repo su GitHub: ognuno lo clona sul suo computer e le modifiche passano dalle pull request. Nessuno
+ha bisogno di entrare nel computer di qualcun altro.
 
-## Prior art
+## Chi l'ha già fatto
 
-A quick search, not exhaustive, found no complete car game with PPO training fully in the browser.
+Una ricerca veloce, non completa, non ha trovato giochi di macchine completi con l'allenamento PPO tutto nel browser.
 
-- [3D Driving AI PPO](https://github.com/fjcollyer/3D-Driving-AI-PPO): Three.js track, but it trains in a Python server
-- [ppo-tfjs](https://www.npmjs.com/package/ppo-tfjs): PPO in the browser on TensorFlow.js; a library, not a game
-- [Metacar](https://github.com/thibo73800/metacar): 2D driving environment in the browser
-- [Before Evening](https://github.com/omuryildirim/before-evening): car game that trains in the browser with Q-learning
+- [3D Driving AI PPO](https://github.com/fjcollyer/3D-Driving-AI-PPO): pista in Three.js, ma si allena in un server Python
+- [ppo-tfjs](https://www.npmjs.com/package/ppo-tfjs): PPO nel browser con TensorFlow.js; una libreria, non un gioco
+- [Metacar](https://github.com/thibo73800/metacar): ambiente di guida 2D nel browser
+- [Before Evening](https://github.com/omuryildirim/before-evening): gioco di macchine che si allena nel browser con Q-learning
 
-The [original inspiration](https://www.youtube.com/watch?v=jnKVe2eIlGo) is Code Bullet's flying car video. It is only the
-idea: we have not checked how it was made.
+L'[ispirazione originale](https://www.youtube.com/watch?v=jnKVe2eIlGo) è il video della macchina volante di Code Bullet.
+È solo l'idea: non abbiamo controllato come è stato fatto.

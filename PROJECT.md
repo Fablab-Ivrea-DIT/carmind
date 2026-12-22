@@ -1,82 +1,91 @@
-# CarMind: project definition
+# CarMind: definizione del progetto
 
-**Build a brain, drop 64 cars on a track, and watch them go from crashing into everything to racing.**
+**Costruisci un cervello, metti 64 macchine in pista e guardale passare dallo sbattere ovunque al fare le gare.**
 
-A fablab game that runs in a web page. Players write a few small functions: what the car senses, what it is rewarded
-for, how its neural network is built and learns. They press Train and watch the swarm learn live. Then they race.
+Un gioco da fablab che gira in una pagina web. I giocatori scrivono poche piccole funzioni: che cosa sente la macchina,
+per che cosa prende punti, come è fatta e come impara la sua rete neurale. Premono Allena e guardano lo sciame imparare
+dal vivo. Poi fanno le gare.
 
-Status: playable prototype in `prototype/`. Reasons and measurements are in [NOTES.md](NOTES.md).
+Stato: prototipo giocabile in `prototype/`. Motivi e misure sono in [NOTES.md](NOTES.md).
 
-## Rules we don't break
+## Regole che non si rompono
 
-1. **Training is the show.** The cars on screen are the cars that are learning. No hidden runs behind a progress bar.
-2. **One link, zero install.** Open the page and the first car moves. No account, no terminal, no Python.
-3. **Coding is the fun part.** Players write functions, not menu choices. Each one is short and does one thing.
-4. **Players invent their own rewards.** Every function starts from a sample that works but is slow on purpose, so
-   there is always something to improve.
-5. **Open source**, readable by a curious teenager.
-6. **When looks and efficiency conflict, looks win**, as long as it stays smooth on a fablab laptop.
+1. **L'allenamento è lo spettacolo.** Le macchine sullo schermo sono quelle che stanno imparando. Niente calcoli
+   nascosti dietro una barra di avanzamento.
+2. **Un link, niente da installare.** Apri la pagina e la prima macchina si muove. Niente account, terminale o Python.
+3. **Scrivere codice è la parte divertente.** I giocatori scrivono funzioni, non scelgono da un menu. Ognuna è corta e
+   fa una cosa sola.
+4. **I giocatori inventano i loro punti.** Ogni funzione parte da un esempio che funziona ma è lento apposta, così c'è
+   sempre qualcosa da migliorare.
+5. **Open source**, leggibile da un ragazzo curioso.
+6. **Se bellezza ed efficienza litigano, vince la bellezza**, purché resti fluido su un portatile del fablab.
 
-## What the player writes
+## Che cosa scrive il giocatore
 
-JavaScript, in the page: `map_inputs(car)`, `reward(car)`, `build_brain()`, `drive(outputs, car)`, `activation(x)` and
-`update_weight(weight, slope, memory)`. Backpropagation and PPO are provided. The hard functions come with ready-made
-versions. `car` answers questions such as `car.distance(30)` or `car.goal_angle()`, and cannot be modified.
+JavaScript, nella pagina: `map_inputs(car)`, `reward(car)`, `build_brain()`, `drive(outputs, car)`, `activation(x)` e
+`update_weight(weight, slope, memory)`. La retropropagazione e PPO ci sono già. Le funzioni difficili hanno versioni
+pronte. `car` risponde a domande come `car.distance(30)` o `car.goal_angle()`, e non si può modificare.
 
-Then: **write → drive it yourself to test the points → train → watch → change → race.**
+Poi: **scrivi → guida tu per provare i punti → allena → guarda → cambia → gareggia.**
 
-## Levels
+## Piste
 
-Pick a track and train there. Switch track at any time, even while training: it is the same brain and it carries on.
-"All together" splits the cars between the tracks. Each track shows whether today's brain can finish it. "Reset the
-brain" forgets everything and keeps the code. Every car starts from the start line.
+Tredici: sette piatte, poi sei in 3D con colline, massi, buchi e giri della morte ([3D.md](3D.md)). Ne spunti una o più
+e ti alleni lì. Puoi cambiarle quando vuoi, anche durante l'allenamento: il cervello è lo stesso e va avanti. Le piste
+spuntate si vedono una accanto all'altra e le macchine si dividono. Quella bianca passa alla pista dopo ogni volta che
+finisce un giro, e "Segui la macchina" va con lei. Ogni pista dice se il cervello di oggi riesce a finirla. "Azzera il
+cervello" dimentica tutto e tiene il codice. Ogni macchina parte dalla linea di partenza.
 
-## What makes it spectacular
+## Che cosa lo rende spettacolare
 
-- 3D neon look from day one, even though level 1 physics is flat: glow, light trails, gates that flash when crossed.
-- 64 cars at once; crashes burst into particles; the current leader is highlighted.
-- Cameras: overhead swarm, chase the leader, TV style.
-- **The leader's brain drawn live**, neurons lighting up as it steers, beside what the car "sees".
-- Generation ghosts: attempt 1, attempt 10 and attempt 50 on the track together.
-- Speed control from 1x to as fast as the laptop allows, always still drawing the cars.
-- Race mode: everybody's saved brains on one grid, on the projector.
+- Aspetto al neon in 3D dal primo giorno: bagliori, scie, porte che lampeggiano quando le attraversi.
+- 64 macchine insieme; gli incidenti esplodono in scintille; la prima è in evidenza.
+- Telecamere: lo sciame dall'alto, dietro alla prima, stile TV.
+- **Il cervello della prima disegnato dal vivo**, con i neuroni che si accendono mentre sterza, accanto a quello che
+  la macchina "vede".
+- Fantasmi delle generazioni: tentativo 1, 10 e 50 in pista insieme.
+- Velocità da 1x fino al massimo del portatile, disegnando sempre le macchine.
+- Modalità gara: i cervelli di tutti su una griglia, sul proiettore.
 
-## How it is built
+## Come è fatto
 
-Plain JavaScript, no build step, no dependencies, opens straight from disk. `engine.js` (tracks, cars, player code, PPO)
-runs in a Web Worker, so an endless loop in player code cannot freeze the page. `index.html` draws it all on a canvas
-with its own small 3D camera.
+JavaScript semplice, nessuna compilazione, nessuna dipendenza, si apre direttamente dal disco. `engine.js` (piste,
+macchine, codice dei giocatori, PPO) gira in un Web Worker, così un ciclo infinito nel codice di un giocatore non può
+bloccare la pagina. `index.html` disegna tutto su un canvas con una sua piccola telecamera 3D.
 
-## Sharing and competing
+La lingua è l'italiano, sullo schermo e nei documenti. I nomi delle funzioni e i commenti nel motore sono in inglese.
 
-**Brains are shared, code stays private.** Two different files:
+## Condividere e gareggiare
 
-- `name.brain`, to give away: the network, plus `map_inputs`, `drive` and `activation`, because a network cannot drive
-  without them. These three are scrambled, not encrypted: it stops peeking, not a determined person. `reward`,
-  `build_brain` and `update_weight` are never inside.
-- `name.project.js`, to keep: all the code and the brain, to continue later or on another computer.
+**I cervelli si condividono, il codice resta privato.** Due file diversi:
 
-1. **Fablab night (works now).** Everybody trains on their own laptop and exports a brain. All the brains are dropped on
-   the Race page of one computer, on the projector. No GitHub, accounts or server. Each car runs in its own Worker, so a
-   broken one only loses its own race. Cars are ghosts: they do not touch each other.
-2. **Championship (later, optional).** Add the same `.brain` file to `brains/` with a pull request. GitHub Actions races
-   it on every track and answers with the times. Training never happens there. The file contains runnable code that
-   reviewers cannot read at a glance, so the referee needs a read-only token, no secrets and a time limit.
+- `nome.brain`, da regalare: la rete, più `map_inputs`, `drive` e `activation`, perché una rete non può guidare senza.
+  Queste tre sono mescolate, non cifrate: ferma chi sbircia, non chi è deciso. `reward`, `build_brain` e
+  `update_weight` non ci sono mai.
+- `nome.project.js`, da tenere: tutto il codice e il cervello, per continuare dopo o su un altro computer.
 
-## Roadmap
+1. **Serata al fablab (funziona già).** Ognuno si allena sul suo portatile ed esporta un cervello. Tutti i cervelli
+   finiscono nella pagina Gara di un solo computer, sul proiettore. Niente GitHub, account o server. Ogni macchina gira
+   nel suo Worker, quindi una rotta perde solo la sua gara. Le macchine sono fantasmi: non si toccano.
+2. **Campionato (più avanti, facoltativo).** Si aggiunge lo stesso file `.brain` in `brains/` con una pull request.
+   GitHub Actions lo fa correre su ogni pista e risponde con i tempi. Lì non ci si allena mai. Il file contiene codice
+   che chi controlla non può leggere a colpo d'occhio, quindi l'arbitro deve avere un token di sola lettura, nessun
+   segreto e un limite di tempo.
 
-Each milestone is something you can show to people.
+## Tappe
 
-| | Milestone | Status |
+Ogni tappa è qualcosa che si può mostrare alla gente.
+
+| | Tappa | Stato |
 |---|---|---|
-| M0 | A swarm learns live and looks good | Works on a development laptop; to try on a fablab one |
-| M1 | **Level 1**: players write all the functions | Works; to try with someone new |
-| M2 | Share brains and race them | Works |
-| M3 | Championship through pull requests | To do |
-| M4 | More tracks, then obstacles; a track editor | Players race on a track one of them drew |
-| M5 | Thrusters and jumps, 3D physics | A car learns to clear an obstacle |
-| Later | Colour camera, more training methods, flying cars | |
+| M0 | Uno sciame impara dal vivo ed è bello da vedere | Funziona sul portatile di sviluppo; da provare su uno del fablab |
+| M1 | **Livello 1**: i giocatori scrivono tutte le funzioni | Funziona; da provare con qualcuno di nuovo |
+| M2 | Condividere i cervelli e farli gareggiare | Funziona |
+| M3 | Campionato con le pull request | Da fare |
+| M4 | Più piste, ostacoli; un editor di piste | Piste e massi funzionano; l'editor è da fare |
+| M5 | Propulsori e salti, fisica 3D | Funziona; imparare le piste 3D tocca ai giocatori |
+| Dopo | Telecamera a colori, altri metodi di allenamento, macchine volanti | |
 
-## Not doing, for now
+## Che cosa non facciamo, per ora
 
-Accounts, servers, online multiplayer, realistic car physics, car-to-car collisions, phones as a training device.
+Account, server, partite online, fisica realistica, scontri tra macchine, allenamento sul telefono.
