@@ -18,7 +18,8 @@ Il gioco è in `prototype/`. Motivi e misure sono in [NOTES.md](NOTES.md).
 4. **I giocatori inventano i loro punti.** Ogni funzione parte da un esempio che funziona ma è lento apposta, così c'è
    sempre qualcosa da migliorare.
 5. **Open source**, leggibile da un ragazzo curioso.
-6. **Se bellezza ed efficienza litigano, vince la bellezza**, purché resti fluido su un portatile del fablab.
+6. **Se bellezza ed efficienza litigano, vince la bellezza.** Il gioco non toglie mai dettagli da solo: se è lento si cambia
+   il modo di disegnare, non il disegno.
 
 ## Che cosa scrive il giocatore
 
@@ -63,8 +64,7 @@ e tiene il codice.
 
 JavaScript semplice, nessuna compilazione, nessuna dipendenza, si apre direttamente dal disco. Il motore gira in un Web
 Worker, un programma separato dalla pagina: così un ciclo infinito nel codice di un giocatore non può bloccarla. La pagina
-disegna tutto su un canvas con una sua piccola telecamera 3D. [CONTRIBUTING.md](CONTRIBUTING.md) dice che cosa c'è in
-ogni file.
+disegna tutto con una sua piccola telecamera 3D. [CONTRIBUTING.md](CONTRIBUTING.md) dice che cosa c'è in ogni file.
 
 La lingua è l'italiano, sullo schermo e nei documenti. I nomi delle funzioni e i commenti nel motore sono in inglese.
 

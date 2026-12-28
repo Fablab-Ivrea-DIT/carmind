@@ -87,6 +87,7 @@ table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-al
 <script src="engine.js"></script>
 <script src="starter.js"></script>
 <script src="missions.js"></script>
+<script src="pen.js"></script>
 <script src="city.js"></script>
 <script src="cockpit.js"></script>
 <script>
@@ -214,7 +215,7 @@ function arrange() { // scene.at[number of the track] = how far it is moved from
     for (const r of rows) { let x = -r.w / 2; for (const k of r.list) { at[k] = [x + BOX[k].w / 2 - BOX[k].x, y - r.h / 2 - BOX[k].y]; x += BOX[k].w; } y -= r.h; }
     let x = -behind.reduce((a, k) => a + BOX[k].w, 0) / 2; for (const k of behind) { at[k] = [x + BOX[k].w / 2 - BOX[k].x, -tall / 2 - BOX[k].h / 2 - BOX[k].y]; x += BOX[k].w; edge = Math.max(edge, tall / 2 + BOX[k].h); }
   }
-  scene = { key, ids, at, reach, edge:Math.max(180, edge, reach * 1.2), city:ids.some(id => isCity(level(id))), solid3d:ids.some(id => level(id).solid3d) }; $('#credits').textContent = [...new Set(ids.flatMap(id => (level(id).data.credits || '').split(' · ')).filter(Boolean))].join(' · '); sparks = []; trails.clear(); detail = 2; slow = 0; resize(); if (!cam.follow || S.mode === 'idle') Object.assign(cam, home());
+  scene = { key, ids, at, reach, edge:Math.max(180, edge, reach * 1.2), city:ids.some(id => isCity(level(id))), solid3d:ids.some(id => level(id).solid3d) }; $('#credits').textContent = [...new Set(ids.flatMap(id => (level(id).data.credits || '').split(' · ')).filter(Boolean))].join(' · '); sparks = []; trails.clear(); resize(); if (!cam.follow || S.mode === 'idle') Object.assign(cam, home());
 }
 const onScene = f => { for (let k = 11; k < f.length; k += F9) if (!scene.at[f[k]]) return false; return true; }; // a late message about tracks we no longer show
 
@@ -223,12 +224,10 @@ const home = () => ({ pitch:.75, dist:Math.max(200, scene.reach * 2.75), x:0, y:
 let layout = ''; const FOLDS = ['panel', 'hud', 'cam'], folded = {}, foldKey = k => 'fold.' + (layout === 'wide' ? 'wide.' : 'small.') + k;
 function fold(k, shut, keep = true) { folded[k] = shut; if (keep) store.set(foldKey(k), shut); const box = $('#' + k), b = box.querySelector('.fold'), word = k === 'cam' ? 'Vista ' : ''; box.classList.toggle('folded', shut); b.textContent = word + (shut ? '▸' : '▾'); b.setAttribute('aria-expanded', !shut); b.setAttribute('aria-label', (shut ? 'Apri ' : 'Riduci ') + { panel:'il pannello', hud:'i numeri', cam:'i pulsanti della vista' }[k]); }
 const finger = matchMedia('(pointer: coarse)');
-const cv = $('#world'), g = cv.getContext('2d'); let W, H, cx, cy, F, zoomed, cyaw, syaw, cp, sp, eye = null; // eye = we are in the driver's seat
-let detail = 2, slow = 0; // 2 = everything, 1 = fewer pixels and no windows, 0 = also no houses away from the road. It only goes down, when the computer can't keep up, until other tracks are picked
-function pace(ms) { if (ms > 250 || !detail || document.hidden) return; slow = slow * .97 + (ms > 27 ? .03 : 0); if (slow > .7) { detail--; slow = 0; resize(); } }
-function resize() { const d = Math.min(devicePixelRatio || 1, detail === 2 ? 2 : 1), typing = document.activeElement && document.activeElement.id === 'src' && innerWidth === W, was = layout; W = innerWidth; H = innerHeight; if (!typing || !layout) layout = W > (finger.matches ? 1400 : 1000) ? 'wide' : W > H ? 'side' : 'tall'; /* a keyboard that opens on a phone is not a phone turned on its side */
+const cv = $('#world'), g = pen(cv); let W, H, cx, cy, F, zoomed, cyaw, syaw, cp, sp, eye = null; // eye = we are in the driver's seat
+function resize() { const d = Math.min(devicePixelRatio || 1, 2), typing = document.activeElement && document.activeElement.id === 'src' && innerWidth === W, was = layout; W = innerWidth; H = innerHeight; if (!typing || !layout) layout = W > (finger.matches ? 1400 : 1000) ? 'wide' : W > H ? 'side' : 'tall'; /* a keyboard that opens on a phone is not a phone turned on its side */
   if (layout !== was) { document.body.dataset.layout = layout; for (const k of FOLDS) fold(k, store.get(foldKey(k)) ?? (layout !== 'wide' && k !== 'panel'), false); }
-  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); const left = folded.panel || layout === 'tall' ? 0 : layout === 'wide' ? 540 : Math.min(W * .5, 460) + 8, w = W - left - (layout === 'wide' && scene.ids.length > 1 && !folded.hud ? 300 : 0), // several tracks need the room next to the right panel too
+  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); g.lineJoin = 'round'; const left = folded.panel || layout === 'tall' ? 0 : layout === 'wide' ? 540 : Math.min(W * .5, 460) + 8, w = W - left - (layout === 'wide' && scene.ids.length > 1 && !folded.hud ? 300 : 0), // several tracks need the room next to the right panel too
  h = layout === 'tall' ? folded.panel ? H - 120 : H * .42 : H; cx = left + w / 2; cy = h * .5; F = zoomed = Math.min(w * 190 / 165, h * 190 / 125); stack(); }
 function stack() { // at the bottom of the screen: the folded panel on a phone, then the credits of the map, then the pedals
   const credits = $('#credits'), under = layout === 'tall' ? $('#panel').offsetHeight + 8 : 0; credits.style.bottom = layout === 'tall' && folded.panel ? under + 4 + 'px' : ''; $('#pad').style.bottom = under + (layout === 'wide' ? 62 : 8) + credits.offsetHeight + 'px'; }
@@ -291,7 +290,7 @@ function carsNow(now) { // between two messages from the Worker, slide smoothly
   return out;
 }
 function draw(list) {
-  g.fillStyle = '#050508'; g.fillRect(0, 0, W, H); g.lineJoin = 'round'; g.lineCap = 'butt'; const jobs = [], job = (z, f) => jobs.push([z, f]), many = scene.ids.length > 1;
+  g.fillStyle = '#050508'; g.fillRect(0, 0, W, H); const jobs = [], job = (z, f) => jobs.push([z, f]), many = scene.ids.length > 1;
   const cell = Math.max(20, Math.ceil((scene.reach + 110) / 260) * 20), end = cell * 13; for (let k = -end; k <= end; k += cell) { const a = [], b = []; for (let m = -end; m <= end; m += cell) { a.push(P(k, m)); b.push(P(m, k)); } line(a, '#181431', 1); line(b, '#181431', 1); }
   if (!eye) for (const id of scene.ids) { const C = CITY(id), o = scene.at[LEVELS.indexOf(level(id))]; if (C) drawLand(C, ...o, many); else drawLogo(SPOT(id), o); }
   roofs = []; for (const id of scene.ids) drawTrack(id, job, many);
@@ -302,23 +301,22 @@ function draw(list) {
   if (!many && scene.city) drawNames(level(scene.ids[0]), ...scene.at[LEVELS.indexOf(level(scene.ids[0]))]);
   if (many) for (const id of scene.ids) { const L = level(id), o = scene.at[LEVELS.indexOf(L)], p = L.pts[0]; label(L.name, P(p[0] + o[0], p[1] + o[1], p[2] + 11), id === S.watch ? '#ffffff' : '#b3b0cc'); }
   for (const c of list) if (c.name) label(c.name, P(c.x, c.y, c.z + 4), c.color);
-  for (const s of sparks) { const p = P(s.x, s.y, Math.max(0, s.h)); if (!p) continue; g.globalAlpha = Math.max(0, s.t); g.fillStyle = s.c; const z = Math.min(9, 500 / p[2]); g.fillRect(p[0], p[1], z, z); } g.globalAlpha = 1;
+  for (const s of sparks) { const p = P(s.x, s.y, Math.max(0, s.h)); if (!p) continue; g.globalAlpha = Math.max(0, s.t); g.fillStyle = s.c; const z = Math.min(9, 500 / p[2]); g.fillRect(p[0], p[1], z, z); } g.globalAlpha = 1; g.show();
 }
 const SLOPES = ['#0b0428', '#110838', '#180b4b', '#1d0f5e', '#2f1c87', '#4430b0', '#5b45d8']; // on real hills the road is dark going down and light going up, with a line across it every 3 metres of height
 function drawTrack(id, job, many) {
   const L = level(id), [ox, oy] = scene.at[LEVELS.indexOf(L)], V = p => P(p[0] + ox, p[1] + oy, p[2]), floor = p => P(p[0] + ox, p[1] + oy);
-  const near = cam.follow && id === S.watch, st = many && !near ? (scene.ids.length < 5 ? 2 : 4) * L.n / 512 : cam.dist > 700 ? L.n / 512 : 1; // many tracks at once, or a big one from far away: longer pieces, so it stays smooth
-  const all = RIBBON(id), R = st === 1 ? all : all.filter((_, k) => k % st === 0).map((r, k) => ({ ...r, hole:all.slice(k * st, k * st + st).some(x => x.hole), none:all.slice(k * st, k * st + st).some(x => x.none) })), M = R.length, C = CITY(id);
+  const all = RIBBON(id), join = 2 ** Math.max(0, Math.min(3, Math.floor(Math.log2(3 * cam.dist / F / L.step / 2)))), R = join === 1 ? all : all.filter((_, k) => k % join === 0).map((r, k) => { const part = all.slice(k * join, k * join + join); return { ...r, hole:part.some(x => x.hole), none:part.some(x => x.none), post:part.some(x => x.post) }; }), M = R.length, C = CITY(id); // from far away, pieces of road smaller than 3 points of the screen are joined: nobody can see it
   if (eye) { drawFromSeat(L, all, C, job, ox, oy); if (C) drawCity(C, job, ox, oy, many); drawStart(L, job, ox, oy); } else {
   if (L.solid3d) { g.globalAlpha = .55; for (let k = 0; k < M; k++) { const a = R[k], b = R[(k + 1) % M]; if (!a.hole) fill([floor(a.o), floor(b.o), floor(b.i), floor(a.i)], '#120c2c'); } g.globalAlpha = 1; } // shadow on the floor
-  const shown = Array.from({ length:Math.ceil(M / 16) }, (_, k) => { const p = L.pts[Math.min(L.n - 1, (k * 16 + 8) * 2 * st)]; return seen(p[0] + ox, p[1] + oy, p[2], 18 * st * L.step + L.base + 5); }); // 16 pieces at a time, skip what is off the screen
+  const shown = Array.from({ length:Math.ceil(M / 16) }, (_, k) => { const p = L.pts[Math.min(L.n - 1, (k * 16 + 8) * 2 * join)]; return seen(p[0] + ox, p[1] + oy, p[2], 18 * join * L.step + L.base + 5); }); // 16 pieces at a time, skip what is off the screen
   const v = R.map((a, k) => shown[k >> 4] || shown[((k + M - 1) % M) >> 4] ? { o:V(a.o), i:V(a.i), O:V(a.O), I:V(a.I) } : null), slopes = L.data.ground && SLOPES.map(() => []), steps = []; if (!L.solid3d) g.beginPath();
   for (let k = 0; k < M; k++) { if (!shown[k >> 4]) continue; const a = v[k], b = v[(k + 1) % M], r = R[k]; if (!a.o || !a.i || !b.o || !b.i || !a.O || !a.I || !b.O || !b.I) continue; const z = (a.o[2] + a.i[2] + b.o[2] + b.i[2]) / 4;
     if (r.none) continue; const xs = [a.o[0], a.i[0], b.o[0], b.i[0]], ys = [a.o[1], a.i[1], b.o[1], b.i[1]]; if (Math.max(...xs) < -40 || Math.min(...xs) > W + 40 || Math.max(...ys) < -40 || Math.min(...ys) > H + 40) continue; // off the screen
-    if (r.post) { const c = L.pts[k * st * 2], q = floor(c), p = V(c); job(z + 1, () => { g.globalAlpha = .6; line([p, q], '#3b2f86', Math.max(1, 260 / z)); g.globalAlpha = 1; }); }
-    if (r.hole) { job(z, () => { g.globalAlpha = .7; if (k % 2 || st > 1) { line([a.o, b.o], '#ff8214', 1.5); line([a.i, b.i], '#ff8214', 1.5); } g.globalAlpha = 1; }); continue; }
+    if (r.post) { const c = L.pts[k * join * 2], q = floor(c), p = V(c); job(z + 1, () => { g.globalAlpha = .6; line([p, q], '#3b2f86', Math.max(1, 260 / z)); g.globalAlpha = 1; }); }
+    if (r.hole) { job(z, () => { g.globalAlpha = .7; if (k % 2 || join > 1) { line([a.o, b.o], '#ff8214', 1.5); line([a.i, b.i], '#ff8214', 1.5); } g.globalAlpha = 1; }); continue; }
     const road = () => { const up = (b.o[0] - a.o[0]) * (a.i[1] - a.o[1]) - (b.o[1] - a.o[1]) * (a.i[0] - a.o[0]) < 0; const c = up ? '#170b52' : '#2a1580'; fill([a.o, b.o, b.i, a.i], c); line([a.o, b.o, b.i, a.i, a.o], c, 1); };
-    if (slopes) { slopes[Math.round(Math.max(-3, Math.min(3, L.T[k * st * 2][2] * 14))) + 3].push([a.o, b.o, b.i, a.i]); if (Math.floor(r.o[2] / 3) !== Math.floor(R[(k + 1) % M].o[2] / 3)) steps.push([b.o, b.i]); }
+    if (slopes) { slopes[Math.round(Math.max(-3, Math.min(3, L.T[k * join * 2][2] * 14))) + 3].push([a.o, b.o, b.i, a.i]); if (Math.floor(r.o[2] / 3) !== Math.floor(R[(k + 1) % M].o[2] / 3)) steps.push([b.o, b.i]); }
     else if (!L.solid3d) outline([a.o, b.o, b.i, a.i]); // a flat road is under everything else, painted in one go
     job(z, () => { if (L.solid3d) road(); const w = Math.max(1, Math.min(3, 330 / z)); for (const [e, E, c] of [['o', 'O', '#14d4ff'], ['i', 'I', '#ff14c9']]) { if (r.off && r.off[e]) continue; if (z > 900) { line([a[E], b[E]], c, 1.6); continue; } g.globalAlpha = .16; fill([a[e], b[e], b[E], a[E]], c); g.globalAlpha = .28; line([a[E], b[E]], c, w * 4); g.globalAlpha = 1; line([a[E], b[E]], c, w); } });
   }
@@ -326,7 +324,7 @@ function drawTrack(id, job, many) {
   else if (!L.solid3d) { g.fillStyle = g.strokeStyle = C ? '#1d0f5e' : '#2a1580'; g.lineWidth = 1; g.fill(); g.stroke(); }
   if (C) { drawGround(C, ox, oy, many); drawCity(C, job, ox, oy, many); } drawStart(L, job, ox, oy); }
   const hot = S.mode === 'drive' && next ? next.gate : -1;
-  GATE(id).forEach((q, k) => { if (k && many && !near && scene.ids.length > 4) return; const m = q.map(V); if (m.every(Boolean)) job((m[0][2] + m[3][2]) / 2 - 1.5, () => { if (k === hot && id === S.watch) glow(m, '#71c913', 2.5); else { g.globalAlpha = k ? .55 : 1; line(m, k ? '#7a66f0' : '#ffffff', k ? 1.4 : 2.5); g.globalAlpha = 1; } }); });
+  GATE(id).forEach((q, k) => { const m = q.map(V); if (m.every(Boolean)) job((m[0][2] + m[3][2]) / 2 - 1.5, () => { if (k === hot && id === S.watch) glow(m, '#71c913', 2.5); else { g.globalAlpha = k ? .55 : 1; line(m, k ? '#7a66f0' : '#ffffff', k ? 1.4 : 2.5); g.globalAlpha = 1; } }); });
   for (const o of ROCKS[id]) { const m = V(o.mid), a = o.base.map(V), b = o.top.map(V); if (m && a.every(Boolean) && b.every(Boolean)) job(m[2] - 2, () => { [0, 1, 2, 3].map(i => [i, (i + 1) % 4]).sort((x, y) => a[y[0]][2] + a[y[1]][2] - a[x[0]][2] - a[x[1]][2]).forEach(([i, j]) => { fill([a[i], a[j], b[j], b[i]], '#5c2a00'); line([a[i], a[j], b[j], b[i], a[i]], '#ff8214', 1.4); }); fill(b, '#ff8214'); }); }
 }
 
@@ -456,7 +454,7 @@ document.addEventListener('keyup', e => { if (keyState[e.key.toLowerCase()]) { d
 
 let last = performance.now(), hudAt = 0, lead = null; // lead = the car the camera follows
 function loop(t) {
-  pace(t - last); const dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; if (S.mode === 'race') S.raceT += dt; const list = carsNow(performance.now());
+  const dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; if (S.mode === 'race') S.raceT += dt; const list = carsNow(performance.now());
   sparks = sparks.filter(s => (s.t -= dt * 1.4) > 0); for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.h += s.vh * dt; s.vh -= 20 * dt; }
   lead = S.mode === 'race' ? list.reduce((a, b) => !a || b.prog > a.prog ? b : a, null) : list[0]; moveCamera(dt, lead); draw(list); if (t - hudAt > 120) { hudAt = t; hud(); drawNet(); checkMissions(); } requestAnimationFrame(loop);
 }
