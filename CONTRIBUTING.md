@@ -30,6 +30,7 @@ cervello nuovi: `node tools/catalog.mjs`. Senza Node, apri la pull request: i co
 | `prototype/index.html` | La pagina: pannelli, telecamera, disegno della strada e delle macchine |
 | `prototype/missions.js` | Le missioni: testi, pulsanti e quando sono fatte |
 | `prototype/starter.js` | Il codice da cui partono i giocatori, le versioni pronte, l'elenco delle domande |
+| `prototype/pen.js` | Disegna con la scheda grafica, con gli stessi comandi di un canvas |
 | `prototype/city.js` | Città e montagne |
 | `prototype/cockpit.js` | La vista in prima persona |
 | `prototype/catalog.js` | Piste e cervelli raccolti. Lo scrive `tools/catalog.mjs`: non si modifica a mano |
