@@ -57,10 +57,11 @@ sotto l'editor.
     node prototype/check.mjs google-chrome speed     # i pulsanti della velocità
     node prototype/check.mjs google-chrome missions  # le missioni
     node prototype/check.mjs google-chrome phone     # telefoni e tablet, con le dita
+    node prototype/check.mjs google-chrome draw      # ogni pista disegnata dalla scheda grafica
     node prototype/tournament-check.mjs              # due gare intere, con quattro browser
     node prototype/browsers.mjs firefox geckodriver  # una visita più corta con un altro browser
 
-Le quattro parti di `check.mjs` possono girare insieme. Le immagini finiscono in `prototype/shots/`.
+Le cinque parti di `check.mjs` possono girare insieme. Le immagini finiscono in `prototype/shots/`.
 
 ## Licenza
 

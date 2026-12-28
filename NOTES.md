@@ -46,12 +46,14 @@ Il codice di esempio è lento apposta. "Regolato" è la ricetta `good` in `proto
 ## Quanto è fluido
 
 Misurato sullo stesso portatile, in Chrome, su uno schermo 4K e senza togliere nessun dettaglio: tra 45 e 60 immagini al
-secondo su Ivrea, sulle montagne e con tutte e diciotto le piste insieme.
+secondo su Ivrea, sulle montagne e con tutte e diciotto le piste insieme. Quando il portatile è molto caldo (90 °C)
+rallenta: con tutte le piste insieme si scende tra 30 e 38.
 
 - La pagina non toglie mai dettagli per andare più veloce.
 - A disegnare è la scheda grafica: `pen.js` taglia tutto in triangoli e glieli dà in una volta sola. Un canvas normale
   prepara le forme una per una: la stessa Ivrea va a circa 10 immagini al secondo.
-- Senza scheda grafica, a 1440 × 900: circa 35 immagini al secondo sul Cerchio e 20 a Ivrea.
+- Senza scheda grafica si usa il canvas normale, perché imitare la scheda ruberebbe il processore
+  all'allenamento. A 1440 × 900: circa 35 immagini al secondo sul Cerchio e 20 a Ivrea.
 
 ## Da dove vengono le piste vere
 
