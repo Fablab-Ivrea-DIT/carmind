@@ -9,7 +9,12 @@ Le regole del gioco sono in [PROJECT.md](PROJECT.md). Qui c'è il perché di qua
 - **La macchina sente distanze, come con dei laser.** Un'immagine a colori chiederebbe una rete molto più grande, e
   imparare è la parte lenta.
 - **I punti possono avere qualsiasi grandezza:** il motore li riscala.
-- **Per una gara basta un file.** GitHub serve solo per far entrare un cervello o una pista nel gioco di tutti.
+- **Una gara vive nel browser di chi organizza.** Un server nostro sarebbe da pagare e da curare. Così basta il sito, e
+  il computer di chi organizza fa anche da arbitro.
+- **La rete sta in una pagina a parte**, `link.html`. La pagina del gioco esegue codice di altri, quindi il suo divieto di
+  usare la rete non ha eccezioni.
+- **Lo stesso allenamento per tutti usa gli stessi numeri a caso.** Così la fortuna non conta: due codici uguali danno
+  due cervelli uguali.
 
 ## Quanto ci mette a imparare
 

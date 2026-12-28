@@ -58,7 +58,7 @@ for (const f of files('brains', '.brain')) {
     const d = JSON.parse(readFileSync(`${root}brains/${f}`, 'utf8')), b = reader.fromBrain(JSON.stringify(d)); if (/[<>&"\n]/.test(b.name)) throw new Error('il nome non può contenere < > & "');
     const s = [b.brain.inputs, ...b.brain.layers, 3]; if (s.length > 6 || s.some(n => !Number.isInteger(n) || n < 1 || n > 64)) throw new Error('gli strati devono essere da 1 a 4, con 1-64 neuroni');
     if (!Array.isArray(d.network) || d.network.length !== s.length - 1 || d.network.some((w, l) => !Array.isArray(w) || w.length !== (s[l] + 1) * s[l + 1] || !w.every(Number.isFinite))) throw new Error('la rete non ha la grandezza giusta');
-    brains.push({ id: f.slice(0, -6), carmind: 'brain', format: 1, name: b.name, inputs: d.inputs, layers: d.layers, network: d.network, scale: d.scale, senses: d.senses });
+    brains.push({ id: f.slice(0, -6), carmind: 'brain', format: 1, name: b.name, inputs: d.inputs, layers: d.layers, about: d.about && b.about, code: b.code || undefined, network: d.network, scale: d.scale, senses: d.senses });
   } catch (e) { problems.push(`brains/${f}: ${e.message}`); }
 }
 

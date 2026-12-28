@@ -48,7 +48,7 @@ Ne spunti una o più e ti alleni lì. Puoi cambiarle quando vuoi, anche durante 
 va avanti. Le piste spuntate si vedono una accanto all'altra e le macchine si dividono, tutte dalla linea di partenza.
 Quella bianca passa alla pista dopo ogni volta che finisce un giro, e la telecamera che la segue va con lei. Ogni pista
 spuntata dice se il cervello riesce a finirla, le altre tengono l'ultimo risultato. "Azzera il cervello" dimentica tutto
-e tiene il codice.
+e tiene il codice. Chi vuole mettersi alla prova può darsi dei limiti: aggiornamenti, giri finiti, grandezza della rete.
 
 ## Che cosa lo rende spettacolare
 
@@ -58,7 +58,7 @@ e tiene il codice.
 - **Il cervello della macchina bianca disegnato dal vivo**, con i neuroni che si accendono mentre sterza, accanto a
   quello che la macchina "vede".
 - Velocità da 1x fino al massimo del portatile, disegnando sempre le macchine.
-- Modalità gara: i cervelli di tutti su una griglia, sul proiettore.
+- La pagina di chi organizza una gara: classifica dal vivo, telecamera che cambia da sola, finale e podio.
 
 ## Come è fatto
 
@@ -70,17 +70,24 @@ La lingua è l'italiano, sullo schermo e nei documenti. I nomi delle funzioni e 
 
 ## Condividere e gareggiare
 
-**I cervelli si condividono, il codice resta privato.** Due file diversi:
+All'inizio il menu ☰ propone un modello nuovo, uno dei tuoi, una gara a cui partecipare o una da organizzare. I modelli
+restano nel browser.
 
-- `nome.brain`, da regalare: la rete, più `map_inputs`, `drive` e `activation`, perché una rete non può guidare senza.
-  Queste tre sono mescolate, non cifrate: ferma chi sbircia, non chi è deciso. `reward`, `build_brain` e
-  `update_weight` non ci sono mai.
-- `nome.project.js`, da tenere: tutto il codice e il cervello, per continuare dopo o su un altro computer.
+**Il codice è tuo, e decidi tu se mostrarlo.** Ci sono tre modi di esportare:
 
-1. **Serata al fablab.** Ognuno si allena sul suo portatile ed esporta un cervello. Tutti i cervelli
-   finiscono nella pagina Gara di un solo computer, sul proiettore. Niente GitHub, account o server. Ogni macchina gira
-   nel suo Worker, quindi una rotta perde solo la sua gara. Le macchine sono fantasmi: non si toccano.
-2. **Con una pull request.** Si aggiunge lo stesso file `.brain` in [brains/](brains/README.md), e tutti possono
+- **Semplice** (`nome.brain`): la rete, quanto si è allenata e dove, più `map_inputs`, `drive` e `activation`, perché una
+  rete non può guidare senza. Queste tre sono mescolate, non cifrate: ferma chi sbircia, non chi è deciso. Le altre tre
+  non ci sono.
+- **Con il codice** (`nome.brain`): lo stesso, ma chi lo importa può leggere tutte le funzioni.
+- **Completo** (`nome.project.js`): tutto il codice e il cervello, per continuare dopo o su un altro computer.
+
+Si gareggia in tre modi:
+
+1. **Con un link.** Chi organizza sceglie limiti, tempo, piste e finale, gli altri entrano con un codice. La sua pagina è
+   fatta per il proiettore o per una diretta. [GARE.md](GARE.md) spiega tutto.
+2. **Con i file.** Ognuno esporta un cervello, e tutti finiscono nella pagina Gara di un solo computer. Non serve la rete.
+   Ogni macchina gira nel suo Worker, quindi una rotta perde solo la sua gara. Le macchine sono fantasmi: non si toccano.
+3. **Con una pull request.** Si aggiunge lo stesso file `.brain` in [brains/](brains/README.md), e tutti possono
    sfidarlo dalla pagina Gara. GitHub Actions lo fa guidare su ogni pista e scrive i tempi. Lì non ci si allena mai. Il
    file contiene codice che chi controlla non può leggere a colpo d'occhio, quindi l'arbitro ha un token di sola
    lettura, nessun segreto e un limite di tempo.
@@ -90,11 +97,11 @@ la guarda, ognuno nel suo Worker.
 
 ## Che cosa manca
 
-1. Provarlo su un portatile del fablab, con qualcuno che non l'ha mai visto.
+1. Provarlo su un portatile del fablab, con qualcuno che non l'ha mai visto, e fare una gara con tante persone vere.
 2. Un editor di piste.
 
 Se vuoi pensarci tu: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Che cosa non facciamo
 
-Account, server, partite online, fisica realistica, scontri tra macchine.
+Account, un server nostro, fisica realistica, scontri tra macchine.

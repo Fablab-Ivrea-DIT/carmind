@@ -33,9 +33,13 @@ cervello nuovi: `node tools/catalog.mjs`. Senza Node, apri la pull request: i co
 | `prototype/pen.js` | Disegna con la scheda grafica, con gli stessi comandi di un canvas |
 | `prototype/city.js` | Città e montagne |
 | `prototype/cockpit.js` | La vista in prima persona |
+| `prototype/start.js` | Il menu ☰ e i modelli salvati nel browser |
+| `prototype/tournament.js` | Le [gare](GARE.md): limiti, regole e pagina di chi partecipa |
+| `prototype/show.js` | La pagina di chi organizza e di chi guarda |
+| `prototype/link.html` | L'unica parte che usa la rete: collega i browser di una gara e non esegue mai codice dei giocatori |
 | `prototype/catalog.js` | Piste e cervelli raccolti. Lo scrive `tools/catalog.mjs`: non si modifica a mano |
 | `prototype/*check.mjs`, `browsers.mjs` | I controlli |
-| `tools/` | `catalog.mjs` controlla piste e cervelli, `referee.mjs` fa guidare i cervelli |
+| `tools/` | `catalog.mjs` controlla piste e cervelli, `referee.mjs` fa guidare i cervelli, `relay.mjs` è una casella postale per le gare |
 | `tools/tracks/` | I programmi che creano le piste dai luoghi veri |
 
 La pagina manda al motore il codice del giocatore, e riceve di continuo la posizione delle macchine.
