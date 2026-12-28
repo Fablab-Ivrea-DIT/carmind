@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [play, speed, missions, phone]
+        parte: [play, speed, missions, phone, draw]
     steps:
       - uses: actions/checkout@v4
         with:

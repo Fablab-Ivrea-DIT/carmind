@@ -1,9 +1,9 @@
 // The pen: draws with the graphics card, using the same words as an ordinary canvas (beginPath, lineTo, fill, fillText...).
 // A canvas prepares every shape on its own, and a town has thousands. The pen cuts them all into triangles, in the order they are
 // drawn, and hands them over in one go when the picture is finished: show(). It only knows the words this game uses.
-// A browser that can't do this gets an ordinary canvas, which draws the same picture, more slowly.
+// A computer without a graphics card gets an ordinary canvas, which draws the same picture: there it is faster than imitating the card.
 function pen(canvas) {
-  const gl = canvas.getContext('webgl2', { alpha:false, antialias:true });
+  const gl = canvas.getContext('webgl2', { alpha:false, antialias:true, failIfMajorPerformanceCaveat:true });
   if (!gl) return Object.assign(canvas.getContext('2d'), { show() {} });
 
   // ---------- the card's side: one little program, one picture with all the words written so far

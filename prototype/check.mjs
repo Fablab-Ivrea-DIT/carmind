@@ -1,6 +1,6 @@
 // Uses the page like a player would, in headless Chrome and saves a screenshot per step.
-// usage: node prototype/check.mjs [chrome command] [play | speed | missions | phone]     needs Node 22+ and Chrome
-// speed = the speed buttons, missions = the guided path, phone = small screens and fingers, play = everything else.
+// usage: node prototype/check.mjs [chrome command] [play | speed | missions | phone | draw]     needs Node 22+ and Chrome
+// speed = the speed buttons, draw = every track drawn by the graphics card, missions = the guided path, phone = small screens and fingers, play = everything else.
 // Run the parts at the same time to finish sooner.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -63,6 +63,15 @@ try {
     await phone(390, 780); await wait(300); await tap('[data-page=race]'); await tap('[data-do=board]'); await until('the leaderboard has every shared brain', `!S.busy && S.board && S.board.length === CATALOG.brains.length + 1 && S.board.every(r => !r.fault && Object.keys(r.times).length === LEVELS.length)`, 40000); await js(`document.querySelector('#board').scrollIntoView()`); await wait(200); await shot('phone-board');
     ok('and the fastest is first', await js(`(() => { const t = [...document.querySelectorAll('#board tr')].slice(1).map(r => parseFloat(r.children[2].textContent)).filter(Boolean); return t.length > 0 && t.every((v, k) => !k || v >= t[k - 1]); })()`));
     ok('no page errors', errors.length === 0, errors.join('\n')); ws.close(); process.exitCode = failed ? 1 : 0; throw 'done';
+  }
+  if (process.argv.includes('draw')) { // the pen (pen.js) must draw what an ordinary canvas draws: the same moment on both, compared point by point
+    // without a graphics card the page would not use the pen, but here it is the pen we want to see
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const old = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, o) { return old.call(this, kind, o && { ...o, failIfMajorPerformanceCaveat:false }); }; }` }); await send('Page.reload'); await wait(1500); ok('the pen is used', await js('!!cv.getContext("webgl2")')); await click('#go'); await until('there are cars to draw', `S.mode === 'train' && !!next`, 8000);
+    const same = () => js(`(() => { const look = c => { const x = document.createElement('canvas').getContext('2d'); x.canvas.width = 720; x.canvas.height = 450; x.drawImage(c, 0, 0, 720, 450); return x.getImageData(0, 0, 720, 450).data; }, list = carsNow(performance.now()); draw(list); const A = look(cv), c = document.createElement('canvas'), o = c.getContext('2d'), kept = { ...g }; c.width = cv.width; c.height = cv.height; o.scale(cv.width / W, cv.width / W); o.lineJoin = 'round';
+      for (const k in kept) if (typeof kept[k] === 'function') g[k] = k === 'show' ? () => {} : k === 'arc' ? (x, y, r) => o.arc(x, y, r, 0, 7) : (...a) => o[k](...a); else Object.defineProperty(g, k, { configurable:true, enumerable:true, get:() => o[k], set:v => { o[k] = v; } });
+      draw(list); for (const k in kept) Object.defineProperty(g, k, { configurable:true, enumerable:true, writable:true, value:kept[k] }); const B = look(c); let far = 0; for (let k = 0; k < A.length; k += 4) if (Math.max(...[0, 1, 2].map(j => Math.abs(A[k + j] - B[k + j]))) > 40) far++; return +(far / A.length * 400).toFixed(2); })()`);
+    for (const id of await js('LEVELS.map(l => l.id)')) { await js(`setTracks(['${id}'])`); await wait(400); await shot('track-' + id); const off = await same(); ok(`${id}: the pen draws the same picture as a canvas`, off < 1, `${off}% of the points differ`); }
+    ok('and every point of the screen is used', await js('cv.width === innerWidth * Math.min(2, devicePixelRatio)')); ok('no page errors', errors.length === 0, errors.join('\n')); ws.close(); process.exitCode = failed ? 1 : 0; throw 'done';
   }
   await press('#go'); await until('training starts with a real click', `S.mode === 'train' && !!next`, 4000);
   if (!process.argv.includes('play') && !process.argv.includes('missions')) {
@@ -130,12 +139,6 @@ try {
   ok('a wrong file is refused with a reason', await js('S.racers.length === 2 && /bad.js: Questo non è/.test(S.fileError)')); await js(`S.raceOn = 'curvy'; race()`);
   await until('a race starts even if one car hangs', `S.mode === 'race' && S.results.length === 3`, 15000); ok('two cars finish, the hanging one is out', await js('S.results.filter(r => r.time).length === 2 && S.results[2].fault === "ci ha messo troppo"'), JSON.stringify(await js('S.results.map(r => [r.name, r.time, r.gates, r.crashed, r.fault])')));
   await wait(6000); await shot('9-race');
-  // The pen (pen.js) must draw what an ordinary canvas draws: the same moment on both, compared point by point
-  ok('the graphics card draws', await js('!!cv.getContext("webgl2")')); const same = () => js(`(() => { const look = c => { const x = document.createElement('canvas').getContext('2d'); x.canvas.width = 720; x.canvas.height = 450; x.drawImage(c, 0, 0, 720, 450); return x.getImageData(0, 0, 720, 450).data; }, list = carsNow(performance.now()); draw(list); const A = look(cv), c = document.createElement('canvas'), o = c.getContext('2d'), kept = { ...g }; c.width = cv.width; c.height = cv.height; o.scale(cv.width / W, cv.width / W); o.lineJoin = 'round';
-    for (const k in kept) if (typeof kept[k] === 'function') g[k] = k === 'show' ? () => {} : k === 'arc' ? (x, y, r) => o.arc(x, y, r, 0, 7) : (...a) => o[k](...a); else Object.defineProperty(g, k, { configurable:true, enumerable:true, get:() => o[k], set:v => { o[k] = v; } });
-    draw(list); for (const k in kept) Object.defineProperty(g, k, { configurable:true, enumerable:true, writable:true, value:kept[k] }); const B = look(c); let far = 0; for (let k = 0; k < A.length; k += 4) if (Math.max(...[0, 1, 2].map(j => Math.abs(A[k + j] - B[k + j]))) > 40) far++; return +(far / A.length * 400).toFixed(2); })()`);
-  for (const id of ['interlagos', 'hills', 'slalom', 'gap', 'leap', 'loop', 'chaos', 'canyon', 'vesuvio', 'streif', 'ivrea', 'ivrea-officine']) { await js(`setTracks(['${id}'])`); await wait(150); await shot('track-' + id); const off = await same(); ok(`${id}: the pen draws the same picture as a canvas`, off < 1, `${off}% of the points differ`); }
-  ok('and every point of the screen is used', await js('cv.width === innerWidth * Math.min(2, devicePixelRatio)'));
   await js(`setTracks(['ivrea-officine']); S.guests = CATALOG.brains.map(b => b.id); S.raceOn = 'ivrea-officine'; race()`); await until('a whole town can be raced, also against the shared brains', `S.mode === 'race' && S.results.length === 3 + CATALOG.brains.length`, 15000); const town = await js('S.results.map(r => [r.name, r.gates, r.fault])'); ok('and only the hanging car is out of time', town.filter(r => r[2]).length === 1, JSON.stringify(town)); await wait(800); await shot('14-town'); await js(`S.guests = []; S.raceOn = 'curvy'; setTracks(['curvy'])`);
   await click('[data-do=export]'); await until('exporting a brain works', `/salvato turbo-lince.brain/.test(S.shared || '')`, 12000);
   await js(`document.querySelector('#me').click()`); await js('race()'); await until('a projector can race without its own car', `S.results && S.results.length === 2`, 15000);
