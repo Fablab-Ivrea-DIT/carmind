@@ -52,7 +52,7 @@ e tiene il codice. Chi vuole mettersi alla prova può darsi dei limiti: aggiorna
 
 ## Che cosa lo rende spettacolare
 
-- Aspetto al neon in 3D, con bagliori e scie.
+- Aspetto al neon in 3D, con bagliori e scie. Luce e ombre dicono quanto è alta una macchina.
 - 64 macchine insieme; gli incidenti esplodono in scintille; quella bianca è in evidenza.
 - Tre telecamere: dall'alto, dietro alla macchina bianca, e in prima persona.
 - **Il cervello della macchina bianca disegnato dal vivo**, con i neuroni che si accendono mentre sterza, accanto a
