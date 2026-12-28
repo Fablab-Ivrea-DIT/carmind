@@ -14,7 +14,8 @@ function useModel(files, b) { // everything starts again with this code and this
 }
 const settle = (id, name) => { S.model = id; S.nick = name; store.set('model', id); store.set('nick', name); };
 function pickModel(id) { const m = mainStore.get('model.' + id); if (!m) return; if (player()) { useModel(m.files, m.brain); T.want = true; S.page = 'tournament'; } else { if (!stash()) return drawMenu(); settle(id, m.name); useModel(m.files, m.brain); S.page = 'code'; } closeMenu(); }
-function freshModel() { if (!stash()) return drawMenu(); settle(newCode(6), newName()); useModel({}, null); S.page = S.done.length > 3 ? 'code' : 'missions'; closeMenu(); }
+const freeName = () => { const used = [S.nick, ...(mainStore.get('models') || []).map(m => m.name)]; let name = newName(); for (let k = 0; k < 200 && used.includes(name); k++) name = newName(); return name; }; // two models with the same name are easy to mix up
+function freshModel() { if (!stash()) return drawMenu(); settle(newCode(6), freeName()); useModel({}, null); S.page = S.done.length > 3 ? 'code' : 'missions'; closeMenu(); }
 function dropModel(id) { mainStore.del('model.' + id); mainStore.set('models', (mainStore.get('models') || []).filter(m => m.id !== id)); drawMenu(); }
 async function openProject(f) { // the complete file: code and brain, ready to go on
   try { if (f.size > 5e6) throw new Error('questo file è troppo grande'); const r = core.fromFile(await f.text()); if (!player()) { if (!stash()) return drawMenu(); settle(newCode(6), r.name); } else T.want = true; useModel(r.files, r.brain); S.page = player() ? 'tournament' : 'code'; closeMenu(); }

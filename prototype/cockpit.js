@@ -31,8 +31,8 @@ function drawFromSeat(L, ribbon, C, job, ox, oy) {
       job(far, () => { g.globalAlpha = .16; fill(f, c); if (s) { g.globalAlpha = .28; line(s, c, w * 4); g.globalAlpha = 1; line(s, c, w); } g.globalAlpha = 1; }); }
   }
 }
-function drawWalls(b, walls, [wall, , edge], job, ox, oy) { // the walls of a building near the road, cut where they pass beside us
-  for (const [p, q, from] of walls) {
+function drawWalls(b, walls, edge, job, ox, oy) { // the walls of a building near the road, cut where they pass beside us
+  for (const [p, q, from, wall] of walls) {
     const at = (v, h) => [v[0], v[1], h], up = (v, k) => at(v, v[2] + (b.top - v[2]) * k), f = polygon([at(p, p[2] + from), at(q, q[2] + from), at(q, b.top), at(p, b.top)], 0, ox, oy); if (f.length < 3) continue;
     const z = depth([p, q], ox, oy), top = cut(at(p, b.top), at(q, b.top), ox, oy), gate = from && cut(at(p, p[2] + from), at(q, q[2] + from), ox, oy);
     job(z, () => { fill(f, wall); if (b.windows && b.floors) { g.beginPath(); for (let k = 0; k < b.floors; k++) if ((k + .3) / b.floors * b.h > from) outline(polygon([up(p, (k + .3) / b.floors), up(q, (k + .3) / b.floors), up(q, (k + .85) / b.floors), up(p, (k + .85) / b.floors)], 0, ox, oy)); g.globalAlpha = .75; g.fillStyle = b.windows; g.fill(); g.globalAlpha = 1; } if (top) line(top, edge, 1.4); if (gate) line(gate, '#ffd166', 3); });

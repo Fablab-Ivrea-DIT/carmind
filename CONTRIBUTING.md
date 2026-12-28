@@ -9,7 +9,7 @@ Puoi aggiungere quasi tutto con un file solo. Scegli da dove partire:
 | Una missione | [`prototype/missions.js`](prototype/missions.js) | Poco |
 | Una versione pronta di una funzione | `READY` in [`prototype/starter.js`](prototype/starter.js) | Un po' |
 | Una domanda da fare alla macchina | `engine.js` e `starter.js` | Sì |
-| Un modo nuovo di disegnare | `index.html`, `city.js` o `cockpit.js` | Sì |
+| Un modo nuovo di disegnare | `index.html`, `city.js`, `light.js` o `cockpit.js` | Sì |
 
 Hai trovato un errore o hai un'idea? [Apri una issue](https://github.com/Fablab-Ivrea-DIT/carmind/issues/new/choose).
 
@@ -32,6 +32,7 @@ cervello nuovi: `node tools/catalog.mjs`. Senza Node, apri la pull request: i co
 | `prototype/starter.js` | Il codice da cui partono i giocatori, le versioni pronte, l'elenco delle domande |
 | `prototype/pen.js` | Disegna con la scheda grafica, con gli stessi comandi di un canvas |
 | `prototype/city.js` | Città e montagne |
+| `prototype/light.js` | La luce, e le ombre delle macchine |
 | `prototype/cockpit.js` | La vista in prima persona |
 | `prototype/start.js` | Il menu ☰ e i modelli salvati nel browser |
 | `prototype/tournament.js` | Le [gare](GARE.md): limiti, regole e pagina di chi partecipa |
