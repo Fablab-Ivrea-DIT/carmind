@@ -138,13 +138,14 @@ const training = () => S.tracks.length ? S.tracks : [S.watch]; // nothing ticked
 
 // ---------- the Worker: player code runs there, so an endless loop can never freeze the page
 function workerMain() {
-  const E = CarMind(TRACKS); let mode = 'idle', speed = 1, last = 0, turn = 0, want = 0, learning = false, keys = [0, 0, 0], timer = 0, sent = 0, beat = 0, graded = 0;
+  const E = CarMind(TRACKS); let mode = 'idle', speed = 1, last = 0, turn = 0, want = 0, learning = false, keys = [0, 0, 0], timer = 0, sent = 0, beat = 0, graded = 0, fair = false;
+  const saved = () => say('saved', { brain:E.save(), grades:fair ? null : E.grades() }); // grades come every two seconds and use up some luck: in a fair training a slow computer would learn something else
   const say = (t, o) => postMessage({ t, ...o }), fail = e => { mode = 'idle'; say('error', { file:e.file || '', line:e.line || 0, message:e.message }); };
   function loop() {
     timer = 0; if (mode !== 'train' && mode !== 'drive') return; const now = performance.now(); let moved = false, hand = null; if (mode === 'train') E.spend(Math.min(1, (now - turn) / 1000)); turn = now;
     try {
-      if (mode === 'train' && E.over()) { mode = 'idle'; say('saved', { brain:E.save(), grades:E.grades() }); return say('limit', { info:E.info() }); }
-      if (mode === 'train' && learning) { if (E.learn()) { learning = false; if (performance.now() - graded > 2000) { say('saved', { brain:E.save(), grades:E.grades() }); graded = performance.now(); } } last = performance.now(); if (last - beat > 100) { beat = last; say('beat', { thinking:learning, info:E.info() }); } }
+      if (mode === 'train' && E.over()) { mode = 'idle'; saved(); return say('limit', { info:E.info() }); }
+      if (mode === 'train' && learning) { if (E.learn()) { learning = false; if (performance.now() - graded > 2000) { saved(); graded = performance.now(); } } last = performance.now(); if (last - beat > 100) { beat = last; say('beat', { thinking:learning, info:E.info() }); } }
       else { want = Math.min(want + (now - last) / 50 * (mode === 'drive' ? 1 : speed), mode === 'drive' ? 4 : speed > 100 ? 1e9 : speed * 5); last = now;
         while (want >= 1 && performance.now() - now < 10 && !(mode === 'train' && E.over())) { want--; moved = true; if (mode === 'drive') hand = E.handStep(...keys); else if (E.step()) { learning = true; want = 0; break; } } }
       if (moved) { say('frame', { ...E.frame(mode === 'drive'), hand, thinking:learning, info:now - sent > 200 && E.hasBrain() ? (sent = now, E.info()) : null }); } else if (now - beat > 100) { beat = now; say('beat', {}); }
@@ -153,7 +154,7 @@ function workerMain() {
   }
   const start = m => { mode = m; last = turn = performance.now(); want = 0; if (!timer) timer = setTimeout(loop, 0); };
   onmessage = ({ data:d }) => { try {
-    if (d.seed) { let a = d.seed; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; } // the same luck for everybody
+    if (d.seed) { fair = true; let a = d.seed; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; } // the same luck for everybody
     if (d.limits) E.setLimits(d.limits);
     if (d.t === 'load') { const same = E.compile(d.files); E.setLevels(d.train); learning = false; let kept = same && E.hasBrain() && !d.fresh; if (!kept) { if (d.brain && !d.fresh) { try { E.restore(d.brain); kept = true; } catch { E.newBrain(); } } else E.newBrain(); } say('loaded', { kept, info:E.info(), grades:E.info().updates ? E.grades() : null }); }
     if (d.t === 'levels') { E.setLevels(d.train); learning = false; }
