@@ -4,7 +4,7 @@ Ogni file `.brain` in questa cartella compare nella pagina **Gara**, e chiunque 
 
 ## Aggiungere il tuo
 
-1. Nel gioco, apri **Gara**, scrivi il tuo soprannome e premi **Esporta**. Ti arriva un file, per esempio `turbo-lince.brain`.
+1. Nel gioco, apri **Gara**, scrivi il tuo soprannome e premi **Esporta** accanto a **Semplice**, o a **Con il codice** se vuoi che tutti lo leggano. Ti arriva un file, per esempio `turbo-lince.brain`.
 2. Qui su GitHub premi **Add file → Upload files** e trascina il file. Usa solo lettere minuscole, numeri e trattini nel nome.
 3. Scegli **Create a new branch** e apri la pull request. Basta il file: non devi cambiare nient'altro.
 
@@ -19,8 +19,9 @@ Vuoi aggiornarlo? Carica un file nuovo con lo stesso nome.
 
 ## Che cosa vedono gli altri
 
-Il file contiene la rete e una copia mescolata di `map_inputs`, `drive` e `activation`, perché senza non può guidare.
-Mescolata non vuol dire segreta: chi è deciso la può leggere. I tuoi punti e il tuo modo di imparare non ci sono mai.
+Il pulsante **Dettagli** mostra la rete, quanto si è allenata e dove. Se hai scelto **Con il codice**, anche le tue sei
+funzioni. Con **Semplice** il file contiene solo una copia mescolata di `map_inputs`, `drive` e `activation`, perché senza
+non può guidare. Mescolata non vuol dire segreta: chi è deciso la può leggere.
 Usa un soprannome, non il tuo nome vero.
 
 ## Per chi accetta le pull request

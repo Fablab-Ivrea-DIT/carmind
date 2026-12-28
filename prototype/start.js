@@ -1,0 +1,63 @@
+// The first screen: a new model, one of yours, somebody's tournament, or a tournament of your own. And the models kept in this browser.
+const MENU = { on:false, at:'home', note:'', plan:null, sure:'' };
+const NAMES = [['turbo', 'super', 'mini', 'neon', 'lampo', 'razzo', 'furia', 'zen'], ['lince', 'talpa', 'gufo', 'gazza', 'volpe', 'marmotta', 'lepre', 'tasso']], some = a => a[Math.floor(Math.random() * a.length)], newName = () => NAMES.map(some).join('-'), newCode = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+
+// ---------- models. The open one lives under "files" and "brain", as always; the others wait in the list
+const touched = () => brain && brain.updates > 0 || FILES.some(f => S.files[f] !== STARTER[f]);
+function put(id, name, files, b) { // into the list of this browser, also from inside a tournament
+  if (!mainStore.set('model.' + id, { name, files, brain:b })) return false; const list = (mainStore.get('models') || []).filter(m => m.id !== id); list.unshift({ id, name, updates:b ? b.updates : 0, seconds:b ? b.seconds || 0 : 0, layers:b ? b.layers : null, at:Date.now() }); return mainStore.set('models', list);
+}
+const FULL = 'Questo browser non ha più posto: scarica i modelli che vuoi tenere, poi eliminane qualcuno.';
+function stash() { if (!touched()) return true; if (put(S.model, S.nick, S.files, brain)) return true; MENU.note = FULL; return false; }
+function useModel(files, b) { // everything starts again with this code and this brain
+  S.files = { ...STARTER, ...files }; brain = b && Array.isArray(b.layers) ? { ...b, updates:+b.updates || 0, seconds:+b.seconds || 0, layers:b.layers.map(Number) } : null; S.live = S.info = S.error = S.results = S.board = null; S.shared = S.fileError = ''; dirty = false; store.set('files', S.files); store.set('brain', brain); store.set('live', S.files); noGrades(); worker.terminate(); boot(); S.mode = 'idle'; run(null);
+}
+const settle = (id, name) => { S.model = id; S.nick = name; store.set('model', id); store.set('nick', name); };
+function pickModel(id) { const m = mainStore.get('model.' + id); if (!m) return; if (player()) { useModel(m.files, m.brain); T.want = true; S.page = 'tournament'; } else { if (!stash()) return drawMenu(); settle(id, m.name); useModel(m.files, m.brain); S.page = 'code'; } closeMenu(); }
+function freshModel() { if (!stash()) return drawMenu(); settle(newCode(6), newName()); useModel({}, null); S.page = S.done.length > 3 ? 'code' : 'missions'; closeMenu(); }
+function dropModel(id) { mainStore.del('model.' + id); mainStore.set('models', (mainStore.get('models') || []).filter(m => m.id !== id)); drawMenu(); }
+async function openProject(f) { // the complete file: code and brain, ready to go on
+  try { if (f.size > 5e6) throw new Error('questo file è troppo grande'); const r = core.fromFile(await f.text()); if (!player()) { if (!stash()) return drawMenu(); settle(newCode(6), r.name); } else T.want = true; useModel(r.files, r.brain); S.page = player() ? 'tournament' : 'code'; closeMenu(); }
+  catch (e) { MENU.note = `${f.name}: ${e.message}`; openMenu('open'); }
+}
+const remember = (word, title) => { const was = (mainStore.get('tournaments') || []).filter(t => t.code !== WHERE.code || t.word !== word); mainStore.set('tournaments', [{ word, code:WHERE.code, at:WHERE.at, title }, ...was].slice(0, 8)); };
+
+// ---------- the screens
+const MINUTES = [[10, '10 minuti'], [20, '20 minuti'], [45, '45 minuti'], [90, 'Un\'ora e mezza'], [1440, '24 ore'], [4320, '3 giorni']];
+const choice = (key, val, opts) => `<div class="pick">${opts.map(([v, t, more]) => `<label><input type="radio" name="plan-${key}" data-plan="${key}" value="${v}" ${String(val) === String(v) ? 'checked' : ''}><span><b>${t}</b>${more ? `<small>${more}</small>` : ''}</span></label>`).join('')}</div>`;
+const SCREENS = {
+  home() { if (player()) return `<h1>Sei in gara</h1><p>Quello che hai fatto resta salvato in questo browser: puoi uscire e rientrare finché la gara è aperta.</p><div class="big"><button class="yes" data-menu="on"><b>Torna alla gara</b></button><button data-menu="leave"><b>Vai alla prima pagina</b><small>Con i tuoi modelli</small></button></div>`; const games = mainStore.get('tournaments') || [];
+    return `<h1>CarMind</h1><p>Scrivi il cervello di una macchina, guardala imparare, sfida gli altri.</p><div class="big">${touched() ? `<button class="yes" data-menu="on"><b>Continua</b><small>${esc(S.nick)}${brain ? `, ${updatesWords(brain.updates)}` : ''}</small></button>` : ''}
+      <button class="${touched() ? '' : 'yes'}" data-menu="fresh"><b>Nuovo modello</b><small>Parti da un cervello vuoto</small></button><button data-menu="open"><b>Apri un modello</b><small>I tuoi, o un file</small></button><button data-menu="join"><b>Partecipa a una gara</b><small>Ti serve il codice</small></button><button data-menu="host"><b>Organizza una gara</b><small>Decidi tu le regole</small></button></div>
+      ${games.length ? `<h2>Le tue gare</h2>${games.map(t => `<div class="row"><span class="grow">${esc(t.title)}<small>${t.word === 'regia' ? 'La organizzi tu' : 'Partecipi'}, codice ${showCode4(esc(t.code))}</small></span><button data-game="${t.word}=${esc(t.code)}${esc(t.at || '')}">Riapri</button></div>`).join('')}` : ''}`; },
+  open() { const list = mainStore.get('models') || [];
+    return `<h1>Apri un modello</h1>${list.length ? list.filter(m => player() || m.id !== S.model).map(m => `<div class="row"><span class="grow"><b>${esc(m.name)}</b><small>${m.updates ? `${updatesWords(m.updates)} in ${spent(m.seconds)}, ${m.layers.join(' → ')} neuroni` : 'mai allenato'}</small></span><button data-model="${m.id}">Apri</button>${player() ? '' : `<button data-trash="${m.id}">${MENU.sure === m.id ? 'Davvero?' : 'Elimina'}</button>`}</div>`).join('') : ''}<p>${list.length ? '' : 'Qui trovi i modelli che hai già fatto in questo browser. '}Hai un progetto salvato? <label class="file">Apri un file<input type="file" id="open" accept=".js"></label></p>`; },
+  join:() => `<h1>Partecipa a una gara</h1><p>Il codice te lo dà chi organizza. Se hai un link, aprilo e basta.</p><form id="joining"><input id="code" class="code" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-1234" aria-label="Codice della gara"><button class="yes">Entra</button></form><p>Il modello che hai aperto adesso resta qui: in gara trovi una pagina tutta sua.</p>`,
+  host() { const p = MENU.plan, tr = p.tracks;
+    return `<h1>Organizza una gara</h1><p>La gara vive in questa pagina: lasciala aperta, magari sul proiettore. Mostra dal vivo come se la cavano tutti.</p>
+      <h2>Come si chiama</h2><input data-plan="title" value="${esc(p.title)}" maxlength="40" style="width:100%" aria-label="Nome della gara">
+      <h2>Quanto dura</h2><select data-plan="minutes" aria-label="Durata">${MINUTES.map(([v, t]) => `<option value="${v}" ${+p.minutes === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <h2>Limiti</h2><p>Lascia vuoto quello che non vuoi limitare.</p>${limitFields('plan', p.limits)}
+      <h2>Dove ci si allena</h2><div class="ticks">${LEVELS.map(l => `<label><input type="checkbox" data-plantrack="${l.id}" ${tr.includes(l.id) ? 'checked' : ''}> ${l.name}</label>`).join('')}</div>
+      <h2>La finale</h2><select data-plan="final" aria-label="Pista della finale">${LEVELS.map(l => `<option value="${l.id}" ${l.id === p.final ? 'selected' : ''}>${l.name}</option>`).join('')}</select><label class="tick"><input type="checkbox" data-plan="secret" ${p.secret ? 'checked' : ''}> Segreta fino all'ultimo: chi gioca non sa su che pista correrà</label>
+      <h2>Chi vince</h2>${choice('method', p.method, [['own', 'Il cervello allenato meglio', 'Corrono i cervelli così come li hanno allenati i giocatori'], ['same', 'Il codice migliore', 'Alla fine ogni cervello riparte da zero e si allena su questo computer, allo stesso modo per tutti']])}${p.method === 'same' ? `<label class="tick">Aggiornamenti dell'allenamento finale <input type="number" min="1" max="5000" data-plan="repeat" value="${p.repeat}" style="width:90px"></label>` : ''}
+      <h2>Da dove si parte</h2>${choice('enter', p.enter, [['new', 'Da zero', 'Ognuno crea il suo cervello durante la gara'], ['any', 'Anche da un modello già fatto', 'Per sfidarsi con quello che si ha']])}
+      <p style="margin-top:16px"><button class="yes wide" data-menu="create" ${tr.length ? '' : 'disabled'}>${tr.length ? 'Crea la gara' : 'Spunta almeno una pista'}</button></p>`; },
+};
+function drawMenu() { const b = $('#menu'); b.hidden = !MENU.on; if (!MENU.on) return; const old = $('#menu .sheet'), top = old && b.dataset.at === MENU.at ? old.scrollTop : 0; b.dataset.at = MENU.at; b.innerHTML = `<div class="sheet"><div class="close">${MENU.at !== 'home' && !player() ? '<button data-menu="home">‹ Indietro</button>' : '<span></span>'}${player() || touched() || S.page !== 'missions' || MENU.at !== 'home' ? '<button data-menu="on" aria-label="Chiudi">×</button>' : ''}</div>${MENU.note ? `<p class="warn" role="alert">${esc(MENU.note)}</p>` : ''}${SCREENS[MENU.at]()}</div>`; $('#menu .sheet').scrollTop = top; }
+function goHome() { try { sessionStorage.removeItem('carmind.started'); } catch {} location.hash = ''; } // out of a tournament, to the first screen
+function openMenu(at = 'home') { if (at === 'host') MENU.plan = MENU.plan || cleanRules(mainStore.get('plan') || { title:'Gara del Fablab', minutes:45, limits:{ updates:500, layers:2, neurons:16 }, tracks:['circle', 'curvy', 'clover', 'hourglass'], final:'monza' }); if (at !== MENU.at) MENU.sure = ''; MENU.at = at; MENU.on = true; drawMenu(); }
+function closeMenu() { MENU.on = false; MENU.note = ''; drawMenu(); try { sessionStorage.setItem('carmind.started', 1); } catch {} render(); }
+function createGame() { const r = cleanRules(MENU.plan), code = newCode(8); mainStore.set('plan', r); storeIn(place(code)).set('gara', { rules:r, phase:'wait', end:0, players:[], seal:newCode(24) }); location.hash = `regia=${code}`; }
+
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.menu) { MENU.note = ''; if (d.menu === 'on') closeMenu(); else if (d.menu === 'fresh') freshModel(); else if (d.menu === 'create') createGame(); else if (d.menu === 'leave') goHome(); else openMenu(d.menu); }
+  if (d.model) pickModel(d.model); if (d.trash) { if (MENU.sure === d.trash) dropModel(d.trash); else { MENU.sure = d.trash; drawMenu(); } } if (d.game) location.hash = d.game; });
+document.addEventListener('change', e => { const d = e.target.dataset, p = MENU.plan; if (e.target.id === 'open' && e.target.files[0]) openProject(e.target.files[0]); if (!p || !MENU.on) return;
+  if (d.plan) { p[d.plan] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (e.target.type === 'radio') drawMenu(); } if (d.plantrack) { p.tracks = inOrder(e.target.checked ? [...p.tracks, d.plantrack] : p.tracks.filter(id => id !== d.plantrack)); drawMenu(); } if (d.limit && d.limit.startsWith('plan.')) p.limits = cleanLimits({ ...p.limits, [d.limit.slice(5)]:+e.target.value }); });
+document.addEventListener('submit', e => { if (e.target.id !== 'joining') return; e.preventDefault(); const typed = $('#code').value.trim(), m = /(?:gara=)?([\w-]{4,24})(@[\w.:-]+)?$/.exec(typed); if (m) location.hash = `gara=${m[1].toUpperCase().replace(/[^A-Z0-9]/g, '')}${m[2] || ''}`; });
+
+// ---------- everything about one model: how it was trained and, if its owner wants, its code
+const aboutLine = a => a && a.updates ? `${updatesWords(a.updates)} in ${spent(a.seconds)}, giri finiti: ${a.laps}` : 'nessuna informazione sull\'allenamento';
+function showModel(r) { const a = r.about, b = $('#about'), where = a && a.school ? LEVELS.filter(l => a.school[l.id]).map(l => `${l.name} (${a.school[l.id]})`).join(', ') : '';
+  b.innerHTML = `<div class="close"><h2>${esc(r.name)}</h2><button data-do="aboutoff" aria-label="Chiudi">×</button></div><table><tr><td>Rete</td><td>${[r.brain.inputs, ...r.brain.layers, 3].map(Number).join(' → ')} neuroni</td></tr>${a && a.updates ? `<tr><td>Aggiornamenti</td><td>${a.updates}</td></tr><tr><td>Tempo di allenamento</td><td>${spent(a.seconds)}</td></tr><tr><td>Giri finiti</td><td>${a.laps}</td></tr>${where ? `<tr><td>Si è allenato su</td><td>${where}</td></tr>` : ''}` : ''}</table>${r.code ? FILES.map(f => `<h3>${f}</h3><pre>${paint(r.code[f])}</pre>`).join('') : '<p style="margin-top:12px">Chi l\'ha fatto non ha condiviso il codice.</p>'}`; b.showModal(); }

@@ -197,15 +197,17 @@ function CarMind(TRACKS) {
     const old = [code, starts, table, inputs, layers];
     try { return tryCompile(files); } catch (e) { [code, starts, table, inputs, layers] = old; throw e; }
   }
+  let most = {}; const setLimits = l => { most = l || {}; }; // when somebody set limits: how big a brain may be { inputs, layers, neurons }, and how long it may train { updates, laps }
   function tryCompile(files) {
     for (const f of FILES) { try { new Function('"use strict";\n' + files[f]); } catch (e) { throw new PlayerError(f, italian(e.message)); } }
     const src = '"use strict";\n' + join(files) + `\n;return { ${FILES.map(f => `${f}: typeof ${f} === "function" ? ${f} : null`).join(', ')} };`;
     let next; try { next = new Function(src)(); } catch (e) { throw blame(FILES[0], e); }
     for (const f of FILES) if (!next[f]) throw new PlayerError(f, `Non c'è nessuna funzione che si chiama ${f}`);
     code = next; const tmp = [], c = newCar(LEVELS[0].id), was = inputs; inputs = 0;
-    const n = readInputs(c, tmp, 0); if (n < 1 || n > 64) { inputs = was; throw new PlayerError('map_inputs', 'map_inputs() deve restituire da 1 a 64 numeri'); }
+    const n = readInputs(c, tmp, 0); if (n < 1 || n > 64) { inputs = was; throw new PlayerError('map_inputs', 'map_inputs() deve restituire da 1 a 64 numeri'); } if (n > (most.inputs || 64)) throw new PlayerError('map_inputs', `Il limite è ${most.inputs} ingressi, ma map_inputs() ne restituisce ${n}`);
     const L = call('build_brain');
     if (!Array.isArray(L) || L.length < 1 || L.length > 4 || L.some(k => !Number.isInteger(k) || k < 1 || k > 64)) throw new PlayerError('build_brain', 'build_brain() deve restituire da 1 a 4 numeri interi tra 1 e 64, per esempio [16, 16]');
+    if (L.length > (most.layers || 4)) throw new PlayerError('build_brain', `Il limite è ${most.layers} strati, ma build_brain() ne restituisce ${L.length}`); if (L.some(k => k > (most.neurons || 64))) throw new PlayerError('build_brain', `Il limite è ${most.neurons} neuroni per strato, ma qui ce n'è uno da ${Math.max(...L)}`);
     steerWith(c, [0, 0, 0]); readReward(c); number('update_weight', call('update_weight', 0.1, 0.1, {}), 'Il risultato di update_weight()');
     const t = new Float32Array(4001); for (let i = 0; i <= 4000; i++) t[i] = number('activation', call('activation', (i - 2000) / 200), 'Il risultato di activation()');
     table = t; const same = !!layers && n === was && L.join() === layers.join(); inputs = n; layers = L.slice(); return same;
@@ -248,11 +250,11 @@ function CarMind(TRACKS) {
   }
 
   // ---------- training
-  let pi, vf, ls, lm, lt, norm, spread, buf, cars, train = [LEVELS[0].id], school, tick, epoch, updates, history, stats, spot, acc, batchReward, boxes;
+  let pi, vf, ls, lm, lt, norm, spread, buf, cars, train = [LEVELS[0].id], school, life, tick, epoch, updates, history, stats, spot, acc, batchReward, boxes;
   const freshStats = () => Object.fromEntries(LEVELS.map(l => [l.id, { best: 0, laps: 0, crashes: 0, runs: 0 }]));
   function newBrain() {
     pi = new Net([inputs, ...layers, OUT], 0.01); vf = new Net([inputs, ...layers, 1], 1);
-    ls = Array(OUT).fill(-0.5); lm = Array(2 * OUT).fill(0); lt = 0; updates = 0; history = []; stats = freshStats(); school = Object.fromEntries(LEVELS.map(l => [l.id, 0]));
+    ls = Array(OUT).fill(-0.5); lm = Array(2 * OUT).fill(0); lt = 0; updates = 0; history = []; stats = freshStats(); school = Object.fromEntries(LEVELS.map(l => [l.id, 0])); life = { laps: 0, seconds: 0 }; // what this brain has been through: updates on each track, laps finished, seconds of training
     norm = { n: 0, mean: new Float64Array(inputs), sq: new Float64Array(inputs) }; spread = { n: 0, mean: 0, sq: 0 };
     buf = { O: new Float64Array(B * inputs), A: new Float64Array(B * OUT), P: new Float64Array(B), R: new Float64Array(B), D: new Uint8Array(B), V: new Float64Array(B), G: new Float64Array(B), Q: new Float64Array(B), idx: Uint32Array.from({ length: B }, (_, i) => i) };
     placeCars();
@@ -268,7 +270,7 @@ function CarMind(TRACKS) {
   }
   let spotLasers = [], spotBrain = [];
   const where = c => LEVELS.indexOf(c.L);
-  function finish(c) { const s = stats[c.id]; if (c.didLap) { s.laps++; if (!s.best || c.lap < s.best) s.best = c.lap; } if (c.crashed) { s.crashes++; boxes.push(c.x, c.y, c.z, where(c)); } }
+  function finish(c) { const s = stats[c.id]; if (c.didLap) { s.laps++; life.laps++; if (!s.best || c.lap < s.best) s.best = c.lap; } if (c.crashed) { s.crashes++; boxes.push(c.x, c.y, c.z, where(c)); } }
   const tmp = new Float64Array(64);
   function step() { // one moment for every car; returns true when it is time to learn
     spot = cars[0]; // the white car: with several tracks it moves to the next one after each lap, the others stay on theirs
@@ -315,15 +317,15 @@ function CarMind(TRACKS) {
     const b = boxes; boxes = []; return { cars: f, crashes: b, lasers: spotLasers, gate: list[0] ? list[0].gate : 0, brain: hand ? null : spotBrain };
   }
   const SHOWN = 14, wires = () => pi.W.map((w, l) => { const n = pi.sz[l]; return Array.from({ length: Math.min(SHOWN, pi.sz[l + 1]) }, (_, j) => Array.from(w.subarray(j * (n + 1), j * (n + 1) + Math.min(SHOWN, n)))); }); // the weights the page draws: [layer][to][from]
-  const info = () => ({ wires: wires(), updates, stats, history: history.slice(-200), inputs, layers, school, speed: cars.reduce((a, c) => a + c.v, 0) / CARS });
+  const info = () => ({ wires: wires(), updates, stats, history: history.slice(-200), inputs, layers, school, ...life, speed: cars.reduce((a, c) => a + c.v, 0) / CARS });
   const pack = n => n.W.map(w => Array.from(w, v => +v.toPrecision(6)));
-  const save = () => ({ format: 1, inputs, layers, updates, school, noise: ls, scale: { n: norm.n, mean: [...norm.mean], sq: [...norm.sq] }, spread: { ...spread }, drive: pack(pi), judge: pack(vf) });
+  const save = () => ({ format: 1, inputs, layers, updates, school, laps: life.laps, seconds: Math.round(life.seconds), noise: ls, scale: { n: norm.n, mean: [...norm.mean], sq: [...norm.sq] }, spread: { ...spread }, drive: pack(pi), judge: pack(vf) });
   function restore(s) {
     const fail = m => { throw new PlayerError('build_brain', m); }, nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
     if (!s || s.format !== 1) fail('Questo non è un cervello di CarMind'); if (s.inputs !== inputs || String(s.layers) !== String(layers)) fail(`Questo cervello ha ${s.inputs} ingressi e strati [${s.layers}], ma il codice crea ${inputs} ingressi e [${layers}]`);
     newBrain(); for (const [net, w] of [[pi, s.drive], ...(s.judge ? [[vf, s.judge]] : [])]) if (!Array.isArray(w) || !net.W.every((x, l) => nums(w[l], x.length))) fail('Il file del cervello è rovinato');
     if (!s.scale || !nums(s.scale.mean, inputs) || !nums(s.scale.sq, inputs) || !(s.scale.n >= 0) || !nums(s.noise, OUT) || !s.spread || !nums([s.spread.n, s.spread.mean, s.spread.sq], 3)) fail('Il file del cervello è rovinato');
-    pi.W.forEach((x, l) => x.set(s.drive[l])); if (s.judge) vf.W.forEach((x, l) => x.set(s.judge[l])); for (const l of LEVELS) school[l.id] = +(s.school || {})[l.id] || 0; ls = s.noise.slice(); norm = { n: s.scale.n, mean: Float64Array.from(s.scale.mean), sq: Float64Array.from(s.scale.sq) }; spread = { n: s.spread.n, mean: s.spread.mean, sq: s.spread.sq }; updates = +s.updates || 0;
+    pi.W.forEach((x, l) => x.set(s.drive[l])); if (s.judge) vf.W.forEach((x, l) => x.set(s.judge[l])); for (const l of LEVELS) school[l.id] = +(s.school || {})[l.id] || 0; ls = s.noise.slice(); norm = { n: s.scale.n, mean: Float64Array.from(s.scale.mean), sq: Float64Array.from(s.scale.sq) }; spread = { n: s.spread.n, mean: s.spread.mean, sq: s.spread.sq }; updates = +s.updates || 0; life = { laps: +s.laps || 0, seconds: +s.seconds || 0 };
   }
   function race(id) { // referee: one car, no randomness, from the start line; seconds for a flying lap or null
     const c = newCar(id); while (c.t < c.L.limit) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); if (c.crashed) return null; if (c.didLap) return +c.lap.toFixed(2); } return null;
@@ -331,22 +333,24 @@ function CarMind(TRACKS) {
   const grades = () => Object.fromEntries(train.filter(id => school[id]).map(id => [id, race(id)])); // how today's brain does on the tracks it is training on, and only there
   function trace(id, laps) { // the whole race of one car, recorded so that many cars can be replayed together
     const c = newCar(id), path = [c.x, c.y, c.z, ...c.F, ...c.U, 0, 0, where(c)]; let time = null;
-    const limit = Math.max(6000, c.L.limit * laps); while (c.t < limit && !c.crashed && time === null) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); path.push(c.x, c.y, c.z, ...c.F, ...c.U, c.boost, 0, where(c)); if (c.L.end ? c.didLap : c.passed >= c.L.gates * laps) time = +(c.t * DT).toFixed(2); }
+    const limit = Math.max(6000, c.L.limit * laps); while (c.t < limit && !c.crashed && time === null) { look(c, tmp, 0, false); const m = pi.forward(tmp, 0); steerWith(c, Array.from(m)); path.push(c.x, c.y, c.z, ...c.F, ...c.U, c.boost, c.passed, where(c)); if (c.L.end ? c.didLap : c.passed >= c.L.gates * laps) time = +(c.t * DT).toFixed(2); }
     return { path: Float32Array.from(path), time, gates: c.passed, crashed: c.crashed };
   }
 
   // ---------- a brain to share: the network plus the three functions it cannot drive without.
-  // Those are scrambled, not encrypted: it stops peeking, not a determined person. reward, build_brain and update_weight are never included.
+  // Those are scrambled, not encrypted: it stops peeking, not a determined person. The whole code is only included if its owner wants it ("open").
   const NEEDED = ['map_inputs', 'drive', 'activation'];
   const scramble = t => { let b = ''; for (const c of new TextEncoder().encode(t)) b += String.fromCharCode(c ^ 90); return btoa(b); };
   const unscramble = t => new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0) ^ 90));
-  const toBrain = (name, files, s) => JSON.stringify({ carmind: 'brain', format: 1, name, inputs: s.inputs, layers: s.layers, network: s.drive, scale: s.scale, senses: scramble(JSON.stringify(NEEDED.map(f => files[f]))) });
+  const count = v => Math.max(0, Math.min(1e9, Math.round(+v || 0))), past = s => ({ updates: count(s.updates), laps: count(s.laps), seconds: count(s.seconds), school: Object.fromEntries(LEVELS.filter(l => (s.school || {})[l.id] > 0).map(l => [l.id, count(s.school[l.id])])) });
+  const toBrain = (name, files, s, open) => JSON.stringify({ carmind: 'brain', format: 1, name, inputs: s.inputs, layers: s.layers, about: past(s), code: open ? Object.fromEntries(FILES.map(f => [f, files[f]])) : undefined, network: s.drive, scale: s.scale, senses: scramble(JSON.stringify(NEEDED.map(f => files[f]))) });
   function fromBrain(text) {
     let d, code; try { d = JSON.parse(text); } catch { d = null; }
     if (!d || d.carmind !== 'brain') throw new Error('Questo non è un cervello di CarMind');
     try { code = JSON.parse(unscramble(d.senses)); if (code.length !== 3 || code.some(c => typeof c !== 'string') || !Array.isArray(d.layers)) throw 0; } catch { throw new Error('Il file del cervello è rovinato'); }
     const files = { reward: 'function reward() { return 0; }', update_weight: 'function update_weight(w) { return w; }', build_brain: `function build_brain() { return ${JSON.stringify(d.layers.map(Number))}; }` }; NEEDED.forEach((f, k) => { files[f] = code[k]; });
-    return { name: String(d.name || 'senza nome').slice(0, 24), files, brain: { format: 1, inputs: d.inputs, layers: d.layers, noise: [0, 0, 0], scale: d.scale, spread: { n: 0, mean: 0, sq: 0 }, drive: d.network } };
+    const shown = d.code && FILES.every(f => typeof d.code[f] === 'string') ? Object.fromEntries(FILES.map(f => [f, d.code[f].slice(0, 5e4)])) : null;
+    return { name: String(d.name || 'senza nome').slice(0, 24), files, about: past(d.about || {}), code: shown, brain: { format: 1, inputs: Number(d.inputs), layers: d.layers.map(Number), noise: [0, 0, 0], scale: d.scale, spread: { n: 0, mean: 0, sq: 0 }, drive: d.network } };
   }
 
   // ---------- a project to keep: all the player's code, then the trained brain on the last line
@@ -357,6 +361,6 @@ function CarMind(TRACKS) {
     for (const f of FILES) { if (!files[f]) throw new Error(`Questo non è un progetto di CarMind: manca ${f}`); files[f] = files[f].join('\n').trim(); }
     return { name, files, brain };
   }
-  return { blocked: bumpsInto, inside, toLine, rise, trace, grades, toBrain, fromBrain, toFile, fromFile, LEVELS, FILES, compile, newBrain, setLevels, step, learn, handStart, handStep, frame, info, save, restore, race, hasBrain: () => !!pi, PlayerError };
+  return { blocked: bumpsInto, inside, toLine, rise, trace, grades, toBrain, fromBrain, toFile, fromFile, LEVELS, FILES, compile, newBrain, setLevels, setLimits, spend: s => { life.seconds += s; }, over: () => updates >= (most.updates || Infinity) || life.laps >= (most.laps || Infinity), step, learn, handStart, handStep, frame, info, save, restore, race, hasBrain: () => !!pi, PlayerError };
 }
 if (typeof module !== 'undefined') module.exports = CarMind;

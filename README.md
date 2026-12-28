@@ -13,6 +13,9 @@ Funziona anche senza internet: scarica il progetto e apri `prototype/index.html`
 Diciannove missioni ti accompagnano dal primo giro fino a pubblicare il tuo cervello, tra curve, giri della morte, le
 strade di Ivrea, il Grand Canyon, il Vesuvio e la discesa di Kitzbühel.
 
+**Vuoi fare una gara?** Scegli le regole, manda un link e metti la pagina sul proiettore: mostra dal vivo i cervelli di
+tutti, fino alla finale. [GARE.md](GARE.md) spiega come.
+
 **Vuoi aggiungere qualcosa di tuo?** Una pista, un cervello, una missione: [CONTRIBUTING.md](CONTRIBUTING.md) spiega
 come, passo per passo.
 
@@ -33,6 +36,7 @@ sotto l'editor.
 ## Dove sono le cose
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): come costruirci sopra, e che cosa c'è in ogni file
+- [GARE.md](GARE.md): organizzare una gara e partecipare
 - [PROJECT.md](PROJECT.md): che cos'è il gioco, le sue regole, che cosa manca
 - [NOTES.md](NOTES.md): perché è fatto così, quanto impara in fretta, quanto è fluido
 - [tracks/](tracks/README.md): le piste, un file per una, e **come aggiungere la tua**
@@ -54,6 +58,7 @@ sotto l'editor.
     node prototype/check.mjs google-chrome missions  # le missioni
     node prototype/check.mjs google-chrome phone     # telefoni e tablet, con le dita
     node prototype/check.mjs google-chrome draw      # ogni pista disegnata dalla scheda grafica
+    node prototype/tournament-check.mjs              # due gare intere, con quattro browser
     node prototype/browsers.mjs firefox geckodriver  # una visita più corta con un altro browser
 
 Le cinque parti di `check.mjs` possono girare insieme. Le immagini finiscono in `prototype/shots/`.

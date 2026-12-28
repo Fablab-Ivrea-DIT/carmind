@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { relay } from '../tools/relay.mjs';
 
 const [, , browser = 'firefox', driver = 'geckodriver'] = process.argv, here = fileURLToPath(new URL('.', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { html: 'text/html', js: 'text/javascript', svg: 'image/svg+xml' };
@@ -30,6 +31,7 @@ try {
   const click = async css => { const e = await ask('POST', session + '/element', { using: 'css selector', value: css }); await ask('POST', `${session}/element/${Object.values(e)[0]}/click`, {}); await wait(250); };
   const until = async (name, code, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await js(`!!(${code})`)) return ok(name, true); await wait(250); } ok(name, false, await js('JSON.stringify([S.mode, S.error, S.notice])')); };
   await js(`window.broken = []; addEventListener('error', e => broken.push(e.message)); addEventListener('unhandledrejection', e => broken.push(String(e.reason))); 0`);
+  await click('[data-menu=fresh]'); ok('the first screen starts a new model', await js(`!MENU.on && S.page === 'missions'`));
   await js(`document.querySelector('#panel').style.visibility = 'hidden'; 0`); await wait(500); const first = await picture(), drawn = colours(first); mkdirSync(here + 'shots', { recursive: true }); writeFileSync(`${here}shots/browser-${browser}-first.png`, first); ok('the page is drawn', drawn > 20, `${drawn} colours`); await js(`document.querySelector('#panel').style.visibility = ''; 0`); // only the track is left on the screen
   ok('a newcomer sees the missions', await js(`document.querySelectorAll('.step').length === MISSIONS.length && !!document.querySelector('.step.now details')`)); await click('.step.now summary'); ok('and can open the explanation', await js(`document.querySelector('.step.now details').open`));
   await click('#go'); await until('training starts with a click', `S.mode === 'train' && next`, 8000); await click('[data-set=speed][data-val="1000"]'); await until('the brain learns', 'S.info.updates > 5', 30000);
@@ -39,6 +41,8 @@ try {
   await js(`dispatchEvent(new Event('blur')); keyState.arrowup = 1; steerKeys(); 0`); await until('the car moves', 'S.hand.speed > 3', 6000); await click('#drive');
   await click('[data-page=levels]'); await js(`setTracks(['ivrea-officine']); 0`); await wait(1200); ok('the town is drawn', await js('scene.city && broken.length === 0')); await js(`setTracks(['streif']); 0`); await wait(1200); ok('the mountain is drawn', await js('scene.city && broken.length === 0')); await click('[data-page=race]'); await js(`S.guests = CATALOG.brains.map(b => b.id); S.raceOn = 'circle'; race(); 0`);
   await until('a race works', `S.mode === 'race' && S.results.length === CATALOG.brains.length + 1 && S.results.filter(r => r.time).length >= 1`, 20000); await js('board(); 0'); await until('the leaderboard works', 'S.board && S.board.filter(r => !r.fault).length > CATALOG.brains.length', 60000);
+  // the line of the tournaments: an organizer and a player find each other through a relay on this computer, and talk directly
+  const mail = await relay(0, '127.0.0.1'); await js(`WHERE.code = 'PROVA123'; WHERE.relay = 'ws://127.0.0.1:${mail.port}/mqtt'; window.heard = []; { const a = talk('host', d => { if (d.t === 'data') a.say({ back:d.data.hi.length }, d.from); }), b = talk('guest', d => { heard.push(d); if (d.t === 'in') b.say({ hi:'x'.repeat(2e5) }, 'host'); }); } 0`); await until('two pages of a tournament can talk', `heard.some(d => d.t === 'data' && d.data.back === 2e5)`, 40000); mail.close();
   const bad = await js('broken.join(" | ")'); ok('no page errors', !bad, bad); mkdirSync(here + 'shots', { recursive: true }); writeFileSync(`${here}shots/browser-${browser}.png`, Buffer.from(await ask('GET', session + '/screenshot'), 'base64'));
 } catch (e) { ok('the browser can be used', false, e.message); } finally { if (session) await ask('DELETE', session).catch(() => {}); p.kill(); site.close(); }
 process.exit(failed ? 1 : 0);

@@ -37,14 +37,17 @@ function pen(canvas) {
       if (side(a, b, c) * sign >= 0 && !list.some(p => p !== a && p !== b && p !== c && side(a, b, p) * sign > 0 && side(b, c, p) * sign > 0 && side(c, a, p) * sign > 0)) { tri(a, b, c); list.splice(i % k, 1); tries = 0; } else { i++; tries++; } i %= list.length; }
     for (let k = 2; k < list.length; k++) tri(list[0], list[k - 1], list[k]);
   }
+  let spots = new Float64Array(256), ways = new Float64Array(256);
   function band(q, closed, half) { // a line with a width: pieces share their corners, so a see-through line has no darker joints
     if (q.length === 4) { const [a, b, c, d] = q, x = c - a, y = d - b, l = Math.sqrt(x * x + y * y); if (l < .01) return; const u = -y / l * half, v = x / l * half; corner(a + u, b + v); corner(a - u, b - v); corner(c + u, d + v); corner(c + u, d + v); corner(a - u, b - v); corner(c - u, d - v); return; }
-    const p = [q[0], q[1]]; for (let i = 2; i < q.length; i += 2) if (Math.abs(q[i] - p.at(-2)) + Math.abs(q[i + 1] - p.at(-1)) > .01) p.push(q[i], q[i + 1]);
-    if (closed && Math.abs(p[0] - p.at(-2)) + Math.abs(p[1] - p.at(-1)) <= .01) p.length -= 2; const m = p.length / 2; if (m < 2) return; if (m < 3) closed = false;
-    const dir = i => { const a = (i + m) % m * 2, b = (i + 1 + m) % m * 2, x = p[b] - p[a], y = p[b + 1] - p[a + 1], l = Math.hypot(x, y); return [x / l, y / l]; };
-    const joint = i => { const first = !closed && i === 0, end = !closed && i === m - 1, a = first ? dir(0) : dir(i - 1), b = end ? a : dir(i), x = p[i * 2], y = p[i * 2 + 1]; let nx = -a[1] - b[1], ny = a[0] + b[0]; const l = nx * nx + ny * ny, k = l < .7 ? 0 : 2 * half / l; // too sharp for one shared corner: two square ends
-      return k ? [[x + nx * k, y + ny * k, x - nx * k, y - ny * k]] : [a, b].map(d => [x - d[1] * half, y + d[0] * half, x + d[1] * half, y - d[0] * half]); };
-    const J = Array.from({ length:m }, (_, i) => joint(i)); for (let i = 0; i < (closed ? m : m - 1); i++) { const a = J[i].at(-1), b = J[(i + 1) % m][0]; corner(a[0], a[1]); corner(a[2], a[3]); corner(b[0], b[1]); corner(b[0], b[1]); corner(a[2], a[3]); corner(b[2], b[3]); }
+    if (spots.length < q.length) { spots = new Float64Array(q.length * 2); ways = new Float64Array(q.length * 2); } const p = spots, d = ways; // used again for every line: this runs thousands of times a picture
+    let e = 2; p[0] = q[0]; p[1] = q[1]; for (let i = 2; i < q.length; i += 2) if (Math.abs(q[i] - p[e - 2]) + Math.abs(q[i + 1] - p[e - 1]) > .01) { p[e++] = q[i]; p[e++] = q[i + 1]; }
+    if (closed && Math.abs(p[0] - p[e - 2]) + Math.abs(p[1] - p[e - 1]) <= .01) e -= 2; if (e < 4) return; if (e < 6) closed = false;
+    for (let i = 0; i < e; i += 2) { const b = i + 2 === e ? 0 : i + 2, x = p[b] - p[i], y = p[b + 1] - p[i + 1], l = Math.sqrt(x * x + y * y); d[i] = x / l * half; d[i + 1] = y / l * half; } // where each piece goes
+    let ax = 0, ay = 0, bx = 0, by = 0; const end = closed ? e : e - 2; // the two corners where the last piece ended
+    for (let i = 0; i <= end; i += 2) { const at = i === e ? 0 : i, into = i ? i - 2 : closed ? e - 2 : 0, out = !closed && i === end ? into : at, x = p[at], y = p[at + 1], nx = -d[into + 1] - d[out + 1], ny = d[into] + d[out], l = (nx * nx + ny * ny) / half / half, sharp = l < .7, k = 2 / l; // too sharp for one shared corner: two square ends
+      const u = sharp ? -d[into + 1] : nx * k, v = sharp ? d[into] : ny * k; if (i) { corner(ax, ay); corner(bx, by); corner(x + u, y + v); corner(x + u, y + v); corner(bx, by); corner(x - u, y - v); }
+      const s = sharp ? -d[out + 1] : u, t = sharp ? d[out] : v; ax = x + s; ay = y + t; bx = x - s; by = y - t; }
   }
 
   // ---------- words: each is written once on the sheet, then stamped

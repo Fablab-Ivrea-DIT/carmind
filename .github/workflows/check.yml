@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [play, speed, missions, phone, draw]
+        parte: [play, speed, missions, phone, draw, gara]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,7 +45,11 @@ jobs:
           node-version: 24
       - run: node tools/catalog.mjs
       - name: Il gioco funziona in Chrome
+        if: matrix.parte != 'gara'
         run: node prototype/check.mjs google-chrome ${{ matrix.parte }}
+      - name: Si può giocare una gara intera
+        if: matrix.parte == 'gara'
+        run: node prototype/tournament-check.mjs google-chrome
       - name: Salva le immagini, per capire che cosa è andato storto
         if: failure()
         uses: actions/upload-artifact@v4

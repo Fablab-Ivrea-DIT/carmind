@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Cars are other people's code: nothing on this page, Workers included, may talk to the network. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob: 'unsafe-inline' 'unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- Cars are other people's code: nothing on this page, Workers included, may talk to the network. Tournaments use link.html, a frame that never sees that code run. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob: 'unsafe-inline' 'unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; frame-src 'self' file:; form-action 'none'; base-uri 'none'">
 <title>CarMind</title>
 <link rel="icon" href="logo.svg">
 <style>
@@ -23,10 +23,10 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 input, select { background:#151226; border:1px solid var(--line); border-radius:6px; padding:5px 7px; }
 .file { display:inline-block; } .file input { position:absolute; opacity:0; width:1px; height:1px; }
 #panel { position:fixed; left:16px; top:16px; bottom:16px; width:520px; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-header { position:relative; z-index:1; flex:none; padding:10px 16px 26px; background:var(--green); color:#000; clip-path:polygon(0 0, 100% 0, 100% calc(100% - 16px), 50% 100%, 0 calc(100% - 16px)); }
-header div { display:flex; align-items:center; gap:10px; } header img { width:58px; height:58px; margin:-2px 0 -2px -6px; } header small { display:block; font-size:13px; font-weight:600; }
-header b { font-size:23px; line-height:1.1; } header :focus-visible { outline-color:#000; }
-nav { display:flex; flex-wrap:wrap; /* some computers have wider letters */ gap:4px; flex:1; min-width:0; margin-left:14px; } nav button { flex:1 1 auto; padding:6px 2px; font-size:13px; background:transparent; border-color:#000; color:#000; font-weight:600; } nav button:hover { border-color:#000; background:#0002; } nav button[aria-current=step] { background:#000; color:var(--green); }
+header { position:relative; z-index:1; flex:none; padding:10px 12px 26px; background:var(--green); color:#000; clip-path:polygon(0 0, 100% 0, 100% calc(100% - 16px), 50% 100%, 0 calc(100% - 16px)); }
+header div { display:flex; align-items:center; gap:7px; } header img { width:54px; height:54px; margin:0 0 0 -8px; } header small { display:block; font-size:13px; font-weight:600; }
+header b { font-size:20px; line-height:1.1; } header :focus-visible { outline-color:#000; }
+nav { display:flex; flex-wrap:wrap; /* some computers have wider letters */ gap:4px; flex:1; min-width:0; margin-left:4px; } nav button { flex:1 1 auto; padding:6px 2px; font-size:13px; background:transparent; border-color:#000; color:#000; font-weight:600; } nav button:hover { border-color:#000; background:#0002; } nav button[aria-current=step] { background:#000; color:var(--green); }
 #body { flex:1; overflow:auto; margin-top:-14px; padding:24px 16px 14px; }
 footer { display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--line); }
 #go { flex:1; background:var(--green); color:#000; border-color:var(--green); font-weight:700; font-size:16px; }
@@ -53,6 +53,29 @@ table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-al
 .bar { height:8px; border-radius:4px; background:#19152e; overflow:hidden; margin:0 0 6px; } .bar i { display:block; height:100%; background:var(--green); }
 .step { margin:0 0 6px; background:#19152e; border:1px solid var(--line); border-radius:8px; } .step > button { display:flex; gap:10px; width:100%; text-align:left; background:none; border:0; padding:8px 12px; } .step > button span { flex:1; } .step > button small { color:var(--dim); } .step > div { padding:0 12px 10px 38px; } .step p { margin:0 0 8px; } .step.now { background:#000; border-color:var(--magenta); } .step.ok > button i { color:var(--green); } .step i { width:16px; font-style:normal; color:var(--dim); } .step.now i { color:var(--magenta); }
 .step summary { cursor:pointer; color:var(--cyan); margin:8px 0; } .step a { color:var(--cyan); } .step .do { display:flex; flex-wrap:wrap; gap:6px; } .step .do button { padding:5px 10px; font-size:14px; } .step.now .do button:first-child { background:var(--magenta); border-color:var(--magenta); color:#000; font-weight:650; }
+/* limits, the first screen and the details of a model */
+.yes { background:var(--green); border-color:var(--green); color:#000; font-weight:650; } .wide { width:100%; }
+#limits { flex:none; padding:8px 16px 4px; font-size:14px; } #limits .bar { margin:2px 0 6px; } .bar i.full { background:var(--orange); }
+.limits { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin:0 0 10px; } .limits label { display:block; font-size:13px; color:var(--dim); } .limits input { display:block; width:100%; color:var(--text); }
+.rules { margin:0 0 12px; padding:0 0 0 18px; color:var(--dim); } .rules b { color:var(--text); }
+#menu { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:12px; background:#050508b8; } .sheet, #about { background:#0b0a14; border:1px solid var(--line); border-radius:14px; padding:14px 22px 20px; width:min(620px, 100%); max-height:100%; overflow:auto; } .sheet h1 { font-size:30px; line-height:1.15; margin:0 0 6px; } .sheet h2 { margin-top:18px; }
+.close { display:flex; justify-content:space-between; align-items:center; min-height:14px; margin-bottom:8px; } .close button { font-size:15px; } #about { color:var(--text); margin:auto; max-height:min(90vh, 800px); } #about::backdrop { background:#050508b8; } #about pre { margin:0; padding:10px; background:#000; border:1px solid var(--line); border-radius:8px; font:13px/19px ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+.big { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 0; } .big button { text-align:left; padding:14px; } .big button.yes, .big button:last-child:nth-child(even) { grid-column:1 / -1; } .big b { display:block; font-size:17px; } .big small { color:var(--dim); font-weight:400; } .big .yes small { color:#000; }
+.ticks { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:2px 10px; } .ticks label, .tick { display:block; padding:4px 0; cursor:pointer; } .tick { margin-top:6px; } .sheet input[type=checkbox], .sheet input[type=radio] { width:17px; height:17px; accent-color:var(--green); vertical-align:-3px; flex:none; } .pick label { display:flex; gap:10px; padding:6px 0; cursor:pointer; } .pick small { display:block; color:var(--dim); }
+#joining { display:flex; gap:8px; margin:0 0 12px; } input.code { flex:1; min-width:0; font:700 24px ui-monospace, monospace; letter-spacing:2px; text-transform:uppercase; }
+/* the tournament on a big screen */
+[data-view=show] :is(#panel, #hud, #cam, #pad) { display:none !important; } #show { position:fixed; inset:0; pointer-events:none; } #show :is(button, select, li, footer) { pointer-events:auto; }
+#show header { position:absolute; left:0; right:0; top:0; display:flex; align-items:center; gap:14px; padding:8px 20px 22px; } #show header div { display:block; } #show .grow { flex:1; min-width:0; } #show header img { width:52px; height:52px; margin:0; } #show header b { font-size:26px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #show time { font:750 40px/1 system-ui, sans-serif; font-variant-numeric:tabular-nums; } #show time.hot { background:#000; color:var(--orange); border-radius:8px; padding:4px 12px; }
+.live { background:#000; color:#fff; font-weight:650; border-radius:6px; padding:5px 12px; white-space:nowrap; } .live.open::before { content:''; display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--magenta); margin-right:8px; animation:beat 1.4s infinite; } @keyframes beat { 50% { opacity:.25; } } @media (prefers-reduced-motion: reduce) { .live.open::before { animation:none; } }
+.ranks { position:absolute; left:16px; top:100px; width:290px; margin:0; padding:0; list-style:none; } .ranks li { display:flex; align-items:center; gap:10px; margin:0 0 5px; padding:6px 10px; background:var(--panel); border:1px solid transparent; border-left:5px solid var(--c, var(--line)); border-radius:8px; cursor:pointer; } .ranks li.on { border-color:var(--c); background:#000; } .ranks li.out { opacity:.55; } .ranks > li > b { width:20px; text-align:right; font-variant-numeric:tabular-nums; } .ranks strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ranks em { font-style:normal; font-size:14px; color:var(--dim); font-variant-numeric:tabular-nums; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ranks u { text-decoration:none; color:var(--green); font-weight:700; } .load { display:block; height:4px; margin-top:3px; border-radius:2px; background:#251f45; overflow:hidden; } .load i { display:block; height:100%; background:var(--c); }
+.focus { position:absolute; right:16px; top:100px; width:270px; padding:12px 14px; background:var(--panel); border:1px solid var(--c); border-radius:14px; } .focus h2 { color:var(--c); overflow:hidden; text-overflow:ellipsis; } .focus canvas { display:block; width:100%; } .focus p { margin:4px 0; font-size:14px; }
+.poster { position:absolute; left:50%; top:52%; transform:translate(-50%, -50%); width:min(600px, calc(100vw - 32px)); padding:20px 26px; text-align:center; background:var(--panel); border:1px solid var(--line); border-radius:18px; } .poster h1 { margin:0 0 6px; font-size:34px; } .poster .rules { display:inline-block; text-align:left; } div.code { font:800 clamp(38px, 8vw, 76px)/1.1 ui-monospace, monospace; letter-spacing:3px; color:var(--green); margin:4px 0 12px; white-space:nowrap; }
+.count { position:absolute; left:0; right:0; top:32%; text-align:center; font-size:clamp(90px, 20vw, 230px); font-weight:850; line-height:1; color:var(--green); text-shadow:0 0 50px #000; } .news { position:absolute; left:50%; top:96px; transform:translateX(-50%); text-align:center; } .news p { display:table; margin:0 auto 6px; padding:6px 14px; background:var(--panel); border-radius:20px; color:var(--text); } .news b { color:var(--c); }
+.podium { position:absolute; left:50%; bottom:80px; transform:translateX(-50%); display:flex; align-items:flex-end; gap:8px; } .podium div { width:min(190px, 28vw); padding:12px 8px; text-align:center; background:var(--panel); border:2px solid var(--c); border-bottom-width:10px; border-radius:12px 12px 0 0; } .podium .p1 { order:2; padding-bottom:80px; } .podium .p2 { order:1; padding-bottom:44px; } .podium .p3 { order:3; } .podium :is(b, span, i) { display:block; overflow:hidden; text-overflow:ellipsis; } .podium b { font-size:20px; } .podium i { font:800 46px/1.1 system-ui, sans-serif; color:var(--c); }
+#show footer { position:absolute; left:0; right:0; bottom:0; border:0; flex-wrap:wrap; align-items:center; justify-content:center; padding:10px 16px; } #show footer button[aria-pressed=true] { border-color:var(--cyan); color:var(--cyan); } .peek { position:absolute; right:10px; bottom:10px; opacity:.4; } [data-view=show] #credits { left:16px; right:auto; bottom:62px; text-align:left; max-width:none; }
+[data-layout=tall] #show header, [data-layout=side] #show header { padding:6px 10px 20px; gap:8px; } [data-layout=tall] #show header b, [data-layout=side] #show header b { display:block; font-size:16px; } [data-layout=tall] #show time, [data-layout=side] #show time { font-size:24px; } [data-layout=tall] #show header img { display:none; } [data-layout=tall] .live, [data-layout=side] .live { font-size:12px; padding:4px 7px; } [data-layout=tall] .focus, [data-layout=side] .focus { display:none; } :is([data-layout=tall], [data-layout=side]) #show footer { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; padding:6px 8px; } :is([data-layout=tall], [data-layout=side]) #show footer > * { flex:none; font-size:13px; padding:5px 9px; } /* one row, to slide with a finger */
+:is([data-layout=tall], [data-layout=side]) .ranks { bottom:60px; overflow:auto; pointer-events:auto; } [data-layout=side] .ranks { left:8px; width:210px; top:80px; bottom:auto; max-height:calc(100% - 140px); } [data-layout=side] .poster { left:calc(50% + 109px); width:calc(100vw - 242px); } [data-layout=tall] .ranks { top:auto; left:8px; right:8px; width:auto; max-height:36vh; } :is([data-layout=tall], [data-layout=side]) #show:has(.podium) .ranks { display:none; }
+:is([data-layout=tall], [data-layout=side]) .poster { top:84px; transform:translateX(-50%); max-height:calc(100% - 146px); overflow:auto; pointer-events:auto; padding:10px 14px; } :is([data-layout=tall], [data-layout=side]) .poster h1 { font-size:24px; } [data-layout=side] .poster .rules { display:none; } [data-layout=side] div.code { font-size:38px; } [data-layout=tall] .podium { bottom:auto; top:90px; } [data-layout=side] .podium { bottom:58px; } [data-layout=side] .podium div { padding:4px 8px; } [data-layout=side] .podium .p1 { padding-bottom:26px; } [data-layout=side] .podium .p2 { padding-bottom:14px; } [data-layout=side] .podium i { font-size:28px; } [data-layout=tall] .news { top:70px; width:100%; font-size:13px; } [data-view=show][data-layout=tall] #credits, [data-view=show][data-layout=side] #credits { display:none; }
 /* windows that fold: the panel keeps its title and its buttons, the numbers keep their first line */
 .fold { flex:none; width:34px; height:34px; padding:0; font-size:15px; line-height:1; } header .fold { background:transparent; border-color:#000; color:#000; } header .fold:hover { border-color:#000; background:#0002; }
 #hud .fold { position:absolute; right:8px; top:6px; width:30px; height:30px; min-height:0; } #hud.folded { overflow:hidden; } #hudbody > h3:first-child { padding-right:32px; display:flex; justify-content:space-between; white-space:nowrap; /* always one line, or the buttons below would move under the mouse */ } #hud .tag { order:1; } [data-layout=tall] #hud .tag, [data-layout=side] #hud .tag { display:none; } #hud.folded #hudbody > :not(h3:first-child) { display:none; } #hud.folded #hudbody > h3:first-child { margin:0; }
@@ -76,6 +99,7 @@ table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-al
 <section id="panel">
   <header><div><img src="logo.svg" alt="Logo del Fablab Ivrea"><b>CarMind<small>Fablab Ivrea</small></b><nav id="nav" aria-label="Sezioni"></nav><button class="fold" data-fold="panel" aria-controls="body"></button></div></header>
   <div id="body"></div>
+  <div id="limits" hidden></div>
   <button id="next" data-page="missions" aria-live="polite"></button>
   <footer><button id="drive">Guida tu</button><button id="go"></button></footer>
 </section>
@@ -83,6 +107,9 @@ table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-al
 <div id="cam"><button class="fold" data-fold="cam"></button><span>Trascina: gira. Tasto destro: sposta. Rotella: zoom.</span><button id="follow" aria-pressed="false">Segui la macchina</button><button id="eye" aria-pressed="false">Prima persona</button><button id="orbit">Ruota</button><button id="reset">Centra</button></div>
 <div id="credits"></div>
 <div id="pad" hidden><div><button data-key="arrowleft" aria-label="Sinistra">◀</button><button data-key="arrowright" aria-label="Destra">▶</button></div><div><button data-key=" ">Razzi</button><button data-key="arrowdown">Freno</button><button data-key="arrowup">Gas</button></div></div>
+<div id="show" hidden></div>
+<div id="menu" hidden></div>
+<dialog id="about" aria-label="Il modello"></dialog>
 <script src="catalog.js"></script>
 <script src="engine.js"></script>
 <script src="starter.js"></script>
@@ -90,35 +117,43 @@ table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-al
 <script src="pen.js"></script>
 <script src="city.js"></script>
 <script src="cockpit.js"></script>
+<script src="tournament.js"></script>
+<script src="show.js"></script>
+<script src="start.js"></script>
 <script>
 const $ = s => document.querySelector(s), TAU = Math.PI * 2, core = CarMind(CATALOG.tracks), { LEVELS, FILES } = core;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const level = id => LEVELS.find(l => l.id === id);
 const COLORS = ['#14d4ff', '#ff14c9', '#71c913', '#ff8214', '#8f7bff', '#ffffff', '#b8f27a', '#ff9d9d'];
-const NAV = [['missions', 'Missioni'], ['code', 'Codice'], ['levels', 'Piste'], ['brain', 'Cervello'], ['race', 'Gara']];
-const store = { get:k => { try { return JSON.parse(localStorage.getItem('carmind.' + k)); } catch { return null; } }, set:(k, v) => { try { localStorage.setItem('carmind.' + k, JSON.stringify(v)); } catch {} } };
-const S = { page:store.get('brain') ? 'code' : 'missions', done:store.get('missions') || [], skipped:store.get('skipped') || [], step:null, more:'', live:null, file:'map_inputs', files:{ ...STARTER, ...(store.get('files') || {}) }, tracks:store.get('tracks') || ['circle'], watch:'circle', me:true, sure:false, grades:store.get('grades'), speed:1, mode:'idle', nick:store.get('nick') || 'turbo-lince',
+const NAV = [player() ? ['tournament', 'Gara'] : ['missions', 'Missioni'], ['code', 'Codice'], ['levels', 'Piste'], ['brain', 'Cervello'], ...(player() ? [] : [['race', 'Gara']])];
+// What this browser remembers. Every tournament has a drawer of its own, so it starts clean and leaves your model alone
+const storeIn = space => { const at = k => 'carmind.' + space + k; return { get:k => { try { return JSON.parse(localStorage.getItem(at(k))); } catch { return null; } }, set:(k, v) => { try { localStorage.setItem(at(k), JSON.stringify(v)); return true; } catch { return false; } }, del:k => { try { localStorage.removeItem(at(k)); } catch {} } }; };
+const mainStore = storeIn(''), store = storeIn(WHERE.space);
+const S = { model:store.get('model') || newCode(6), limits:cleanLimits(store.get('limits')), page:store.get('brain') ? 'code' : 'missions', done:store.get('missions') || [], skipped:store.get('skipped') || [], step:null, more:'', live:null, file:'map_inputs', files:{ ...STARTER, ...(store.get('files') || {}) }, tracks:store.get('tracks') || ['circle'], watch:'circle', me:true, sure:false, grades:store.get('grades'), speed:1, mode:'idle', nick:store.get('nick') || newName(),
   error:null, notice:'', info:null, hand:null, thinking:false, racers:[], guests:[], raceOn:'curvy', results:null, raceT:0 };
 const inOrder = ids => LEVELS.map(l => l.id).filter(id => ids.includes(id));
-S.tracks = inOrder(S.tracks); if (!S.tracks.length) S.tracks = ['circle']; S.watch = S.tracks[0]; // watch = the track the white car is on
+S.tracks = inOrder(S.tracks); if (!S.tracks.length) S.tracks = ['circle']; S.watch = S.tracks[0]; store.set('model', S.model); store.set('nick', S.nick); // watch = the track the white car is on
 const training = () => S.tracks.length ? S.tracks : [S.watch]; // nothing ticked: the page still shows the last track, but Train is off
 
 // ---------- the Worker: player code runs there, so an endless loop can never freeze the page
 function workerMain() {
-  const E = CarMind(TRACKS); let mode = 'idle', speed = 1, last = 0, want = 0, learning = false, keys = [0, 0, 0], timer = 0, sent = 0, beat = 0, graded = 0;
+  const E = CarMind(TRACKS); let mode = 'idle', speed = 1, last = 0, turn = 0, want = 0, learning = false, keys = [0, 0, 0], timer = 0, sent = 0, beat = 0, graded = 0;
   const say = (t, o) => postMessage({ t, ...o }), fail = e => { mode = 'idle'; say('error', { file:e.file || '', line:e.line || 0, message:e.message }); };
   function loop() {
-    timer = 0; if (mode !== 'train' && mode !== 'drive') return; const now = performance.now(); let moved = false, hand = null;
+    timer = 0; if (mode !== 'train' && mode !== 'drive') return; const now = performance.now(); let moved = false, hand = null; if (mode === 'train') E.spend(Math.min(1, (now - turn) / 1000)); turn = now;
     try {
+      if (mode === 'train' && E.over()) { mode = 'idle'; say('saved', { brain:E.save(), grades:E.grades() }); return say('limit', { info:E.info() }); }
       if (mode === 'train' && learning) { if (E.learn()) { learning = false; if (performance.now() - graded > 2000) { say('saved', { brain:E.save(), grades:E.grades() }); graded = performance.now(); } } last = performance.now(); if (last - beat > 100) { beat = last; say('beat', { thinking:learning, info:E.info() }); } }
       else { want = Math.min(want + (now - last) / 50 * (mode === 'drive' ? 1 : speed), mode === 'drive' ? 4 : speed > 100 ? 1e9 : speed * 5); last = now;
-        while (want >= 1 && performance.now() - now < 10) { want--; moved = true; if (mode === 'drive') hand = E.handStep(...keys); else if (E.step()) { learning = true; want = 0; break; } } }
+        while (want >= 1 && performance.now() - now < 10 && !(mode === 'train' && E.over())) { want--; moved = true; if (mode === 'drive') hand = E.handStep(...keys); else if (E.step()) { learning = true; want = 0; break; } } }
       if (moved) { say('frame', { ...E.frame(mode === 'drive'), hand, thinking:learning, info:now - sent > 200 && E.hasBrain() ? (sent = now, E.info()) : null }); } else if (now - beat > 100) { beat = now; say('beat', {}); }
     } catch (e) { return fail(e); }
     timer = setTimeout(loop, learning || speed > 100 ? 0 : 12);
   }
-  const start = m => { mode = m; last = performance.now(); want = 0; if (!timer) timer = setTimeout(loop, 0); };
+  const start = m => { mode = m; last = turn = performance.now(); want = 0; if (!timer) timer = setTimeout(loop, 0); };
   onmessage = ({ data:d }) => { try {
+    if (d.seed) { let a = d.seed; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; } // the same luck for everybody
+    if (d.limits) E.setLimits(d.limits);
     if (d.t === 'load') { const same = E.compile(d.files); E.setLevels(d.train); learning = false; let kept = same && E.hasBrain() && !d.fresh; if (!kept) { if (d.brain && !d.fresh) { try { E.restore(d.brain); kept = true; } catch { E.newBrain(); } } else E.newBrain(); } say('loaded', { kept, info:E.info(), grades:E.info().updates ? E.grades() : null }); }
     if (d.t === 'levels') { E.setLevels(d.train); learning = false; }
     if (d.t === 'speed') { speed = d.speed; want = 0; } if (d.t === 'keys') keys = d.keys;
@@ -133,33 +168,35 @@ let worker, quiet = 0, waiting = 0, asks = {}, brain = store.get('brain'), askId
 function boot() { worker = new Worker(workerUrl); worker.onmessage = hear; quiet = waiting = 0; worker.postMessage({ t:'speed', speed:S.speed }); }
 const levelsMsg = () => ({ train:training() });
 function setTracks(ids) { // same brain, other tracks, even in the middle of training
-  S.tracks = inOrder(ids); store.set('tracks', S.tracks); if (S.tracks.length && !S.tracks.includes(S.watch)) S.watch = S.tracks[0]; if (S.tracks.length === 1) S.raceOn = S.watch;
+  S.tracks = inOrder(ids).filter(id => allowed().includes(id)); store.set('tracks', S.tracks); if (S.tracks.length && !S.tracks.includes(S.watch)) S.watch = S.tracks[0]; if (S.tracks.length === 1) S.raceOn = S.watch;
   prev = next = null; trails.clear(); worker.postMessage({ t:'levels', ...levelsMsg() });
   if (S.mode === 'drive') setMode('drive'); else if (S.mode === 'race' || (S.mode === 'train' && !S.tracks.length)) setMode('idle'); else { arrange(); render(); }
 }
-function send(fresh) { waiting++; S.sent = { ...S.files }; worker.postMessage({ t:'load', files:S.files, brain, fresh, ...levelsMsg() }); }
+function send(fresh) { waiting++; S.sent = { ...S.files }; worker.postMessage({ t:'load', files:S.files, brain, fresh, limits:S.limits, ...levelsMsg() }); }
 let after = null; // what to do once the code is accepted
 function run(mode, fresh) { S.error = null; S.notice = ''; after = mode; send(fresh); }
-function setMode(m) { if (S.mode === 'train' && m !== 'train') worker.postMessage({ t:'save' });
+function setMode(m) { if (m !== 'idle' && !may()) m = 'idle'; if (S.mode === 'train' && m !== 'train') worker.postMessage({ t:'save' });
   if (m === 'drive' && S.mode !== 'drive') { S.followed = cam.follow; cam.follow = true; } else if (S.mode === 'drive' && m !== 'drive') { if (!S.followed && cam.follow) Object.assign(cam, home()); cam.follow = S.followed; } // starting to drive follows the car, stopping gives back what the player had chosen. Changing track never touches it
   if (m === 'drive' && S.mode !== 'drive' && (layout !== 'wide' || finger.matches) && !folded.panel) { S.unfold = true; fold('panel', true, false); } else if (m !== 'drive' && S.unfold) { S.unfold = false; fold('panel', false, false); } $('#pad').hidden = m !== 'drive' || !finger.matches; if (m === 'train') S.board = null;
   S.mode = m; resize(); S.results = null; prev = next = null; trails.clear(); if (m !== 'drive') S.hand = null; if (S.tracks.length && !S.tracks.includes(S.watch)) S.watch = S.tracks[0]; arrange(); worker.postMessage({ t:'mode', mode:m, watch:S.watch }); if (cam.follow && m !== 'drive') Object.assign(cam, home()); keyState = {}; render(); }
-setInterval(() => { const busy = waiting || S.mode === 'train' || S.mode === 'drive'; quiet = busy ? quiet + 1 : 0; if (quiet > 5) { worker.terminate(); boot(); S.mode = 'idle'; S.error = { file:S.file, line:0, message:'Una delle tue funzioni non finisce mai. Cerca un ciclo che non si ferma.' }; render(); } }, 1000);
+setInterval(() => { if (SHOW.on) return; const busy = waiting || S.mode === 'train' || S.mode === 'drive'; quiet = busy ? quiet + 1 : 0; if (quiet > 5) { worker.terminate(); boot(); S.mode = 'idle'; S.error = { file:S.file, line:0, message:'Una delle tue funzioni non finisce mai. Cerca un ciclo che non si ferma.' }; render(); } }, 1000);
 const noGrades = () => { S.grades = null; store.set('grades', null); }; // another brain: the old results are not its own
 function hear({ data:d }) {
   quiet = 0; if (d.info) S.info = d.info; if (d.grades) { S.grades = { ...S.grades, ...Object.fromEntries(Object.entries(d.grades).filter(([id]) => S.tracks.includes(id))) }; store.set('grades', S.grades); /* a track that is not ticked keeps its last result */ if (S.page === 'levels') levelCards(); } if ('thinking' in d) S.thinking = d.thinking;
-  if (d.t === 'loaded') { waiting--; S.live = S.sent; S.notice = d.kept ? (d.info.updates ? 'Codice accettato. Il cervello ricorda quello che ha imparato.' : 'Codice accettato.') : 'Codice accettato, con un cervello nuovo di zecca.'; if (!d.kept) { brain = null; noGrades(); } const m = after; after = null; if (m) setMode(m); else render(); }
+  if (d.t === 'loaded') { waiting--; S.live = S.sent; if (player()) store.set('live', S.live); S.notice = d.kept ? (d.info.updates ? 'Codice accettato. Il cervello ricorda quello che ha imparato.' : 'Codice accettato.') : 'Codice accettato, con un cervello nuovo di zecca.'; if (!d.kept) { brain = null; noGrades(); } const m = after; after = null; if (m) setMode(m); else render(); }
   if (d.t === 'error') { waiting = 0; after = null; S.mode = 'idle'; S.error = d; for (const id in asks) asks[id](null); asks = {}; if (FILES.includes(d.file)) S.file = d.file; S.page = 'code'; render(); }
-  if (d.t === 'saved') { brain = d.brain; store.set('brain', brain); if (asks[d.id]) { asks[d.id](brain); delete asks[d.id]; } }
+  if (d.t === 'limit') { setMode('idle'); S.notice = `Limite raggiunto: ${reached(S.limits, S.info)}.`; message(); }
+  if (d.t === 'saved') { const first = !brain; brain = d.brain; store.set('brain', brain); if (player()) { T.want = true; if (first && S.page === 'tournament') render(); } if (asks[d.id]) { asks[d.id](brain); delete asks[d.id]; } }
   if (d.t === 'frame' && onScene(d.cars)) { prev = next; next = { ...d, at:performance.now() }; if (d.hand) S.hand = d.hand; if (S.mode === 'train') S.watch = LEVELS[d.cars[11]].id; for (let k = 0; k < d.crashes.length; k += 4) { const o = scene.at[d.crashes[k + 3]]; if (o) boom(d.crashes[k] + o[0], d.crashes[k + 1] + o[1], d.crashes[k + 2]); } track(d.cars); }
 }
 const askSave = () => new Promise(r => { S.error = null; const id = ++askId; asks[id] = r; after = null; send(false); worker.postMessage({ t:'save', id }); });
 
 // ---------- races: every car runs its own code in its own Worker, then all recordings are replayed together
 const laps = id => level(id).end || level(id).length > 1500 ? 1 : 3; // one lap of a big track is already a long race
-function recordCar(r, level) {
+const inTurns = async (list, most, f) => { const left = [...list.entries()], help = async () => { while (left.length) { const [k, x] = left.shift(); await f(x, k); } }; await Promise.all(Array.from({ length:most }, help)); }; // a few at a time, or a small computer would choke
+function recordCar(r, level, n = laps(level)) {
   return new Promise(done => { const w = new Worker(workerUrl), end = x => { clearTimeout(t); w.terminate(); done({ ...r, ...x }); }, t = setTimeout(() => end({ fault:'ci ha messo troppo' }), 8000);
-    w.onmessage = ({ data:d }) => { if (d.t === 'trace') end(d); if (d.t === 'error') end({ fault:d.message }); }; w.postMessage({ t:'race', files:r.files, brain:r.brain, level, laps:laps(level) }); });
+    w.onmessage = ({ data:d }) => { if (d.t === 'trace') end(d); if (d.t === 'error') end({ fault:d.message }); }; w.postMessage({ t:'race', files:r.files, brain:r.brain, level, laps:n }); });
 }
 async function race() {
   const list = [...S.racers, ...CATALOG.brains.filter(b => S.guests.includes(b.id)).map(b => core.fromBrain(JSON.stringify(b)))]; S.busy = true; if (S.mode !== 'idle') setMode('idle'); render();
@@ -175,8 +212,7 @@ const testBrain = r => new Promise(done => { const w = new Worker(workerUrl), ti
 async function board() {
   S.busy = true; if (S.mode !== 'idle') setMode('idle'); render(); const list = [...CATALOG.brains.map(b => ({ ...core.fromBrain(JSON.stringify(b)), id:b.id })), ...S.racers], rows = [];
   if (S.info && S.info.updates) { const brain = await askSave(); if (!brain) { S.busy = false; return render(); } list.unshift({ name:S.nick + ' (tu)', files:{ ...S.files }, brain, mine:true }); }
-  const left = list.map((r, k) => [r, k]), help = async () => { while (left.length) { const [r, k] = left.shift(); rows[k] = known.get(r.id) || await testBrain(r); if (r.id && !rows[k].fault) known.set(r.id, rows[k]); } };
-  await Promise.all([help(), help(), help(), help()]); S.board = rows; S.busy = false; S.page = 'race'; render();
+  await inTurns(list, 4, async (r, k) => { rows[k] = known.get(r.id) || await testBrain(r); if (r.id && !rows[k].fault) known.set(r.id, rows[k]); }); S.board = rows; S.busy = false; S.page = 'race'; render();
 }
 function boardTable() {
   if (!S.board) return ''; const at = r => r.times[S.raceOn] || {}, done = r => Object.values(r.times).filter(t => t.time).length;
@@ -186,17 +222,16 @@ function boardTable() {
 async function addFiles(list) {
   S.board = null;
   S.fileError = '';
-  for (const f of list) try { if (f.size > 3e6) throw new Error('Questo file è troppo grande per essere un cervello'); const text = await f.text(); if (/^\/\/# car /.test(text)) throw new Error('Questo è un progetto, non un cervello. Aprilo dalla pagina Codice'); S.racers.push(core.fromBrain(text)); } catch (e) { S.fileError = `${f.name}: ${e.message}`; }
+  for (const f of list) try { if (f.size > 3e6) throw new Error('Questo file è troppo grande per essere un cervello'); const text = await f.text(); if (/^\/\/# car /.test(text)) throw new Error('Questo è un progetto, non un cervello. Aprilo dal menu ☰, con "Apri un modello"'); S.racers.push(core.fromBrain(text)); } catch (e) { S.fileError = `${f.name}: ${e.message}`; }
   S.page = 'race'; render();
 }
 const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'senza-nome';
-const give = (name, text) => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type:'text/plain' })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
-async function saveProject() { const b = await askSave(); if (b) give(slug(S.nick) + '.project.js', core.toFile(S.nick.replace(/\s+/g, ' '), S.files, b)); }
-async function exportBrain() { // race it once first, so nobody shares a brain that only works next to the rest of their code
-  const b = await askSave(); if (!b) return; const text = core.toBrain(S.nick, S.files, b), t = await recordCar(core.fromBrain(text), 'circle');
-  if (t.fault) { S.fileError = `Il tuo cervello non può ancora uscire di casa: ${t.fault}. map_inputs, drive e activation possono usare solo cose scritte in quelle tre funzioni.`; S.shared = ''; } else { S.fileError = ''; S.shared = `Ho salvato ${slug(S.nick)}.brain tra i tuoi download. Dai quel file ai tuoi amici.`; give(slug(S.nick) + '.brain', text); } render();
+const download = (name, text) => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type:'text/plain' })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+async function saveProject() { const b = await askSave(); if (b) download(slug(S.nick) + '.project.js', core.toFile(S.nick.replace(/\s+/g, ' '), S.files, b)); }
+async function exportBrain(open) { // open = everybody may read the code. Race it once first, so nobody shares a brain that only works next to the rest of their code
+  const b = await askSave(); if (!b) return; const text = core.toBrain(S.nick, S.files, b, open), t = await recordCar(core.fromBrain(text), 'circle');
+  if (t.fault) { S.fileError = `Il tuo cervello non può ancora uscire di casa: ${t.fault}. map_inputs, drive e activation possono usare solo cose scritte in quelle tre funzioni.`; S.shared = ''; } else { S.fileError = ''; S.shared = `Ho salvato ${slug(S.nick)}.brain tra i tuoi download. Dai quel file ai tuoi amici${open ? ': possono leggere anche il codice' : ''}.`; download(slug(S.nick) + '.brain', text); } render();
 }
-async function openCar(f) { try { const r = core.fromFile(await f.text()); store.set('undo', { files:S.files, brain }); S.canUndo = true; S.files = r.files; S.nick = r.name; brain = r.brain; noGrades(); worker.terminate(); boot(); S.mode = 'idle'; store.set('files', S.files); S.page = 'code'; S.openError = ''; run(null); } catch (e) { S.openError = `${f.name}: ${e.message}`; render(); } }
 
 // ---------- the scene: every ticked track, laid out next to each other in rows
 let scene = { key:'', ids:[], at:{}, reach:1, solid3d:false };
@@ -227,8 +262,8 @@ const finger = matchMedia('(pointer: coarse)');
 const cv = $('#world'), g = pen(cv); let W, H, cx, cy, F, zoomed, cyaw, syaw, cp, sp, eye = null; // eye = we are in the driver's seat
 function resize() { const d = Math.min(devicePixelRatio || 1, 2), typing = document.activeElement && document.activeElement.id === 'src' && innerWidth === W, was = layout; W = innerWidth; H = innerHeight; if (!typing || !layout) layout = W > (finger.matches ? 1400 : 1000) ? 'wide' : W > H ? 'side' : 'tall'; /* a keyboard that opens on a phone is not a phone turned on its side */
   if (layout !== was) { document.body.dataset.layout = layout; for (const k of FOLDS) fold(k, store.get(foldKey(k)) ?? (layout !== 'wide' && k !== 'panel'), false); }
-  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); g.lineJoin = 'round'; const left = folded.panel || layout === 'tall' ? 0 : layout === 'wide' ? 540 : Math.min(W * .5, 460) + 8, w = W - left - (layout === 'wide' && scene.ids.length > 1 && !folded.hud ? 300 : 0), // several tracks need the room next to the right panel too
- h = layout === 'tall' ? folded.panel ? H - 120 : H * .42 : H; cx = left + w / 2; cy = h * .5; F = zoomed = Math.min(w * 190 / 165, h * 190 / 125); stack(); }
+  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); g.lineJoin = 'round'; const left = SHOW.on ? layout === 'wide' ? 300 : layout === 'side' ? 210 : 0 : folded.panel || layout === 'tall' ? 0 : layout === 'wide' ? 540 : Math.min(W * .5, 460) + 8, w = W - left - (layout === 'wide' && (SHOW.on || scene.ids.length > 1 && !folded.hud) ? 300 : 0), // several tracks need the room next to the right panel too
+ h = layout === 'tall' ? SHOW.on ? H * .55 : folded.panel ? H - 120 : H * .42 : H; cx = left + w / 2; cy = h * .5; F = zoomed = Math.min(w * 190 / 165, h * 190 / 125); stack(); }
 function stack() { // at the bottom of the screen: the folded panel on a phone, then the credits of the map, then the pedals
   const credits = $('#credits'), under = layout === 'tall' ? $('#panel').offsetHeight + 8 : 0; credits.style.bottom = layout === 'tall' && folded.panel ? under + 4 + 'px' : ''; $('#pad').style.bottom = under + (layout === 'wide' ? 62 : 8) + credits.offsetHeight + 'px'; }
 // What the camera looks at (O), how far back it stands, and its three directions: right (R), up (Q), backwards (B). cockpit.js puts it in the driver's seat
@@ -242,7 +277,7 @@ function moveCamera(dt, lead) {
   F = zoomed; NEAR = 4; Ox = cam.x; Oy = cam.y; Oz = cam.z; back = cam.dist; Rx = cyaw; Ry = syaw; Rz = 0; Qx = syaw * sp; Qy = -cyaw * sp; Qz = cp; Bx = -syaw * cp; By = cyaw * cp; Bz = sp;
 }
 const touch = new Map(); const held = () => { cam.rest = performance.now() + 4000; };
-const free = () => { if (cam.follow) { cam.follow = false; camButtons(); } held(); };
+const free = () => { SHOW.auto = false; if (cam.follow) { cam.follow = false; camButtons(); } held(); };
 const pan = (dx, dy) => { const k = cam.dist / F; cam.x -= (dx * cyaw - dy * syaw / sp) * k; cam.y -= (dx * syaw + dy * cyaw / sp) * k; const edge = scene.edge; cam.x = Math.max(-edge, Math.min(edge, cam.x)); cam.y = Math.max(-edge, Math.min(edge, cam.y)); };
 const zoom = f => { if (cam.follow) cam.away = Math.max(.5, Math.min(Math.max(700, scene.edge * 3.4) / 75, cam.away * f)); /* zooming never stops following */ cam.dist = Math.max(35, Math.min(Math.max(700, scene.edge * 3.4), cam.dist * f)); };
 cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); touch.set(e.pointerId, [e.clientX, e.clientY]); if (document.activeElement) document.activeElement.blur(); });
@@ -284,9 +319,9 @@ function drawCar(c, color, big) {
 }
 function carsNow(now) { // between two messages from the Worker, slide smoothly
   const make = (p, q, u, more) => { const m = k => p[k] + (q[k] - p[k]) * u, o = scene.at[q[11]] || [0, 0]; return { x:m(0) + o[0], y:m(1) + o[1], z:m(2), F:[m(3), m(4), m(5)], U:[m(6), m(7), m(8)], boost:q[9], ...more }; };
-  if (S.mode === 'race' && S.results) { const f = S.raceT / .05; return S.results.filter(r => r.path).map(r => { const n = r.path.length / F9 - 1, i = Math.min(n, Math.floor(f)), j = Math.min(n, i + 1), p = r.path, o = scene.at[p[11]] || [0, 0], tr = []; for (let k = Math.max(0, i - 24); k <= i; k++) tr.push([p[k * F9] + o[0], p[k * F9 + 1] + o[1], p[k * F9 + 2]]); return make(p.subarray(i * F9), p.subarray(j * F9), i === n ? 0 : f - i, { color:r.color, trail:tr, name:r.name, big:true, prog:i }); }); }
+  if (S.mode === 'race' && S.results) { const f = Math.max(0, S.raceT / .05); return S.results.filter(r => r.path).map(r => { const n = r.path.length / F9 - 1, i = Math.min(n, Math.floor(f)), j = Math.min(n, i + 1), p = r.path, o = scene.at[p[11]] || [0, 0], tr = []; for (let k = Math.max(0, i - 24); k <= i; k++) tr.push([p[k * F9] + o[0], p[k * F9 + 1] + o[1], p[k * F9 + 2]]); return make(p.subarray(i * F9), p.subarray(j * F9), i === n ? 0 : f - i, { color:r.color, trail:tr, name:r.name, big:true, n:r.n, gates:p[i * F9 + 10], since:r.since ? r.since[i] : 0, over:i === n }); }); } // since = the moment of the last gate
   if (!next) return []; const f = next.cars, gap = prev ? Math.max(16, next.at - prev.at) : 50, u = prev ? Math.min(1, (now - next.at) / gap) : 1, out = [];
-  for (let k = 0, n = 0; k < f.length; k += F9, n++) { const q = f.subarray(k, k + F9), old = prev && prev.cars[k + 10] === q[10] ? prev.cars.subarray(k, k + F9) : q, p = Math.hypot(old[0] - q[0], old[1] - q[1], old[2] - q[2]) < 10 ? old : q; out.push(make(p, q, u, { color:n ? COLORS[n % 7] : '#ffffff', big:!n, trail:trails.get(q[10]) })); }
+  for (let k = 0, n = 0; k < f.length; k += F9, n++) { const q = f.subarray(k, k + F9), old = prev && prev.cars[k + 10] === q[10] ? prev.cars.subarray(k, k + F9) : q, p = Math.hypot(old[0] - q[0], old[1] - q[1], old[2] - q[2]) < 10 ? old : q; out.push(make(p, q, u, { color:next.colors ? next.colors[n] : n ? COLORS[n % 7] : '#ffffff', big:!n && !next.colors, trail:trails.get(q[10]) })); }
   return out;
 }
 function draw(list) {
@@ -343,10 +378,11 @@ const G = { get gates() { return S.mode === 'drive' && S.hand ? S.hand.gates : 0
 const mission = () => MISSIONS.find(m => !S.done.includes(m.id) && !S.skipped.includes(m.id)) || MISSIONS.find(m => !S.done.includes(m.id));
 let cheer = null, stepsKey = '';
 function checkMissions() {
+  if (WHERE.role) return; // a tournament has its own page
   const fresh = MISSIONS.filter(m => !S.done.includes(m.id) && m.done(G)); if (fresh.length) { S.done = [...S.done, ...fresh.map(m => m.id)]; store.set('missions', S.done); S.step = null; cheer = { title:fresh.at(-1).title, until:performance.now() + 7000 }; if (lead) for (let k = 0; k < 6; k++) boom(lead.x + Math.random() * 6 - 3, lead.y + Math.random() * 6 - 3, lead.z + 3); }
   if (cheer && performance.now() > cheer.until) cheer = null; showNext(); steps();
 }
-function showNext() { const b = $('#next'), m = mission(); b.hidden = !cheer && (S.page === 'missions' && !folded.panel || !m); b.classList.toggle('yes', !!cheer); const html = cheer ? `<b>✓ ${cheer.title}: fatto!</b> ${m ? 'Ora: ' + m.title : 'Hai finito tutte le missioni.'}` : m ? `<b>Prossima missione:</b> ${m.title}` : ''; if (b.innerHTML !== html) b.innerHTML = html; }
+function showNext() { const b = $('#next'), m = mission(); b.hidden = !!WHERE.role || !cheer && (S.page === 'missions' && !folded.panel || !m); b.classList.toggle('yes', !!cheer); const html = cheer ? `<b>✓ ${cheer.title}: fatto!</b> ${m ? 'Ora: ' + m.title : 'Hai finito tutte le missioni.'}` : m ? `<b>Prossima missione:</b> ${m.title}` : ''; if (b.innerHTML !== html) b.innerHTML = html; }
 function steps() { // redrawn on its own, only when something changes
   const box = $('#steps'); if (!box) return; const now = mission(), open = S.step ?? (now ? now.id : ''), n = S.done.length;
   const html = `<p>${n ? `Missioni fatte: ${n} su ${MISSIONS.length}.` : 'Qui insegni a una macchina a guidare: scrivi il codice del suo cervello e la guardi imparare. Prima, però, prova a guidarla tu.'}</p><div class="bar" aria-hidden="true"><i style="width:${n / MISSIONS.length * 100}%"></i></div>` + CHAPTERS.map(c => `<h3>${c.title}</h3>${c.missions.map(m => { const ok = S.done.includes(m.id), show = m.id === open, count = !ok && m.count && (!show || m.count(G)[0]) ? m.count(G) : null, cls = ok ? 'ok' : m === now ? 'now' : '';
@@ -368,28 +404,29 @@ const PANELS = {
   code:() => `<div id="tabs">${FILES.map(f => `<button data-file="${f}" aria-pressed="${f === S.file}" class="${S.error && S.error.file === f ? 'bad' : ''}">${f}</button>`).join('')}</div>
     <div id="editor" class="${S.error && S.error.file === S.file ? 'bad' : ''}"><div id="lines"></div><pre id="paint" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Codice di ${S.file}. Premi Esc e poi Tab per uscire dall'editor.">${esc(S.files[S.file])}</textarea></div>
     <p id="msg" role="status"></p>${READY[S.file] ? `<div class="row"><span class="grow">Metti una versione pronta</span>${Object.keys(READY[S.file]).map(k => `<button data-ready="${k}">${k}</button>`).join('')}</div>` : ''}
-    ${['map_inputs', 'reward', 'drive'].includes(S.file) ? `<h3>Chiedi alla macchina</h3><ul id="help">${HELP.map(([c, d]) => !d ? `<li class="group">${esc(c)}</li>` : `<li><button data-insert="${esc(c)}">${esc(c)}</button><span>${d}</span></li>`).join('')}</ul>` : ''}
-    <h3>Tutto il tuo progetto</h3><p>Tutto il codice più il cervello, per continuare dopo o su un altro computer. Questo tienilo per te.</p>
-    <p><button data-do="project">Salva progetto</button> <label class="file">Apri progetto<input type="file" id="open" accept=".js"></label> ${S.canUndo ? '<button data-do="undo">Annulla apertura</button>' : ''}</p>${S.openError ? `<p class="warn">${esc(S.openError)}</p>` : ''}`,
+    ${['map_inputs', 'reward', 'drive'].includes(S.file) ? `<h3>Chiedi alla macchina</h3><ul id="help">${HELP.map(([c, d]) => !d ? `<li class="group">${esc(c)}</li>` : `<li><button data-insert="${esc(c)}">${esc(c)}</button><span>${d}</span></li>`).join('')}</ul>` : ''}`,
+  tournament:() => garaPanel(),
   levels:() => `<h2>Scegli le piste</h2><p>Premi una pista per usare solo quella, o spunta le caselle per averne più di una. Puoi cambiare anche durante l'allenamento: il cervello è sempre lo stesso. Se sono tante, le macchine si dividono, e quella bianca passa alla pista dopo ogni volta che finisce un giro.</p>
-    <div class="row" style="margin-bottom:12px"><span class="grow">Ricomincia<small>Dimentica tutto, su ogni pista. Il tuo codice resta.</small></span><button data-do="reset" ${S.info && S.info.updates ? '' : 'disabled'}>${S.sure ? 'Davvero? Premi ancora' : 'Azzera il cervello'}</button></div><label class="all"><input type="checkbox" id="all" ${S.tracks.length === LEVELS.length ? 'checked' : ''}> Tutte le piste</label><div id="cards"></div>`,
+    <div class="row" style="margin-bottom:12px"><span class="grow">Ricomincia<small>Dimentica tutto, su ogni pista. Il tuo codice resta.</small></span><button data-do="reset" ${S.info && S.info.updates ? '' : 'disabled'}>${S.sure ? 'Davvero? Premi ancora' : 'Azzera il cervello'}</button></div>${player() ? '' : `<details id="stop" ${S.stop ? 'open' : ''} style="margin-bottom:12px"><summary>Limiti: ${limitWords(S.limits).toLowerCase()}</summary><p style="margin-top:8px">Una sfida con te stesso: quanto impara un cervello piccolo, o in poco tempo? Gli aggiornamenti e i giri ripartono quando azzeri il cervello.</p>${limitFields('solo', S.limits)}</details>`}<label class="all"><input type="checkbox" id="all" ${S.tracks.length === allowed().length ? 'checked' : ''}> Tutte le piste</label><div id="cards"></div>`,
   brain:() => `<h2>Dentro il cervello della macchina bianca</h2><p>${S.info ? `${S.info.inputs} ingressi → ${S.info.layers.join(' → ')} → 3 uscite. Aggiornamenti fatti: ${S.info.updates}.` : 'Premi Allena per svegliarlo.'}</p><canvas id="net" width="466" height="330" style="width:100%" aria-label="I neuroni che si accendono"></canvas><p><b>I pallini sono i pensieri.</b> Mostrano quanto si accende ogni neurone per quello che la macchina vede adesso, quindi cambiano di continuo.</p><p><b>Le linee sono quello che ha imparato.</b> Sono i pesi: li muovono solo gli aggiornamenti del cervello, un pochino alla volta.</p><p>Azzurro è positivo, rosa è negativo. Più grande vuol dire più forte, rispetto al resto dello stesso strato. Si vedono solo i primi 14 neuroni di ogni strato.</p>`,
-  race:() => `<h2>1. Condividi il tuo cervello</h2><div class="row"><span>Il tuo nome</span><input class="grow" id="nick" value="${esc(S.nick)}" maxlength="24"><button data-do="export">Esporta</button></div>
-    <p style="margin-top:10px">${S.shared ? `<span class="good">${esc(S.shared)}</span>` : 'Il tuo codice resta segreto. Il file contiene la rete e una copia mescolata di map_inputs, drive e activation, perché senza non può guidare. I tuoi punti e la tua formula per imparare non ci sono mai.'}</p>
-    <h2>2. Fai entrare gli altri</h2><p><label class="file">Importa cervelli<input type="file" id="add" accept=".brain" multiple></label> oppure trascina i file .brain sulla pagina.</p>${S.fileError ? `<p class="warn">${esc(S.fileError)}</p>` : ''}
-    <div class="row"><label class="grow"><input type="checkbox" id="me" ${S.me ? 'checked' : ''}> ${esc(S.nick)} (tu)</label><small>${S.info && S.info.updates ? S.info.updates + ' aggiornamenti' : 'mai allenato'}</small></div>${S.racers.map((r, k) => `<div class="row"><span class="grow">${esc(r.name)}</span><button data-do="kick" data-i="${k}" aria-label="Togli ${esc(r.name)}">×</button></div>`).join('')}
-    <h3>I cervelli di tutti</h3>${CATALOG.brains.length ? CATALOG.brains.map(b => `<div class="row"><label class="grow"><input type="checkbox" data-guest="${esc(b.id)}" ${S.guests.includes(b.id) ? 'checked' : ''}> ${esc(b.name)}</label><small>${b.layers.map(Number).join(' → ')} neuroni</small></div>`).join('') : '<p>Ancora nessuno.</p>'}<p style="margin-top:10px">Vuoi che tutti possano sfidare il tuo? Esportalo e aggiungi il file nella cartella <b>brains</b> del progetto su GitHub, con una pull request.</p>
+  race:() => `<h2>1. Condividi il tuo cervello</h2><div class="row"><span>Il tuo nome</span><input class="grow" id="nick" value="${esc(S.nick)}" maxlength="24"></div>
+    <div class="row"><span class="grow"><b>Semplice</b><small>Per sfidarsi: il cervello e com'è stato allenato. Il codice non si legge: map_inputs, drive e activation ci sono, ma mescolate, perché senza non può guidare. Gli altri non ci sono.</small></span><button data-do="export">Esporta</button></div>
+    <div class="row"><span class="grow"><b>Con il codice</b><small>Come sopra, ma chi lo importa può leggere tutte le tue funzioni.</small></span><button data-do="exportopen">Esporta</button></div>
+    <div class="row"><span class="grow"><b>Completo</b><small>Per continuare a lavorarci, anche su un altro computer. Si riapre dal menu ☰, con "Apri un modello".</small></span><button data-do="project">Esporta</button></div>${S.shared ? `<p class="good" style="margin-top:10px">${esc(S.shared)}</p>` : ''}
+    <h2 style="margin-top:16px">2. Fai entrare gli altri</h2><p><label class="file">Importa cervelli<input type="file" id="add" accept=".brain" multiple></label> oppure trascina i file .brain sulla pagina.</p>${S.fileError ? `<p class="warn">${esc(S.fileError)}</p>` : ''}
+    <div class="row"><label class="grow"><input type="checkbox" id="me" ${S.me ? 'checked' : ''}> ${esc(S.nick)} (tu)</label><small>${S.info && S.info.updates ? S.info.updates + ' aggiornamenti' : 'mai allenato'}</small></div>${S.racers.map((r, k) => `<div class="row"><span class="grow">${esc(r.name)}<small>${aboutLine(r.about)}</small></span><button data-details="${k}">Dettagli</button><button data-do="kick" data-i="${k}" aria-label="Togli ${esc(r.name)}">×</button></div>`).join('')}
+    <h3>I cervelli di tutti</h3>${CATALOG.brains.length ? CATALOG.brains.map(b => `<div class="row"><label class="grow"><input type="checkbox" data-guest="${esc(b.id)}" ${S.guests.includes(b.id) ? 'checked' : ''}> ${esc(b.name)}</label><small>${b.layers.map(Number).join(' → ')} neuroni</small><button data-details="${esc(b.id)}">Dettagli</button></div>`).join('') : '<p>Ancora nessuno.</p>'}<p style="margin-top:10px">Vuoi che tutti possano sfidare il tuo? Esportalo e aggiungi il file nella cartella <b>brains</b> del progetto su GitHub, con una pull request.</p>
     <h2 style="margin-top:16px">3. Gara</h2>${pick('raceOn', S.raceOn)}<p style="margin-top:10px"><button data-do="race" ${S.busy || !(S.me || S.racers.length || S.guests.length) ? 'disabled' : ''}>${S.busy ? 'Un attimo...' : S.results ? 'Un\'altra gara' : laps(S.raceOn) > 1 ? `Via alla gara: ${laps(S.raceOn)} giri` : 'Via alla gara: un giro'}</button></p>
     <h2 style="margin-top:16px">Classifica</h2><p>Ogni cervello fa un giro su ogni pista, partendo da fermo. Cambia pista qui sopra per vedere gli altri tempi.</p>${boardTable()}<p style="margin-top:10px"><button data-do="board" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Un attimo...' : S.board ? 'Rifai la classifica' : 'Fai la classifica'}</button></p>`,
 };
 const thumb = lazy(l => { const B = BOX[LEVELS.indexOf(l)], r = isCity(l) ? Math.max(B.w, B.h) / 2 : l.reach, [x, y] = isCity(l) ? [B.x, B.y] : [0, 0]; return `<svg viewBox="${[x - r * 1.1, y - r * 1.1, 2.2 * r, 2.2 * r].map(v => v.toFixed(0)).join(' ')}" width="58" height="58" aria-hidden="true"><path d="M${ROAD(l.id).slice(0, l.end ? -10 : undefined).filter((_, i) => i % 5 === 0).map(p => `${p[0].toFixed(0)} ${p[1].toFixed(0)}`).join('L')}${l.end ? '' : 'Z'}" fill="none" stroke="currentColor" stroke-width="${(r * .14).toFixed(1)}" stroke-linejoin="round"/></svg>`; });
 function levelCards() { // redrawn on its own while training, so the page does not jump
   const box = $('#cards'); if (!box) return; const i = S.info;
-  $('#all').indeterminate = S.tracks.length > 0 && S.tracks.length < LEVELS.length;
-  patch(box, LEVELS.map(l => { const t = S.grades ? S.grades[l.id] : undefined, n = i ? i.school[l.id] : 0, on = S.tracks.includes(l.id), here = on && S.mode === 'train'; return `<div class="card"><label><input type="checkbox" data-track="${l.id}" ${on ? 'checked' : ''} aria-label="Aggiungi ${l.name}"></label><button data-only="${l.id}" title="Solo questa pista">${thumb(l.id)}<span class="grow"><b>${l.name}</b><small>${l.hint}</small></span><span class="mark">${n && t ? `<b class="good">Giro in ${t.toFixed(1)} s</b>` : n && t === null ? '<b class="warn">Non arriva ancora</b>' : ''}<small>${here ? 'Si allena qui. ' : ''}${n ? `${S.mode === 'train' && !on ? 'Fermo a ' : ''}${n} aggiorn.` : here ? '' : 'Mai allenato'}</small></span></button></div>`; }).join(''));
+  $('#all').indeterminate = S.tracks.length > 0 && S.tracks.length < allowed().length;
+  patch(box, LEVELS.filter(l => allowed().includes(l.id)).map(l => { const t = S.grades ? S.grades[l.id] : undefined, n = i ? i.school[l.id] : 0, on = S.tracks.includes(l.id), here = on && S.mode === 'train'; return `<div class="card"><label><input type="checkbox" data-track="${l.id}" ${on ? 'checked' : ''} aria-label="Aggiungi ${l.name}"></label><button data-only="${l.id}" title="Solo questa pista">${thumb(l.id)}<span class="grow"><b>${l.name}</b><small>${l.hint}</small></span><span class="mark">${n && t ? `<b class="good">Giro in ${t.toFixed(1)} s</b>` : n && t === null ? '<b class="warn">Non arriva ancora</b>' : ''}<small>${here ? 'Si allena qui. ' : ''}${n ? `${S.mode === 'train' && !on ? 'Fermo a ' : ''}${n} aggiorn.` : here ? '' : 'Mai allenato'}</small></span></button></div>`; }).join(''));
 }
-function drawNet() {
-  const c = $('#net'), I = S.info; if (!c || !I) return; const x = c.getContext('2d'), sizes = [I.inputs, ...I.layers, 3], A = next && next.brain && next.brain.length === sizes.length ? next.brain : sizes.map(n => Array(n).fill(0)); x.clearRect(0, 0, 466, 330);
+function drawNet(c = $('#net'), I = S.info) {
+  if (!c || !I) return; const x = c.getContext('2d'), sizes = [I.inputs, ...I.layers, 3], A = I === S.info && next && next.brain && next.brain.length === sizes.length ? next.brain : sizes.map(n => Array(n).fill(0)); x.clearRect(0, 0, 466, 330);
   const pos = A.map((a, l) => { const n = Math.min(14, a.length), top = Math.max(1, ...a.map(Math.abs)); return Array.from({ length:n }, (_, i) => [24 + l * 418 / (A.length - 1), 165 + (i - (n - 1) / 2) * 23, a[i] / top]); });
   I.wires.forEach((W, l) => { const top = Math.max(1e-9, ...W.flat().map(Math.abs)); W.forEach((from, j) => from.forEach((w, i) => { const a = pos[l][i], b = pos[l + 1][j], s = w / top; if (!a || !b || Math.abs(s) < .08) return; x.strokeStyle = s > 0 ? '#14d4ff' : '#ff14c9'; x.globalAlpha = Math.abs(s) * .7; x.lineWidth = .5 + Math.abs(s) * 2.5; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); })); });
   x.globalAlpha = 1; for (const p of pos.flat()) { x.fillStyle = p[2] > 0 ? '#14d4ff' : '#ff14c9'; x.beginPath(); x.arc(p[0], p[1], 3 + Math.min(1, Math.abs(p[2])) * 6, 0, TAU); x.fill(); }
@@ -405,7 +442,7 @@ function patch(box, html) { // change only what differs: buttons keep their iden
 }
 let hudKey = '';
 function hud() {
-  const h = $('#hud'), box = $('#hudbody'), m = S.mode; let html = ''; if (m === 'idle' || (m !== 'race' && !next)) { h.hidden = true; hudKey = ''; return; }
+  const h = $('#hud'), box = $('#hudbody'), m = S.mode; let html = ''; if (SHOW.on || m === 'idle' || (m !== 'race' && !next)) { h.hidden = true; hudKey = ''; return; }
   if (m === 'drive' && S.hand) html = `<h3>map_inputs() dice</h3>${S.hand.seen.map((v, i) => `<div class="kv"><span>Valore ${i + 1}</span><b>${(+v).toFixed(1)}</b></div>`).join('')}<h3 style="margin-top:12px">reward() dice</h3><div class="kv"><span>Adesso</span><b>${S.hand.reward.toFixed(2)}</b></div><div class="kv"><span>In questo tentativo</span><b>${S.hand.total.toFixed(1)}</b></div><h3 style="margin-top:12px">Macchina</h3><div class="kv"><span>Velocità</span><b>${S.hand.speed.toFixed(0)} m/s</b></div><div class="kv"><span>Altezza</span><b>${S.hand.height.toFixed(1)} m</b></div><div class="kv"><span>Carburante propulsori</span><b>${Math.round(S.hand.fuel * 100)}%</b></div><p style="margin:10px 0 0">${finger.matches ? 'Guida con i pulsanti in basso.' : 'Guida con le frecce o WASD, spazio per i propulsori.'} Punta alla porta verde.</p>`;
   else if (m === 'race') html = `<h3>${level(S.raceOn).name}: ${Math.min(S.raceT, ...[Math.max(0, ...S.results.map(r => r.path ? (r.path.length / F9 - 1) / 20 : 0))]).toFixed(1)} s</h3>${S.results.map((r, k) => { const done = !r.path || S.raceT * 20 >= r.path.length / F9 - 1; return { r, k, done, rank:!done ? 1e4 : r.time ?? 1e6 - (r.gates || 0) }; }).sort((a, b) => a.rank - b.rank || a.k - b.k).map(({ r, done }) => `<div class="kv"><span><i class="dot" style="background:${r.color}"></i>${esc(r.name)}</span><b>${!done ? 'in gara' : r.fault ? 'codice rotto' : r.time ? r.time.toFixed(2) + ' s' : r.crashed ? `fuori, porta ${r.gates}` : 'troppo lento'}</b></div>`).join('')}`;
   else if (S.info) { const i = S.info; html = `<h3>${S.thinking ? '<span class="tag">Impara</span>' : ''}Aggiornamento ${i.updates}</h3><canvas id="chart" width="250" height="64" style="width:100%" aria-label="Punti per macchina dopo ogni aggiornamento"></canvas><div class="kv"><span>Punti per macchina</span><b>${i.history.length ? i.history.at(-1).toFixed(1) : '-'}</b></div>
@@ -415,10 +452,10 @@ function hud() {
   h.hidden = !html; if (html === hudKey) return; hudKey = html; patch(box, html);
   const c = $('#chart'); if (c && S.info.history.length > 1) { const x = c.getContext('2d'), v = S.info.history; x.clearRect(0, 0, 250, 64); const lo = Math.min(...v), hi = Math.max(...v), Y = a => 58 - (a - lo) / (hi - lo || 1) * 52; x.strokeStyle = '#71c913'; x.lineWidth = 2; x.beginPath(); v.forEach((a, i) => { const X = 2 + i / (v.length - 1) * 246; i ? x.lineTo(X, Y(a)) : x.moveTo(X, Y(a)); }); x.stroke(); }
 }
-function buttons() { const go = $('#go'); go.disabled = !S.tracks.length; go.textContent = !S.tracks.length ? 'Spunta una pista' : S.mode === 'train' ? (dirty ? 'Usa il nuovo codice' : 'Pausa') : S.info && S.info.updates ? 'Continua ad allenare' : 'Allena'; $('#drive').textContent = S.mode === 'drive' ? 'Smetti di guidare' : 'Guida tu'; stack(); camButtons(); }
+function buttons() { const go = $('#go'), full = S.mode !== 'train' && !dirty && reached(S.limits, S.info), no = !may() ? T.given ? 'Hai consegnato' : !T.joined ? 'Prima partecipa' : T.phase === 'wait' ? 'Aspetta il via' : 'Tempo scaduto' : ''; $('#drive').disabled = !!no; go.disabled = !S.tracks.length || !!full || !!no; go.textContent = no || (full ? `Limite: ${full}` : '') || (!S.tracks.length ? 'Spunta una pista' : S.mode === 'train' ? (dirty ? 'Usa il nuovo codice' : 'Pausa') : S.info && S.info.updates ? 'Continua ad allenare' : 'Allena'); $('#drive').textContent = S.mode === 'drive' ? 'Smetti di guidare' : 'Guida tu'; stack(); camButtons(); }
 function render() {
   const f = document.activeElement, key = f && f.closest('#panel') && Object.entries(f.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
-  $('#nav').innerHTML = NAV.map(([k, t]) => `<button data-page="${k}" ${k === S.page ? 'aria-current="step"' : ''}>${t}</button>`).join(''); $('#body').innerHTML = PANELS[S.page](); stepsKey = ''; steps(); showNext(); levelCards(); showCode(); message(); buttons(); hudKey = ''; hud(); if (key) { const e = document.querySelector('#panel ' + key); if (e) e.focus(); }
+  $('#nav').innerHTML = '<button data-menu="home" aria-label="Menu" title="Menu: i tuoi modelli e le gare">☰</button>' + NAV.map(([k, t]) => `<button data-page="${k}" ${k === S.page ? 'aria-current="step"' : ''}>${t}</button>`).join(''); $('#body').innerHTML = PANELS[S.page](); stepsKey = ''; steps(); showNext(); levelCards(); showCode(); message(); buttons(); hudKey = ''; hud(); if (key) { const e = document.querySelector('#panel ' + key); if (e) e.focus(); }
 }
 
 // ---------- input
@@ -437,14 +474,15 @@ document.addEventListener('click', e => {
   if (b.id === 'drive') { b.blur(); if (S.mode === 'drive') return setMode('idle'); dirty = false; return run('drive'); }
   if (b.id === 'eye') { cam.eye = !cam.eye; if (cam.eye) { cam.before = cam.follow; cam.follow = true; } else { cam.follow = cam.before; if (!cam.follow) Object.assign(cam, home()); } return camButtons(); }
   if (b.id === 'follow') { if (cam.eye) { cam.eye = false; return camButtons(); } cam.follow = !cam.follow; if (!cam.follow) Object.assign(cam, home()); return camButtons(); } if (b.id === 'orbit') { cam.orbit = !cam.orbit; cam.rest = 0; return camButtons(); } if (b.id === 'reset') { Object.assign(cam, home(), { yaw:0, follow:false, away:1, rest:0 }); return camButtons(); }
-  if (d.do === 'export') exportBrain(); if (d.do === 'project') saveProject(); if (d.do === 'race') race(); if (d.do === 'board') board(); if (d.do === 'kick') { S.racers.splice(+d.i, 1); S.board = null; render(); }
-  if (d.do === 'undo') { const u = store.get('undo'); if (u) { S.files = u.files; brain = u.brain; noGrades(); S.canUndo = false; store.set('files', S.files); worker.terminate(); boot(); S.mode = 'idle'; S.page = 'code'; run(null); } }
+  if (d.details) showModel(S.racers[d.details] || core.fromBrain(JSON.stringify(CATALOG.brains.find(b => b.id === d.details)))); if (d.do === 'aboutoff') $('#about').close(); if (d.do === 'join') hello(true); if (d.do === 'handin' || d.do === 'takeback') handIn(d.do === 'handin'); if (d.do === 'sealed') saveSealed(); if (d.do === 'bring') openMenu('open'); if (d.do === 'replay') openShow(SHOW.final); if (d.do === 'mine') { if (put(newCode(6), S.nick, S.live || store.get('live') || S.files, brain)) goHome(); else { T.note = FULL; render(); } }
+  if (d.do === 'export' || d.do === 'exportopen') exportBrain(d.do === 'exportopen'); if (d.do === 'project') saveProject(); if (d.do === 'race') race(); if (d.do === 'board') board(); if (d.do === 'kick') { S.racers.splice(+d.i, 1); S.board = null; render(); }
 });
 let leaving = false, keyState = {};
 document.addEventListener('input', e => { if (e.target.id === 'src') edited(); if (e.target.id === 'nick') { S.nick = e.target.value; store.set('nick', S.nick); } });
-document.addEventListener('change', e => { if (e.target.dataset.pick === 'raceOn') { S.raceOn = e.target.value; render(); } if (e.target.dataset.track) setTracks(e.target.checked ? [...S.tracks, e.target.dataset.track] : S.tracks.filter(id => id !== e.target.dataset.track)); if (e.target.id === 'all') setTracks(e.target.checked ? LEVELS.map(l => l.id) : []); if (e.target.dataset.guest) { const id = e.target.dataset.guest; S.guests = e.target.checked ? [...S.guests, id] : S.guests.filter(x => x !== id); render(); } if (e.target.id === 'me') { S.me = e.target.checked; render(); } if (e.target.id === 'add') addFiles([...e.target.files]); if (e.target.id === 'open' && e.target.files[0]) openCar(e.target.files[0]); });
+document.addEventListener('change', e => { if (e.target.dataset.pick === 'raceOn') { S.raceOn = e.target.value; render(); } if (e.target.dataset.track) setTracks(e.target.checked ? [...S.tracks, e.target.dataset.track] : S.tracks.filter(id => id !== e.target.dataset.track)); if (e.target.id === 'all') setTracks(e.target.checked ? allowed() : []); if ((e.target.dataset.limit || '').startsWith('solo.')) { S.limits = cleanLimits({ ...S.limits, [e.target.dataset.limit.slice(5)]:+e.target.value }); store.set('limits', S.limits); worker.postMessage({ t:'limits', limits:S.limits }); render(); } if (e.target.dataset.guest) { const id = e.target.dataset.guest; S.guests = e.target.checked ? [...S.guests, id] : S.guests.filter(x => x !== id); render(); } if (e.target.id === 'me') { S.me = e.target.checked; render(); } if (e.target.id === 'add') addFiles([...e.target.files]); if (e.target.id === 'unseal' && e.target.files[0]) openSealed(e.target.files[0]); });
+document.addEventListener('toggle', e => { if (e.target.id === 'stop') S.stop = e.target.open; }, true);
 document.addEventListener('scroll', e => { if (e.target.id === 'src') showCode(); }, true);
-document.addEventListener('dragover', e => e.preventDefault()); document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
+document.addEventListener('dragover', e => e.preventDefault()); document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length && !WHERE.role) addFiles([...e.dataTransfer.files]); });
 const steerKeys = () => { const k = keyState, d = (a, b) => (k[a] || k[b] ? 1 : 0); worker.postMessage({ t:'keys', keys:[d('arrowright', 'd') - d('arrowleft', 'a'), d('arrowup', 'w') - d('arrowdown', 's'), k[' '] ? 1 : 0] }); };
 document.addEventListener('keydown', e => {
   if (e.target.id === 'src') { if (e.key === 'Escape') leaving = true; else if (e.key === 'Tab' && !leaving && !e.shiftKey) { e.preventDefault(); insert('  '); } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); const t = e.target, l = t.value.slice(0, t.selectionStart).split('\n').at(-1); insert('\n' + /^\s*/.exec(l)[0] + (/[{[(]\s*$/.test(l) ? '  ' : '')); } else if (e.key === 'Enter') { e.preventDefault(); dirty = true; $('#go').click(); } if (e.key !== 'Escape') leaving = false; return; }
@@ -456,9 +494,12 @@ let last = performance.now(), hudAt = 0, lead = null; // lead = the car the came
 function loop(t) {
   const dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; if (S.mode === 'race') S.raceT += dt; const list = carsNow(performance.now());
   sparks = sparks.filter(s => (s.t -= dt * 1.4) > 0); for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.h += s.vh * dt; s.vh -= 20 * dt; }
-  lead = S.mode === 'race' ? list.reduce((a, b) => !a || b.prog > a.prog ? b : a, null) : list[0]; moveCamera(dt, lead); draw(list); if (t - hudAt > 120) { hudAt = t; hud(); drawNet(); checkMissions(); } requestAnimationFrame(loop);
+  lead = S.mode === 'race' ? leader(list) : list[0]; direct(t); moveCamera(dt, lead); draw(list); if (t - hudAt > 120) { hudAt = t; if (SHOW.on) drawShow(); else { hud(); drawNet(); checkMissions(); paper(); } } requestAnimationFrame(loop);
 }
-boot(); resize(); arrange(); render(); requestAnimationFrame(loop);
+boot(); resize(); if (player()) startPlayer(); arrange(); render();
+if (WHERE.role === 'host') { if (startHost()) openShow(SHOW.final); else goHome(); } else if (WHERE.role === 'viewer') { startViewer(); openShow(); } // the browser that created a tournament is the only one that can run it
+else if (!player()) { let started; try { started = sessionStorage.getItem('carmind.started'); } catch {} if (!started) openMenu(); }
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
